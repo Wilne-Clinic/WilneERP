@@ -1,8 +1,12 @@
-// ./lib/data/connectEventStore.ts
+// ./lib/data/createEventStore.ts
 
 import { IEvent, IEventStore } from "atomservices";
-import { Collection, ObjectId } from "mongodb";
+import { Collection } from "mongodb";
 import { connectMongoDB } from "@/infra/db/connectMongoDB";
+
+declare global {
+  var _EventCollection: Collection<IEvent> | undefined;
+}
 
 const initializeEventStore = async (collection: Collection<IEvent>) => {
   // Create indexes for efficient querying
@@ -14,54 +18,45 @@ const initializeEventStore = async (collection: Collection<IEvent>) => {
   );
 };
 
-const createEventStore = async (dbName: string): Promise<IEventStore> => {
+const connectCollection = async (dbName: string): Promise<Collection<IEvent>> => {
   const collectionName = "Events";
+
+  if (process.env.NODE_ENV === "development" && global._EventCollection) {
+    return global._EventCollection;
+  }
+
   const client = await connectMongoDB();
-  const db = await client.db(dbName);
+  const db = client.db(dbName);
   const collection = db.collection<IEvent>(collectionName);
 
   await initializeEventStore(collection);
 
-  return {
-    append: async (event: IEvent) => {
-      try {
-        await collection.insertOne({ ...event });
-      } catch (error: any) {
-        if (error.code === 11000) {
-          throw new Error(`Concurrency Conflict: Aggregate ${event.aggregateID} version ${event._version} already exists.`);
-        }
-        throw error;
-      }
-    },
-  };
+  if (process.env.NODE_ENV === "development") {
+    global._EventCollection = collection;
+  }
+
+  return collection;
 };
 
-export const connectEventStore = async (): Promise<IEventStore> => {
+export const createEventStore = (): IEventStore => {
   const dbName = process.env.EVENTSTORE_NAME as string;
 
   if (!dbName) {
     throw new Error("Please add EVENTSTORE_NAME to your .env file");
   }
 
-  let storePromise: Promise<IEventStore> | null = null;
+  return {
+    append: async (event: IEvent) => {
+      try {
+        const collection = await connectCollection(dbName);
+        await collection.insertOne({ ...event });
+      } catch (error: any) {
+        if (error.code === 11000) {
+          throw new Error(`Concurrency Conflict: Aggregate ${event.aggregateID} version ${event._version} already exists.`);
+        }
 
-  if (process.env.NODE_ENV === "development") {
-    let g = global as typeof globalThis & { _eventStore: IEventStore; };
-
-    if (!g._eventStore) {
-      if (!storePromise) {
-        storePromise = createEventStore(dbName);
+        throw error;
       }
-
-      g._eventStore = await storePromise;
-    }
-
-    return g._eventStore;
-  } else {
-    if (!storePromise) {
-      storePromise = createEventStore(dbName);
-    }
-
-    return await storePromise;
-  }
+    },
+  };
 };

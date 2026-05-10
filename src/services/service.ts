@@ -5,8 +5,7 @@ import * as UsersProjection from "./Users/projections";
 
 export const service = createService({
   EventStore: createEventStore(),
-  Projections: [
-    ...remap(UsersProjection),
-  ],
+  Projections: [],
+  CommandHandlers: [],
   Reactions: [],
 });

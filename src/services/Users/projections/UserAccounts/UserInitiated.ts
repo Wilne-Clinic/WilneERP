@@ -19,9 +19,9 @@ export const UserInitiatedProjection: IProjection<IUserInitiatedEvent> = {
       permissions: {},
       status: "INITIAL",
       _version: event._version,
+      _createdBy: event._createdBy,
       _createdAt: event._createdAt,
       _updatedAt: event._createdAt,
-      _createdBy: event._createdBy,
       _updatedBy: event._createdBy,
     };
 

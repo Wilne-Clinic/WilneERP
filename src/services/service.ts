@@ -1,11 +1,9 @@
 import { createService, remap } from "atomservices";
 import { createEventStore } from "@/lib/data/createEventStore";
 
-import * as UsersProjection from "./Users/projections";
+import Users from "./Users";
 
 export const service = createService({
   EventStore: createEventStore(),
-  Projections: [],
-  CommandHandlers: [],
-  Reactions: [],
+  ServiceContainers: [Users],
 });

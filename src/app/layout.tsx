@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Wilne ERP — Clinic Management System",
+  title: "WilneERP — Clinic Management System",
   description: "Internal ERP for Wilne Clinic — staff, inventory, and operations.",
 };
 

@@ -1,0 +1,17 @@
+// src/services/Identities/projections/IdentityAccounts/schema.ts
+
+export const StateName = "IdentityAccounts";
+
+export interface IIdentityAccount {
+  _id: string;
+  email: string;
+  name: string;
+  roles: string[];
+  permissions: Record<string, number>;
+  status: "INITIAL" | "ACTIVE";
+  _version: number;
+  _createdAt: Date;
+  _updatedAt: Date;
+  _createdBy: string;
+  _updatedBy: string;
+}

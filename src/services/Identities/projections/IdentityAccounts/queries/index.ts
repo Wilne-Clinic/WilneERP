@@ -1,1 +1,1 @@
-export { findByEmail } from "./findByEmail";
+export { findByMobileOrEmail } from "./findByMobileOrEmail";

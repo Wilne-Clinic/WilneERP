@@ -1,11 +1,12 @@
-// src/services/Users/projections/UserAccounts/schema.ts
+// src/services/Identities/projections/IdentityAccounts/schema.ts
 
-export const StateName = "UserAccounts";
+export const StateName = "IdentityAccounts";
 
-export interface IUserAccount {
+export interface IIdentityAccount {
   _id: string;
   email: string;
   name: string;
+  roles: string[];
   permissions: Record<string, number>;
   status: "INITIAL" | "ACTIVE";
   _version: number;

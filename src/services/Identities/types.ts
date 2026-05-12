@@ -1,9 +1,9 @@
-// src/services/Users/types.ts
+// src/services/Identities/types.ts
 
-export const AggregateType = "Users";
+export const AggregateType = "Identities";
 
 export const EventNames = {
-  UserInitiated: "UserInitiated",
+  IdentityInitiated: "IdentityInitiated",
   VerificationCodeSent: "VerificationCodeSent",
   VerifiedAndPasswordSet: "VerifiedAndPasswordSet",
 }

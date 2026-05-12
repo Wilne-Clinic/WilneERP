@@ -1,21 +1,22 @@
-// src/services/Users/projections/UserInitiated.ts
+// src/services/Identities/projections/IdentityInitiated.ts
 
 import { IProjection } from "atomservices";
 import { AggregateType, EventNames } from "../../types";
-import { IUserInitiatedEvent } from "../../events/UserInitiated";
+import { IIdentityInitiatedEvent } from "../../events/IdentityInitiated";
 import { createStateStore } from "@/lib/data/createStateStore";
-import { IUserAccount, StateName } from "./schema";
+import { IIdentityAccount, StateName } from "./schema";
 
-export const UserInitiatedProjection: IProjection<IUserInitiatedEvent> = {
+export const IdentityInitiatedProjection: IProjection<IIdentityInitiatedEvent> = {
   aggregateType: AggregateType,
-  name: EventNames.UserInitiated,
+  name: EventNames.IdentityInitiated,
   project: async (event) => {
     const StateStore = await createStateStore(StateName);
 
-    const account: IUserAccount = {
+    const account: IIdentityAccount = {
       _id: event.aggregateID,
       email: event.payloads.email,
       name: event.payloads.name,
+      roles: [],
       permissions: {},
       status: "INITIAL",
       _version: event._version,

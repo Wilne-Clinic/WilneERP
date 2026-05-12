@@ -2,82 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { SuccessModal } from "@/components/SuccessModal";
 import { initiateIdentityAction } from "@/app/admin/identities/initiate/actions";
 import type { InitiateIdentityResult } from "@/app/admin/identities/initiate/actions";
-
-interface SuccessModalProps {
-  identityId: string | undefined;
-  name: string;
-  email: string;
-  onClose: () => void;
-}
-
-function SuccessModal({ identityId, name, email, onClose }: SuccessModalProps) {
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="success-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/20 backdrop-blur-sm"
-    >
-      <div className="bg-card text-card-foreground rounded-xl border border-border shadow-lg w-full max-w-md mx-4 p-8 flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-3 mb-1">
-            <span className="flex items-center justify-center w-9 h-9 rounded-full bg-primary/10">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <circle cx="10" cy="10" r="10" fill="currentColor" className="text-primary/20" />
-                <path d="M6 10.5l2.5 2.5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-primary" />
-              </svg>
-            </span>
-            <h2 id="success-modal-title" className="font-heading text-lg font-semibold text-foreground">
-              Identity initiated
-            </h2>
-          </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            The staff identity has been successfully created and is now in{" "}
-            <span className="font-medium text-foreground">INITIAL</span> status. An onboarding email will be sent to the address below.
-          </p>
-        </div>
-
-        <dl className="flex flex-col gap-3 rounded-lg bg-muted/60 border border-border px-5 py-4 text-sm">
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-muted-foreground">Full name</dt>
-            <dd className="font-medium text-foreground text-right">{name}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-muted-foreground">Email</dt>
-            <dd className="font-medium text-foreground text-right">{email}</dd>
-          </div>
-          {identityId && (
-            <div className="flex items-center justify-between gap-4 pt-2 border-t border-border">
-              <dt className="text-muted-foreground">Identity ID</dt>
-              <dd className="font-mono text-xs text-foreground/80 text-right break-all">{identityId}</dd>
-            </div>
-          )}
-        </dl>
-
-        <div className="flex flex-col gap-2">
-          <Button
-            variant="default"
-            size="lg"
-            className="w-full"
-            onClick={onClose}
-          >
-            Initiate another identity
-          </Button>
-          <Button
-            variant="ghost"
-            size="lg"
-            className="w-full"
-            onClick={onClose}
-          >
-            Done
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 interface FormField {
   email: string;
@@ -132,10 +59,19 @@ export function InitiateUserForm() {
     <>
       {result?.success && (
         <SuccessModal
-          identityId={result.identityId}
-          name={fields.name}
-          email={fields.email}
-          onClose={handleCloseModal}
+          title="Identity initiated"
+          description={`The staff identity has been successfully created and is now in INITIAL status. An onboarding email will be sent to the address below.`}
+          fields={[
+            { label: "Full name", value: fields.name },
+            { label: "Email", value: fields.email },
+            ...(result.identityId
+              ? [{ label: "Identity ID", value: result.identityId, mono: true }]
+              : []),
+          ]}
+          actions={[
+            { label: "Initiate another identity", variant: "default", onClick: handleCloseModal },
+            { label: "Done", variant: "ghost", onClick: handleCloseModal },
+          ]}
         />
       )}
 

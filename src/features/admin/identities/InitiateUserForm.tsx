@@ -6,13 +6,13 @@ import { initiateIdentityAction } from "@/app/admin/identities/initiate/actions"
 import type { InitiateIdentityResult } from "@/app/admin/identities/initiate/actions";
 
 interface SuccessModalProps {
-  identityId: string | undefined;
+  identityID: string | undefined;
   name: string;
   email: string;
   onClose: () => void;
 }
 
-function SuccessModal({ identityId, name, email, onClose }: SuccessModalProps) {
+function SuccessModal({ identityID, name, email, onClose }: SuccessModalProps) {
   return (
     <div
       role="dialog"
@@ -48,10 +48,10 @@ function SuccessModal({ identityId, name, email, onClose }: SuccessModalProps) {
             <dt className="text-muted-foreground">Email</dt>
             <dd className="font-medium text-foreground text-right">{email}</dd>
           </div>
-          {identityId && (
+          {identityID && (
             <div className="flex items-center justify-between gap-4 pt-2 border-t border-border">
               <dt className="text-muted-foreground">Identity ID</dt>
-              <dd className="font-mono text-xs text-foreground/80 text-right break-all">{identityId}</dd>
+              <dd className="font-mono text-xs text-foreground/80 text-right break-all">{identityID}</dd>
             </div>
           )}
         </dl>
@@ -132,7 +132,7 @@ export function InitiateUserForm() {
     <>
       {result?.success && (
         <SuccessModal
-          identityId={result.identityId}
+          identityID={result.identityID}
           name={fields.name}
           email={fields.email}
           onClose={handleCloseModal}

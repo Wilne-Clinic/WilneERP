@@ -1,40 +1,71 @@
-// ./lib/data/connectStateStore.ts
+// ./lib/data/createStateStore.ts
 
-import { Db } from "mongodb";
+import { Collection, Db } from "mongodb";
 import { connectMongoDB } from "@/infra/db/connectMongoDB";
 
-const initializeStateStore = async (db: Db) => {
-  // Create indexes for efficient querying
+declare global {
+  var _StateCollections: Record<string, Collection<any>> | undefined;
+}
 
+const StateStoreInitializers: Record<string, (col: Collection<any>) => Promise<void>> = {
+  Users: async (col) => {
+    await col.createIndex({
+      email: 1,
+    }, {
+      unique: true,
+      name: "_idx_unique_email",
+    });
+  },
 };
 
-export const connectStateStore = async (): Promise<Db> => {
+const connectStateStoreDB = async (): Promise<Db> => {
   const dbName = process.env.STATESTORE_NAME as string;
 
   if (!dbName) {
     throw new Error("Please add STATESTORE_NAME to your .env file");
   }
 
-  let dbPromise: Promise<Db> | null = null;
-
   if (process.env.NODE_ENV === "development") {
-    let g = global as typeof globalThis & { _stateStore: Db; };
+    let g = global as typeof globalThis & { _StateStore: Db; };
 
-    if (!g._stateStore) {
-      const client = await connectMongoDB();
-      const db = client.db(dbName);
-
-      // Run indexing on first connection in dev
-      await initializeStateStore(db);
-      g._stateStore = db;
+    if (g._StateStore) {
+      return g._StateStore;
     }
 
-    return g._stateStore;
-  } else {
     const client = await connectMongoDB();
     const db = client.db(dbName);
-    await initializeStateStore(db);
+    g._StateStore = db;
 
     return db;
   }
+
+  const client = await connectMongoDB();
+  const db = client.db(dbName);
+
+  return db;
+};
+
+export const connectStateStore = async <T extends { _id: string; }>(name: string): Promise<Collection<T>> => {
+  if (process.env.NODE_ENV === "development") {
+    if (!global._StateCollections) {
+      global._StateCollections = {};
+    }
+
+    if (global._StateCollections[name]) {
+      return global._StateCollections[name] as Collection<T>;
+    }
+  }
+
+  const db = await connectStateStoreDB();
+  const collection = db.collection<T>(name);
+
+  if (StateStoreInitializers[name]) {
+    await StateStoreInitializers[name](collection);
+  }
+
+  if (process.env.NODE_ENV === "development") {
+    global._StateCollections![name] = collection;
+  }
+
+  return collection;
 };

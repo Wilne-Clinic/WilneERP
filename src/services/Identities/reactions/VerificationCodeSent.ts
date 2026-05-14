@@ -8,6 +8,12 @@ export const onVerificationCodeSent: IReaction<IVerificationCodeSentEvent> = {
   aggregateType: AggregateType,
   name: EventNames.VerificationCodeSent,
   on: async (event) => {
-    const { email, code, expiresAt } = event.payloads;
+    const {
+      email,
+      referenceCode,
+      verificationCode,
+    } = event.payloads;
+
+    console.log(email);
   },
 };

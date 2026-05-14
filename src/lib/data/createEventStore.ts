@@ -46,7 +46,7 @@ export const createEventStore = (): IEventStore => {
   }
 
   return {
-    append: async (event: IEvent) => {
+    append: async (event) => {
       try {
         const collection = await connectCollection(dbName);
         await collection.insertOne({ ...event });
@@ -57,6 +57,17 @@ export const createEventStore = (): IEventStore => {
 
         throw error;
       }
+    },
+    getVersion: async (aggregateID) => {
+      const collection = await connectCollection(dbName);
+      const lastEvent = await collection.findOne({
+        aggregateID
+      }, {
+        sort: { _version: -1 },
+        projection: { _version: 1 },
+      });
+
+      return lastEvent?._version || -1;
     },
   };
 };

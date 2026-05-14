@@ -1,9 +1,9 @@
-// src/services/Users/commands/SendVerificationCode.ts
+// src/services
 
+import { randomInt } from "crypto";
 import { defineCommand, ICommand, } from "atomservices";
 import { IVerificationCodeSentEvent } from "../events/VerificationCodeSent";
 import { AggregateType, EventNames } from "../types";
-import { randomInt } from "crypto";
 
 export interface ISendVerificationCodeCommand extends ICommand<
   IVerificationCodeSentEvent,
@@ -12,23 +12,36 @@ export interface ISendVerificationCodeCommand extends ICommand<
   }
 > { }
 
+const randomReferenceCode = (length: number = 6): string => {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let result = "";
+
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(randomInt(0, chars.length));
+  }
+
+  return result;
+};
+
+const randomVerificationCode = (): string => randomInt(0, 1000000).toString().padStart(6, "0");
+
 export const { action: sendVerificationCode, handler: VerificationCodeSentHandler } = defineCommand<ISendVerificationCodeCommand, IVerificationCodeSentEvent>({
   name: EventNames.VerificationCodeSent,
   aggregateType: AggregateType,
 }).transform((command) => {
   const LifeInMinutes = 10;
 
-  const code = randomInt(0, 1000000)
-    .toString()
-    .padStart(6, "0");
-
-  const expiresAt = new Date(Date.now() + LifeInMinutes * 60 * 1000); // 10 minutes
+  const email = command.payloads.email;
+  const referenceCode = randomReferenceCode();
+  const verificationCode = randomVerificationCode();
+  const expiresAt = new Date(Date.now() + LifeInMinutes * 60 * 1000);
 
   return {
     ...command,
     payloads: {
-      email: command.payloads.email,
-      code,
+      email,
+      referenceCode,
+      verificationCode,
       expiresAt,
     },
   };

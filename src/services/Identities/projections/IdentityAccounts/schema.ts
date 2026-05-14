@@ -1,6 +1,6 @@
 // src/services/Identities/projections/IdentityAccounts/schema.ts
 
-export const StateName = "IdentityAccounts";
+export const StateType = "IdentityAccounts";
 
 export interface IIdentityAccount {
   _id: string;

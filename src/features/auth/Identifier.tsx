@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { ResolveIdentityResult } from "@/app/auth/signin/actions";
 
 interface IdentifierProps {
-  onResolved: (result: Extract<ResolveIdentityResult, { success: true; }>) => void;
+  onResolved: (result: Extract<ResolveIdentityResult, { success: true; }>, identifier: string) => void;
   action: (identifier: string) => Promise<ResolveIdentityResult>;
 }
 
@@ -31,7 +31,7 @@ export function Identifier({ onResolved, action }: IdentifierProps) {
       if (!result.success) {
         setError(result.error);
       } else {
-        onResolved(result);
+        onResolved(result, value);
       }
     });
   };

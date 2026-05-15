@@ -80,19 +80,13 @@ export type ResendVerificationResult =
   | { success: false; error: string; }
   | { success: true; referenceCode: string; };
 
-export async function resendVerificationCode(aggregateID: string): Promise<ResendVerificationResult> {
+export async function resendVerificationCode(params: { aggregateID: string; email: string; }): Promise<ResendVerificationResult> {
+  const { aggregateID, email } = params;
   const _createdBy = await resolveIdentityID();
   const versioning = await service.getVersion(aggregateID);
-  const account = await service.query(async (db) => {
-    return db.collection("IdentityAccounts").findOne({ _id: aggregateID });
-  });
-
-  if (!account) {
-    return { success: false, error: "Account not found." };
-  }
 
   const command = sendVerificationCode({
-    payloads: { email: account.email },
+    payloads: { email },
     aggregateID,
     _version: versioning._version + 1,
     _createdBy,

@@ -10,8 +10,8 @@ import type { ResolveIdentityResult } from "@/app/auth/signin/actions";
 
 type Step =
   | { name: "identifier"; }
-  | { name: "verification"; aggregateID: string; referenceCode: string; email?: string; }
-  | { name: "password"; aggregateID: string; email?: string; }
+  | { name: "verification"; aggregateID: string; referenceCode: string; email: string; }
+  | { name: "password"; aggregateID: string; }
   | { name: "success"; };
 
 const StepsMeta: Record<string, { title: string; description: string; }> = {
@@ -36,12 +36,13 @@ const StepsMeta: Record<string, { title: string; description: string; }> = {
 export function SignInProcess() {
   const [step, setStep] = useState<Step>({ name: "identifier" });
 
-  const handleIdentifierResolved = (result: Extract<ResolveIdentityResult, { success: true }>) => {
+  const handleIdentifierResolved = (result: Extract<ResolveIdentityResult, { success: true }>, identifier: string) => {
     if (result.status === "INITIAL") {
       setStep({
         name: "verification",
         aggregateID: result.aggregateID,
         referenceCode: result.referenceCode,
+        email: identifier,
       });
     } else {
       setStep({
@@ -76,7 +77,7 @@ export function SignInProcess() {
             action={verify}
             onVerified={() => setStep({ name: "success" })}
             onBack={() => setStep({ name: "identifier" })}
-            onResendRequest={() => resendVerificationCode(step.aggregateID)}
+            onResendRequest={() => resendVerificationCode({ aggregateID: step.aggregateID, email: step.email })}
           />
         )}
 

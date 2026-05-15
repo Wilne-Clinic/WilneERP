@@ -1,6 +1,6 @@
 // src/services/Identities/projections/
 
-export const StateType = "IdentityVerification";
+export const StateType = "IdentityVerifications";
 
 export interface IIdentityVerification {
   _id: string;

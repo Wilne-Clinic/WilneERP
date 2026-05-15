@@ -1,12 +1,12 @@
-// src/services
+// src/services/identities/projections/IdentityVerification
 
 import { connectStateStore } from "@/lib/data/connectStateStore";
 import { IIdentityVerification, StateType } from "../schema";
 
 export const verifyCode = async (params: {
   aggregateID: string;
-  code: string;
-  ref: string;
+  verificationCode: string;
+  referenceCode: string;
 }) => {
   const StateStore = await connectStateStore(StateType);
 
@@ -16,7 +16,7 @@ export const verifyCode = async (params: {
 
   if (data) {
     return {
-      isVerified: data.verificationCode === params.code && data.referenceCode === params.ref && data.expiresAt > new Date()
+      isVerified: data.verificationCode === params.verificationCode && data.referenceCode === params.referenceCode && data.expiresAt > new Date()
     };
   }
 

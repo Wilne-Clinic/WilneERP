@@ -55,14 +55,14 @@ export function SignInProcess() {
   const meta = StepsMeta[step.name];
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="pb-2">
-        <CardTitle className="font-heading text-xl">{meta.title}</CardTitle>
+    <Card className="w-full max-w-md md:max-w-lg">
+      <CardHeader>
+        <CardTitle className="font-heading text-2xl">{meta.title}</CardTitle>
         <CardDescription className="text-sm leading-relaxed">
           {meta.description}
         </CardDescription>
       </CardHeader>
-      <CardContent className="pt-2">
+      <CardContent>
         {step.name === "identifier" && (
           <Identifier
             action={resolveIdentity}

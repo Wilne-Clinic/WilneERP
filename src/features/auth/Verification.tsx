@@ -41,13 +41,13 @@ export function Verification({ aggregateID, referenceCode, hint, onVerified, onB
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       {hint && (
         <p className="text-sm text-muted-foreground leading-relaxed">
           {hint}
         </p>
       )}
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="otp-code" className="text-sm font-medium text-foreground">
           Verification code
         </Label>

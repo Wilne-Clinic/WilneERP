@@ -39,13 +39,13 @@ export function SetPassword({ aggregateID, hint, onSuccess, onBack, action }: Se
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       {hint && (
         <p className="text-sm text-muted-foreground leading-relaxed">
           {hint}
         </p>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="password" className="text-sm font-medium text-foreground">
           Password
         </Label>

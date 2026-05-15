@@ -44,6 +44,8 @@ export function Verification({ aggregateID, referenceCode, hint, onVerified, onB
       }
     });
   };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 

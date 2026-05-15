@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Identifier } from "./Identifier";
 import { Verification } from "./Verification";
 import { SetPassword } from "./SetPassword";
-import { resolveIdentity, verify, authenticatePassword } from "@/app/auth/signin/actions";
+import { resolveIdentity, verify, authenticatePassword, resendVerificationCode } from "@/app/auth/signin/actions";
 import type { ResolveIdentityResult } from "@/app/auth/signin/actions";
 
 type Step =
@@ -55,13 +55,13 @@ export function SignInProcess() {
 
   return (
     <Card className="w-full max-w-sm">
-      <CardHeader>
+      <CardHeader className="pb-2">
         <CardTitle className="font-heading text-xl">{meta.title}</CardTitle>
         <CardDescription className="text-sm leading-relaxed">
           {meta.description}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-2">
         {step.name === "identifier" && (
           <Identifier
             action={resolveIdentity}
@@ -76,6 +76,7 @@ export function SignInProcess() {
             action={verify}
             onVerified={() => setStep({ name: "success" })}
             onBack={() => setStep({ name: "identifier" })}
+            onResendRequest={() => resendVerificationCode(step.aggregateID)}
           />
         )}
 

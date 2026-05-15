@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition, useState } from "react";
+import { useTransition, useState, useEffect } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -12,15 +12,38 @@ interface VerificationProps {
   hint?: string;
   onVerified: () => void;
   onBack?: () => void;
+  onResendRequest?: () => Promise<{ success: boolean; referenceCode?: string; error?: string }>;
   action: (params: { aggregateID: string; verificationCode: string; referenceCode: string }) => Promise<VerifyCodeResult>;
 }
 
-export function Verification({ aggregateID, referenceCode, hint, onVerified, onBack, action }: VerificationProps) {
+export function Verification({ aggregateID, referenceCode, hint, onVerified, onBack, onResendRequest, action }: VerificationProps) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [resendCooldown, setResendCooldown] = useState(0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => prev - 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleResend = () => {
+    if (!onResendRequest || resendCooldown > 0) return;
+
+    startTransition(async () => {
+      const result = await onResendRequest();
+      if (!result.success) {
+        setError(result.error || "Failed to resend code.");
+      } else {
+        setCode("");
+        setError(null);
+        setResendCooldown(60);
+      }
+    });
+  };
     e.preventDefault();
     setError(null);
 
@@ -41,13 +64,13 @@ export function Verification({ aggregateID, referenceCode, hint, onVerified, onB
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       {hint && (
         <p className="text-sm text-muted-foreground leading-relaxed">
           {hint}
         </p>
       )}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <Label htmlFor="otp-code" className="text-sm font-medium text-foreground">
           Verification code
         </Label>
@@ -75,6 +98,17 @@ export function Verification({ aggregateID, referenceCode, hint, onVerified, onB
         <Button type="submit" className="w-full" disabled={isPending}>
           {isPending ? "Verifying..." : "Verify code"}
         </Button>
+        {onResendRequest && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={handleResend}
+            disabled={isPending || resendCooldown > 0}
+          >
+            {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
+          </Button>
+        )}
         {onBack && (
           <Button
             type="button"

@@ -74,6 +74,38 @@ export async function verify(params: {
   return { success: true };
 }
 
+// --- Resend Verification Code ---
+
+export type ResendVerificationResult =
+  | { success: false; error: string; }
+  | { success: true; referenceCode: string; };
+
+export async function resendVerificationCode(aggregateID: string): Promise<ResendVerificationResult> {
+  const _createdBy = await resolveIdentityID();
+  const versioning = await service.getVersion(aggregateID);
+  const account = await service.query(async (db) => {
+    return db.collection("IdentityAccounts").findOne({ _id: aggregateID });
+  });
+
+  if (!account) {
+    return { success: false, error: "Account not found." };
+  }
+
+  const command = sendVerificationCode({
+    payloads: { email: account.email },
+    aggregateID,
+    _version: versioning._version + 1,
+    _createdBy,
+  });
+
+  const event = await service.dispatch(command);
+
+  return {
+    success: true,
+    referenceCode: event.payloads.referenceCode,
+  };
+}
+
 // --- Password Authentication ---
 
 export type AuthenticateResult =

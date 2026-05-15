@@ -8,14 +8,14 @@ import type { VerifyCodeResult } from "@/app/auth/signin/actions";
 
 interface VerificationProps {
   aggregateID: string;
-  ref: string;
+  referenceCode: string;
   hint?: string;
   onVerified: () => void;
   onBack?: () => void;
-  action: (params: { aggregateID: string; code: string; ref: string }) => Promise<VerifyCodeResult>;
+  action: (params: { aggregateID: string; verificationCode: string; referenceCode: string }) => Promise<VerifyCodeResult>;
 }
 
-export function Verification({ aggregateID, ref, hint, onVerified, onBack, action }: VerificationProps) {
+export function Verification({ aggregateID, referenceCode, hint, onVerified, onBack, action }: VerificationProps) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -31,7 +31,7 @@ export function Verification({ aggregateID, ref, hint, onVerified, onBack, actio
     }
 
     startTransition(async () => {
-      const result = await action({ aggregateID, code: value, ref });
+      const result = await action({ aggregateID, verificationCode: value, referenceCode });
       if (!result.success) {
         setError(result.error);
       } else {

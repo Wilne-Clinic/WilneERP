@@ -4,11 +4,11 @@ import { useTransition, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import type { LookupIdentityResult } from "@/app/auth/signin/actions";
+import type { ResolveIdentityResult } from "@/app/auth/signin/actions";
 
 interface IdentifierProps {
-  onResolved: (result: Extract<LookupIdentityResult, { success: true }>) => void;
-  action: (identifier: string) => Promise<LookupIdentityResult>;
+  onResolved: (result: Extract<ResolveIdentityResult, { success: true; }>) => void;
+  action: (identifier: string) => Promise<ResolveIdentityResult>;
 }
 
 export function Identifier({ onResolved, action }: IdentifierProps) {
@@ -40,7 +40,7 @@ export function Identifier({ onResolved, action }: IdentifierProps) {
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="identifier" className="text-sm font-medium text-foreground">
-          Email or mobile
+          Email or Mobile
         </Label>
         <Input
           id="identifier"

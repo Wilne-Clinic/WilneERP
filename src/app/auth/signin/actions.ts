@@ -2,19 +2,19 @@
 
 import { findByMobileOrEmail } from "@/services/Identities/projections/IdentityAccounts/queries/findByMobileOrEmail";
 import { sendVerificationCode } from "@/services/Identities/commands/SendVerificationCode";
-import { verifyCode } from "@/services/Identities/projections/IdentityVerification/queries/verifyCode";
+import { verifyCode } from "@/services/Identities/projections/IdentityVerifications/queries/verifyCode";
 import { authenticate } from "@/services/Identities/projections/IdentityCredentials/queries/authenticate";
 import { service } from "@/services/service";
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 
-// --- Lookup ---
+// --- Resolve Identity ---
 
-export type LookupIdentityResult =
-  | { success: false; error: string }
-  | { success: true; status: "INITIAL"; aggregateID: string; _version: number; referenceCode: string }
-  | { success: true; status: "ACTIVE"; aggregateID: string; _version: number };
+export type ResolveIdentityResult =
+  | { success: false; error: string; }
+  | { success: true; status: "INITIAL"; aggregateID: string; referenceCode: string; }
+  | { success: true; status: "ACTIVE"; aggregateID: string; };
 
-export async function lookupIdentity(identifier: string): Promise<LookupIdentityResult> {
+export async function resolveIdentity(identifier: string): Promise<ResolveIdentityResult> {
   const isEmail = identifier.includes("@");
   const params = isEmail ? { email: identifier } : { mobile: identifier };
 
@@ -26,10 +26,11 @@ export async function lookupIdentity(identifier: string): Promise<LookupIdentity
 
   if (account.status === "INITIAL") {
     const _createdBy = await resolveIdentityID();
+    const versioning = await service.getVersion(account._id);
     const command = sendVerificationCode({
       payloads: { email: account.email },
       aggregateID: account._id,
-      _version: account._version,
+      _version: versioning._version + 1,
       _createdBy,
     });
 
@@ -37,36 +38,37 @@ export async function lookupIdentity(identifier: string): Promise<LookupIdentity
 
     return {
       success: true,
-      status: "INITIAL",
       aggregateID: account._id,
-      _version: account._version,
+      status: "INITIAL",
       referenceCode: event.payloads.referenceCode,
     };
   }
 
   return {
     success: true,
-    status: "ACTIVE",
     aggregateID: account._id,
-    _version: account._version,
+    status: "ACTIVE",
   };
 }
 
-// --- OTP Verification ---
+// --- Code Verification ---
 
 export type VerifyCodeResult =
   | { success: false; error: string }
   | { success: true };
 
-export async function verifyOtp(params: {
+export async function verify(params: {
   aggregateID: string;
-  code: string;
-  ref: string;
+  verificationCode: string;
+  referenceCode: string;
 }): Promise<VerifyCodeResult> {
   const result = await verifyCode(params);
 
   if (!result.isVerified) {
-    return { success: false, error: "Invalid or expired verification code." };
+    return {
+      success: false,
+      error: "Invalid or expired verification code."
+    };
   }
 
   return { success: true };
@@ -75,8 +77,8 @@ export async function verifyOtp(params: {
 // --- Password Authentication ---
 
 export type AuthenticateResult =
-  | { success: false; error: string }
-  | { success: true };
+  | { success: false; error: string; }
+  | { success: true; };
 
 export async function authenticatePassword(params: {
   aggregateID: string;

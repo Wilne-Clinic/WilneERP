@@ -1,4 +1,4 @@
-// src/services/identities/projections/IdentityVerification
+// src/services/identities/projections/IdentityVerifications/queries/verifyCode.ts
 
 import { connectStateStore } from "@/lib/data/connectStateStore";
 import { IIdentityVerification, StateType } from "../schema";

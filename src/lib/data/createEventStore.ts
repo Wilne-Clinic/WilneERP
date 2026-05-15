@@ -67,7 +67,7 @@ export const createEventStore = (): IEventStore => {
         projection: { _version: 1 },
       });
 
-      return lastEvent?._version || -1;
+      return lastEvent?._version ?? -1;
     },
   };
 };

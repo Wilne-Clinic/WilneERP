@@ -13,7 +13,5 @@ export const onVerificationCodeSent: IReaction<IVerificationCodeSentEvent> = {
       referenceCode,
       verificationCode,
     } = event.payloads;
-
-    console.log(email);
   },
 };

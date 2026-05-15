@@ -5,18 +5,18 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Identifier } from "./Identifier";
 import { Verification } from "./Verification";
 import { SetPassword } from "./SetPassword";
-import { lookupIdentity, verifyOtp, authenticatePassword } from "@/app/auth/signin/actions";
-import type { LookupIdentityResult } from "@/app/auth/signin/actions";
+import { resolveIdentity, verify, authenticatePassword } from "@/app/auth/signin/actions";
+import type { ResolveIdentityResult } from "@/app/auth/signin/actions";
 
 type Step =
-  | { name: "identifier" }
-  | { name: "verification"; aggregateID: string; ref: string; email?: string }
-  | { name: "password"; aggregateID: string; email?: string }
-  | { name: "success" };
+  | { name: "identifier"; }
+  | { name: "verification"; aggregateID: string; referenceCode: string; email?: string; }
+  | { name: "password"; aggregateID: string; email?: string; }
+  | { name: "success"; };
 
-const stepMeta: Record<string, { title: string; description: string }> = {
+const StepsMeta: Record<string, { title: string; description: string; }> = {
   identifier: {
-    title: "Sign in",
+    title: "Sign In",
     description: "Enter your email address or mobile number to continue.",
   },
   verification: {
@@ -33,15 +33,15 @@ const stepMeta: Record<string, { title: string; description: string }> = {
   },
 };
 
-export function SignInFlow() {
+export function SignInProcess() {
   const [step, setStep] = useState<Step>({ name: "identifier" });
 
-  const handleIdentifierResolved = (result: Extract<LookupIdentityResult, { success: true }>) => {
+  const handleIdentifierResolved = (result: Extract<ResolveIdentityResult, { success: true }>) => {
     if (result.status === "INITIAL") {
       setStep({
         name: "verification",
         aggregateID: result.aggregateID,
-        ref: result.referenceCode,
+        referenceCode: result.referenceCode,
       });
     } else {
       setStep({
@@ -51,7 +51,7 @@ export function SignInFlow() {
     }
   };
 
-  const meta = stepMeta[step.name];
+  const meta = StepsMeta[step.name];
 
   return (
     <Card className="w-full max-w-sm">
@@ -64,7 +64,7 @@ export function SignInFlow() {
       <CardContent className="pt-2">
         {step.name === "identifier" && (
           <Identifier
-            action={lookupIdentity}
+            action={resolveIdentity}
             onResolved={handleIdentifierResolved}
           />
         )}
@@ -72,8 +72,8 @@ export function SignInFlow() {
         {step.name === "verification" && (
           <Verification
             aggregateID={step.aggregateID}
-            ref={step.ref}
-            action={verifyOtp}
+            referenceCode={step.referenceCode}
+            action={verify}
             onVerified={() => setStep({ name: "success" })}
             onBack={() => setStep({ name: "identifier" })}
           />

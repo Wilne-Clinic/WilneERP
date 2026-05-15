@@ -2,8 +2,9 @@
 
 export const StateType = "IdentityCredentials";
 
-export interface IIdentityCredentials {
+export interface IIdentityCredential {
   _id: string;
+  hashed: string;
   _version: number;
   _createdAt: Date;
   _createdBy: string;

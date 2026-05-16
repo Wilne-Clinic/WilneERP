@@ -1,12 +1,23 @@
 "use client";
 
 import { IdentityResolver } from "./IdentityResolver";
+import { IdentityVerifier } from "./IdentityVerifier";
 
 export function SignInProcess() {
 
   return (
     <>
-      <IdentityResolver />
+      <IdentityVerifier
+        data={{
+          account: {
+            aggregateID: "",
+            email: "tpanitte@gmail.com",
+            mobile: "",
+            name: "Panit Tuangsuwan"
+          },
+        }}
+        onVerified={() => {}}
+      />
     </>
   );
 }

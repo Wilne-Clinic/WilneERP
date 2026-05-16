@@ -6,17 +6,20 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 interface IdentityVerifierProps {
-  account: {
-    aggregateID: string;
-    name: string;
-    email: string;
-    mobile: string;
+  data: {
+    account: {
+      aggregateID: string;
+      name: string;
+      email: string;
+      mobile: string;
+    };
   };
   onVerified: () => void;
   onBackClick?: () => void;
 }
 
-export function IdentityVerifier({ account, onVerified, onBackClick }: IdentityVerifierProps) {
+export function IdentityVerifier({ data, onVerified, onBackClick }: IdentityVerifierProps) {
+  const { account } = data;
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -48,7 +51,7 @@ export function IdentityVerifier({ account, onVerified, onBackClick }: IdentityV
 
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl font-semibold text-foreground tracking-tight">
-          Verify your identity
+          Please Verify Account
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
           {codeSent

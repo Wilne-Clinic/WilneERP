@@ -11,7 +11,7 @@ export function SignInProcess() {
         data={{
           account: {
             aggregateID: "",
-            email: "panit.tuangsuwan@gmail.com",
+            email: "panit.@gmail.com",
             mobile: "",
             name: "Panit Tuangsuwan"
           },

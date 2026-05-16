@@ -16,18 +16,21 @@ interface IdentityVerifierProps {
     };
   };
   referenceCode?: string;
+  onGetCode?: () => Promise<{ success: boolean; referenceCode?: string; error?: string }>;
   onVerified: (code: string) => void;
   onBackClick?: () => void;
 }
 
-export function IdentityVerifier({ data, referenceCode, onVerified, onBackClick }: IdentityVerifierProps) {
+export function IdentityVerifier({ data, referenceCode, onGetCode, onVerified, onBackClick }: IdentityVerifierProps) {
   const { account } = data;
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [cooldown, setCooldown] = useState(0);
+  const [isGettingCode, setIsGettingCode] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const code = digits.join("");
   const isComplete = code.length === CODE_LENGTH && digits.every((d) => d !== "");
+  const hasCode = !!referenceCode;
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -35,9 +38,27 @@ export function IdentityVerifier({ data, referenceCode, onVerified, onBackClick 
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  const handleSend = () => {
-    setCooldown(RESEND_COOLDOWN);
-    setTimeout(() => inputRefs.current[0]?.focus(), 50);
+  const handleGetCode = async () => {
+    if (!onGetCode || isGettingCode) return;
+    setIsGettingCode(true);
+    const result = await onGetCode();
+    setIsGettingCode(false);
+    if (result.success) {
+      setCooldown(RESEND_COOLDOWN);
+      setTimeout(() => inputRefs.current[0]?.focus(), 50);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!onGetCode || cooldown > 0 || isGettingCode) return;
+    setIsGettingCode(true);
+    const result = await onGetCode();
+    setIsGettingCode(false);
+    if (result.success) {
+      setDigits(Array(CODE_LENGTH).fill(""));
+      setCooldown(RESEND_COOLDOWN);
+      setTimeout(() => inputRefs.current[0]?.focus(), 50);
+    }
   };
 
   const handleDigitChange = (index: number, value: string) => {
@@ -75,81 +96,84 @@ export function IdentityVerifier({ data, referenceCode, onVerified, onBackClick 
         <p className="text-sm text-muted-foreground leading-relaxed">
           We have to send 6-digit code to
         </p>
-        <div className="flex items-center justify-center gap-2 flex-wrap">
-          <span className="font-bold text-primary text-base tracking-tight">{account.email}</span>
-          <Button
-            type="button"
-            size="sm"
-            className="h-8 px-3"
-            disabled={cooldown > 0}
-            onClick={handleSend}
-          >
-            Send
-          </Button>
-        </div>
+        <span className="font-bold text-primary text-base tracking-tight">{account.email}</span>
       </div>
 
-      <div className="flex gap-2 justify-center" role="group" aria-label="Verification code">
-        {Array.from({ length: CODE_LENGTH }).map((_, i) => (
-          <input
-            key={i}
-            ref={(el) => { inputRefs.current[i] = el; }}
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={1}
-            value={digits[i]}
-            onChange={(e) => handleDigitChange(i, e.target.value)}
-            onKeyDown={(e) => handleKeyDown(i, e)}
-            onPaste={handlePaste}
-            disabled={cooldown === 0}
-            aria-label={`Digit ${i + 1}`}
-            className="w-11 h-12 text-center text-lg font-mono font-semibold border border-input rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          />
-        ))}
-      </div>
+      {!hasCode ? (
+        <Button
+          type="button"
+          className="w-full"
+          size="lg"
+          disabled={isGettingCode}
+          onClick={handleGetCode}
+        >
+          {isGettingCode ? "Getting code..." : "Get Code"}
+        </Button>
+      ) : (
+        <>
+          <div className="flex gap-2 justify-center" role="group" aria-label="Verification code">
+            {Array.from({ length: CODE_LENGTH }).map((_, i) => (
+              <input
+                key={i}
+                ref={(el) => { inputRefs.current[i] = el; }}
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={1}
+                value={digits[i]}
+                onChange={(e) => handleDigitChange(i, e.target.value)}
+                onKeyDown={(e) => handleKeyDown(i, e)}
+                onPaste={handlePaste}
+                aria-label={`Digit ${i + 1}`}
+                className="w-11 h-12 text-center text-lg font-mono font-semibold border border-input rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              />
+            ))}
+          </div>
 
-      {referenceCode && (
-        <p className="w-full text-left text-xs text-muted-foreground font-mono">
-          Ref: {referenceCode}
-        </p>
+          {referenceCode && (
+            <p className="w-full text-left text-xs text-muted-foreground font-mono">
+              Ref: {referenceCode}
+            </p>
+          )}
+
+          <div className="w-full flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground text-center">
+              {"Didn't receive the code? "}
+              {cooldown > 0 ? (
+                <span className="text-muted-foreground font-bold">{`Resend in ${cooldown}s`}</span>
+              ) : (
+                <button
+                  type="button"
+                  className="font-bold underline text-foreground hover:text-primary transition-colors disabled:opacity-40"
+                  disabled={cooldown > 0 || isGettingCode}
+                  onClick={handleResend}
+                >
+                  Resend code
+                </button>
+              )}
+            </p>
+            <Button
+              type="button"
+              className="w-full"
+              size="lg"
+              disabled={!isComplete}
+              onClick={() => onVerified(code)}
+            >
+              Verify
+            </Button>
+          </div>
+        </>
       )}
 
-      <div className="w-full flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground text-center">
-          {"Didn't receive the code? "}
-          {cooldown > 0 ? (
-            <span className="text-muted-foreground font-bold">{`Resend in ${cooldown}s`}</span>
-          ) : (
-            <button
-              type="button"
-              className="font-bold underline text-foreground hover:text-primary transition-colors disabled:opacity-40"
-              disabled={cooldown > 0}
-              onClick={handleSend}
-            >
-              Resend code
-            </button>
-          )}
-        </p>
-        <Button
-          type="button"
-          className="w-full"
-          size="lg"
-          disabled={!isComplete}
-          onClick={() => onVerified(code)}
-        >
-          Verify
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          className="w-full"
-          size="lg"
-          onClick={onBackClick}
-        >
-          Back
-        </Button>
-      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        className="w-full"
+        size="lg"
+        onClick={onBackClick}
+      >
+        Back
+      </Button>
 
     </div>
   );

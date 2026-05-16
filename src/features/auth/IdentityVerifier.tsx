@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { PaperPlaneTilt } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
 const CODE_LENGTH = 6;
@@ -76,16 +75,15 @@ export function IdentityVerifier({ data, referenceCode, onVerified, onBackClick 
         <p className="text-sm text-muted-foreground leading-relaxed">
           We have to send 6-digit code to
         </p>
-        <div className="flex flex-col items-center gap-3 pt-6">
+        <div className="flex items-center justify-center gap-2 flex-wrap">
           <span className="font-bold text-primary text-base tracking-tight">{account.email}</span>
           <Button
             type="button"
             size="sm"
-            className="gap-2 h-8 px-3"
+            className="h-8 px-3"
             disabled={cooldown > 0}
             onClick={handleSend}
           >
-            <PaperPlaneTilt size={14} weight="fill" />
             {cooldown > 0 ? `Resend in ${cooldown}s` : "Send"}
           </Button>
         </div>

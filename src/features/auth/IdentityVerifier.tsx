@@ -15,13 +15,11 @@ interface IdentityVerifierProps {
       mobile: string;
     };
   };
-  referenceCode?: string;
-  onGetCode?: () => Promise<{ success: boolean; referenceCode?: string; error?: string }>;
-  onVerified: (code: string) => void;
-  onBackClick?: () => void;
+  onVerified: () => void;
+  onBackClick: () => void;
 }
 
-export function IdentityVerifier({ data, referenceCode, onGetCode, onVerified, onBackClick }: IdentityVerifierProps) {
+export function IdentityVerifier({ data, onVerified, onBackClick }: IdentityVerifierProps) {
   const { account } = data;
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [cooldown, setCooldown] = useState(0);

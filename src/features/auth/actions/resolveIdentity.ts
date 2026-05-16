@@ -34,8 +34,8 @@ export async function resolveIdentity(
       _id: account._id,
       email: account.email,
       mobile: account.mobile,
-      status: account.status,
       name: account.name,
+      status: account.status,
     },
   };
 }

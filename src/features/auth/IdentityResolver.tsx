@@ -5,7 +5,17 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-export function IdentityResolver() {
+interface IIdentityResolverProps {
+  onResolved: (identity: {
+    _id: string;
+    email: string;
+    mobile: string;
+    name: string;
+    status: "INITIAL" | "ACTIVE";
+  }) => void;
+}
+
+export function IdentityResolver(props: IIdentityResolverProps) {
   const [value, setValue] = useState("");
 
   return (

@@ -84,7 +84,7 @@ export function IdentityVerifier({ data, referenceCode, onVerified, onBackClick 
             disabled={cooldown > 0}
             onClick={handleSend}
           >
-            {cooldown > 0 ? `Resend in ${cooldown}s` : "Send"}
+            Send
           </Button>
         </div>
       </div>
@@ -115,7 +115,22 @@ export function IdentityVerifier({ data, referenceCode, onVerified, onBackClick 
         </p>
       )}
 
-      <div className="w-full flex flex-col gap-2">
+      <div className="w-full flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground text-center">
+          {"Didn't receive the code? "}
+          {cooldown > 0 ? (
+            <span className="text-muted-foreground font-bold">{`Resend in ${cooldown}s`}</span>
+          ) : (
+            <button
+              type="button"
+              className="font-bold underline text-foreground hover:text-primary transition-colors disabled:opacity-40"
+              disabled={cooldown > 0}
+              onClick={handleSend}
+            >
+              Resend code
+            </button>
+          )}
+        </p>
         <Button
           type="button"
           className="w-full"

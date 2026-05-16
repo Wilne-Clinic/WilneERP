@@ -9,6 +9,7 @@ export function IdentityVerify(props: {
     email: string;
     mobile: string;
   };
+  onVerified: () => void;
 }) {
 
   return (

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertAction } from "@/components/ui/alert";
 import { requestVerificationCode } from "@/features/auth/actions/requestVerificationCode";
 import { verifyCode } from "@/features/auth/actions/verifyCode";
 
@@ -133,6 +134,16 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
+          <AlertAction>
+            <button
+              type="button"
+              aria-label="Dismiss error"
+              className="text-destructive hover:text-destructive/80 transition-colors"
+              onClick={() => setError(null)}
+            >
+              <X size={16} />
+            </button>
+          </AlertAction>
         </Alert>
       )}
 

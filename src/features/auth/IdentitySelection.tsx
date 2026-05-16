@@ -9,7 +9,7 @@ export function IdentitySelection() {
   const [value, setValue] = useState("");
 
   return (
-    <div className="w-full max-w-sm flex flex-col gap-8">
+    <div className="w-full max-w-sm flex flex-col gap-8 md:pb-16 pb-12">
 
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl font-semibold text-foreground tracking-tight">
@@ -23,7 +23,7 @@ export function IdentitySelection() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <Label htmlFor="identifier" className="text-sm font-medium text-foreground">
-            Email or mobile number
+            Email or Mobile Number
           </Label>
           <Input
             id="identifier"

@@ -12,8 +12,8 @@ export interface ISendVerificationCodeCommand extends ICommand<
   }
 > { }
 
-const randomReferenceCode = (length: number = 6): string => {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const randomReferenceCode = (length: number = 8): string => {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_";
   let result = "";
 
   for (let i = 0; i < length; i++) {

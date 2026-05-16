@@ -149,12 +149,12 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
 
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl font-semibold text-foreground tracking-tight">
-          Identity Verification
+          Code Verification
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
           We have to send 6-digit code to
         </p>
-        <span className="font-bold text-primary text-base tracking-tight">{account.email}</span>
+        <span className="font-bold text-primary text-base tracking-tight pt-6">{account.email}</span>
       </div>
 
       {!hasCode ? (
@@ -189,8 +189,8 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
           </div>
 
           {referenceCode && (
-            <p className="w-full text-left text-xs text-muted-foreground font-mono">
-              Ref: {referenceCode}
+            <p className="w-full text-center text-xs text-muted-foreground font-mono">
+              Reference Code: {referenceCode}
             </p>
           )}
 

@@ -1,3 +1,5 @@
+"use server";
+
 import { findByMobileOrEmail } from "@/services/Identities/projections/IdentityAccounts/queries/findByMobileOrEmail";
 
 export type ResolveIdentityResult =

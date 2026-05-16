@@ -75,7 +75,7 @@ export function IdentityVerifier({ data, referenceCode, onVerified, onBackClick 
         <p className="text-sm text-muted-foreground leading-relaxed">
           We have to send 6-digit code to
         </p>
-        <div className="flex items-center justify-center gap-3 flex-wrap">
+        <div className="flex items-center justify-center gap-3 flex-wrap pt-6">
           <span className="font-bold text-primary text-base tracking-tight">{account.email}</span>
           <Button
             type="button"

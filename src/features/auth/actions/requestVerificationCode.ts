@@ -1,3 +1,5 @@
+"use server";
+
 import { sendVerificationCode } from "@/services/Identities/commands/SendVerificationCode";
 import { service } from "@/services/service";
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";

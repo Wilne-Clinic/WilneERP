@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { requestVerificationCode } from "@/features/auth/actions/requestVerificationCode";
+import { verifyCode } from "@/features/auth/actions/verifyCode";
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN = 90;
@@ -24,6 +27,9 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [cooldown, setCooldown] = useState(0);
   const [isGettingCode, setIsGettingCode] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [referenceCode, setReferenceCode] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const code = digits.join("");
@@ -37,25 +43,62 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
   }, [cooldown]);
 
   const handleGetCode = async () => {
-    if (!onGetCode || isGettingCode) return;
+    if (isGettingCode) return;
     setIsGettingCode(true);
-    const result = await onGetCode();
+    setError(null);
+
+    const result = await requestVerificationCode({
+      aggregateID: account.aggregateID,
+      email: account.email,
+    });
+
     setIsGettingCode(false);
     if (result.success) {
+      setReferenceCode(result.referenceCode);
       setCooldown(RESEND_COOLDOWN);
       setTimeout(() => inputRefs.current[0]?.focus(), 50);
+    } else {
+      setError(result.error);
     }
   };
 
   const handleResend = async () => {
-    if (!onGetCode || cooldown > 0 || isGettingCode) return;
+    if (cooldown > 0 || isGettingCode) return;
     setIsGettingCode(true);
-    const result = await onGetCode();
+    setError(null);
+
+    const result = await requestVerificationCode({
+      aggregateID: account.aggregateID,
+      email: account.email,
+    });
+
     setIsGettingCode(false);
     if (result.success) {
+      setReferenceCode(result.referenceCode);
       setDigits(Array(CODE_LENGTH).fill(""));
       setCooldown(RESEND_COOLDOWN);
       setTimeout(() => inputRefs.current[0]?.focus(), 50);
+    } else {
+      setError(result.error);
+    }
+  };
+
+  const handleVerify = async () => {
+    if (!isComplete || !referenceCode || isVerifying) return;
+    setIsVerifying(true);
+    setError(null);
+
+    const result = await verifyCode({
+      aggregateID: account.aggregateID,
+      verificationCode: code,
+      referenceCode,
+    });
+
+    setIsVerifying(false);
+    if (result.success) {
+      onVerified();
+    } else {
+      setError(result.error);
     }
   };
 
@@ -86,6 +129,12 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
 
   return (
     <div className="w-full max-w-sm flex flex-col items-center gap-8 text-center">
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl font-semibold text-foreground tracking-tight">
@@ -154,10 +203,10 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
               type="button"
               className="w-full"
               size="lg"
-              disabled={!isComplete}
-              onClick={() => onVerified(code)}
+              disabled={!isComplete || isVerifying}
+              onClick={handleVerify}
             >
-              Verify
+              {isVerifying ? "Verifying..." : "Verify"}
             </Button>
           </div>
         </>

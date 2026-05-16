@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN = 90;
 
-interface IdentityVerifierProps {
+interface IIdentityVerifierProps {
   data: {
     account: {
       aggregateID: string;
@@ -19,7 +19,7 @@ interface IdentityVerifierProps {
   onBackClick: () => void;
 }
 
-export function IdentityVerifier({ data, onVerified, onBackClick }: IdentityVerifierProps) {
+export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVerifierProps) {
   const { account } = data;
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [cooldown, setCooldown] = useState(0);

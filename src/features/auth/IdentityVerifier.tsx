@@ -74,13 +74,13 @@ export function IdentityVerifier({ account, referenceCode, onVerified, onBackCli
         <p className="text-sm text-muted-foreground leading-relaxed">
           We have to send 6-digit code to
         </p>
-        <div className="flex items-center justify-center gap-2 flex-wrap">
-          <span className="font-semibold text-foreground text-sm">{account.email}</span>
+        <div className="flex items-center justify-center gap-3 flex-wrap">
+          <span className="font-bold text-primary text-base tracking-tight">{account.email}</span>
           <Button
             type="button"
             variant="link"
             size="sm"
-            className="h-auto p-0 text-primary text-sm font-medium"
+            className="h-auto p-0 text-sm font-medium"
             disabled={cooldown > 0}
             onClick={handleSend}
           >
@@ -125,17 +125,15 @@ export function IdentityVerifier({ account, referenceCode, onVerified, onBackCli
         >
           Verify
         </Button>
-        {onBackClick && (
-          <Button
-            type="button"
-            variant="ghost"
-            className="w-full"
-            size="lg"
-            onClick={onBackClick}
-          >
-            Back
-          </Button>
-        )}
+        <Button
+          type="button"
+          variant="ghost"
+          className="w-full"
+          size="lg"
+          onClick={onBackClick}
+        >
+          Back
+        </Button>
       </div>
 
     </div>

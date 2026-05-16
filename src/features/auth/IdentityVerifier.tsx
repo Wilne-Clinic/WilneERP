@@ -20,7 +20,8 @@ interface IdentityVerifierProps {
   onBackClick?: () => void;
 }
 
-export function IdentityVerifier({ account, referenceCode, onVerified, onBackClick }: IdentityVerifierProps) {
+export function IdentityVerifier({ data, referenceCode, onVerified, onBackClick }: IdentityVerifierProps) {
+  const { account } = data;
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [cooldown, setCooldown] = useState(0);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);

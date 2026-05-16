@@ -68,13 +68,8 @@ export function IdentityVerifier({ account, referenceCode, onVerified, onBackCli
     <div className="w-full max-w-sm flex flex-col items-center gap-8 text-center">
 
       <div className="flex flex-col gap-2">
-<<<<<<< HEAD
-        <h1 className="font-heading text-3xl font-semibold text-foreground tracking-tight">
-          Please Verify Account
-=======
         <h1 className="font-heading text-2xl font-semibold text-foreground tracking-tight">
           Identity Verification
->>>>>>> dd80ea6a216f8c382fe8cb452b195d1e8d143d34
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
           We have to send 6-digit code to

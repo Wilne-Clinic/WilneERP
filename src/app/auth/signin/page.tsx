@@ -1,4 +1,4 @@
-import { SignInProcess } from "@/features/auth2/SignInProcess";
+import { SignInProcess } from "@/features/auth/SignInProcess";
 
 export default function SignInPage() {
   return <SignInProcess />;

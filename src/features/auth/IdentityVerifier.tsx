@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { X } from "@phosphor-icons/react";
+import { XIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertAction } from "@/components/ui/alert";
 import { requestVerificationCode } from "@/features/auth/actions/requestVerificationCode";
@@ -141,7 +141,7 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
               className="text-destructive hover:text-destructive/80 transition-colors"
               onClick={() => setError(null)}
             >
-              <X size={16} />
+              <XIcon size={16} />
             </button>
           </AlertAction>
         </Alert>

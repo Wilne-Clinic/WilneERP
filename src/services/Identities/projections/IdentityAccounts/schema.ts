@@ -5,6 +5,7 @@ export const StateType = "IdentityAccounts";
 export interface IIdentityAccount {
   _id: string;
   email: string;
+  mobile: string;
   name: string;
   roles: string[];
   permissions: Record<string, number>;

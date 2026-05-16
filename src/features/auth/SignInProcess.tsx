@@ -1,12 +1,12 @@
 "use client";
 
-import { IdentitySelection } from "./IdentitySelection";
+import { IdentityResolver } from "./IdentityResolver";
 
 export function SignInProcess() {
 
   return (
     <>
-      <IdentitySelection />
+      <IdentityResolver />
     </>
   );
 }

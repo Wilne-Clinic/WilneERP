@@ -13,20 +13,21 @@ export const PasswordSetProjection: IProjection<IPasswordSetEvent> = {
   project: async (event) => {
     const StateStore = await connectStateStore(StateType);
 
-    const credential: IIdentityCredential = {
-      _id: event.aggregateID,
-      hashed: event.payloads.hashed,
-      _version: event._version,
-      _createdAt: event._createdAt,
-      _createdBy: event._createdBy,
-      _updatedAt: event._createdAt,
-      _updatedBy: event._createdBy,
-    };
-
-    await StateStore.replaceOne(
+    await StateStore.updateOne(
       { _id: event.aggregateID },
-      credential,
-      { upsert: true },
+      {
+        $set: {
+          hashed: event.payloads.hashed,
+          _version: event._version,
+          _updatedAt: event._createdAt,
+          _updatedBy: event._createdBy,
+        },
+        $setOnInsert: {
+          _createdAt: event._createdAt,
+          _createdBy: event._createdBy,
+        }
+      },
+      { upsert: true }
     );
   },
 };

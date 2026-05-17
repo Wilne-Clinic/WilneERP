@@ -17,6 +17,7 @@ export const IdentityInitiatedProjection: IProjection<IIdentityInitiatedEvent> =
       _id: event.aggregateID,
       email: event.payloads.email,
       name: event.payloads.name,
+      mobile: "",
       roles: [],
       permissions: {},
       status: "INITIAL",

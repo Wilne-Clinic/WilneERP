@@ -13,23 +13,24 @@ export const VerificationCodeSentProjection: IProjection<IVerificationCodeSentEv
   project: async (event) => {
     const StateStore = await connectStateStore(StateType);
 
-    const verification: IIdentityVerification = {
-      _id: event.aggregateID,
-      email: event.payloads.email,
-      referenceCode: event.payloads.referenceCode,
-      verificationCode: event.payloads.verificationCode,
-      expiresAt: event.payloads.expiresAt,
-      _version: event._version,
-      _createdAt: event._createdAt,
-      _createdBy: event._createdBy,
-      _updatedAt: event._createdAt,
-      _updatedBy: event._createdBy,
-    };
-
-    await StateStore.replaceOne(
+    await StateStore.updateOne(
       { _id: event.aggregateID },
-      verification,
-      { upsert: true },
+      {
+        $set: {
+          email: event.payloads.email,
+          referenceCode: event.payloads.referenceCode,
+          verificationCode: event.payloads.verificationCode,
+          expiresAt: event.payloads.expiresAt,
+          _version: event._version,
+          _updatedAt: event._createdAt,
+          _updatedBy: event._createdBy,
+        },
+        $setOnInsert: {
+          _createdAt: event._createdAt,
+          _createdBy: event._createdBy,
+        }
+      },
+      { upsert: true }
     );
   },
 };

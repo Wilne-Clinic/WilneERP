@@ -16,7 +16,7 @@ export const VerificationCodeEmail = ({ code, reference }: { code: string; refer
 
         {/* Explanation */}
         <p style={{ margin: "0 0 32px 0", color: "#6b7280", fontSize: "15px", lineHeight: "1.6", maxWidth: "100%" }}>
-          Your verification code is valid for 10 minutes. Do not share this code with anyone.
+          Your verification code is valid for <span style={{ fontWeight: "700", color: "#1f2937" }}>10 minutes</span>. <span style={{ fontWeight: "700", textDecoration: "underline", color: "#1f2937" }}>DO NOT share</span> this code with anyone.
         </p>
 
         {/* Code Display - Hero Element */}

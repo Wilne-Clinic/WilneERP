@@ -3,7 +3,7 @@
 import { Resend } from "resend";
 import { VerificationCode } from "@/components/VerificationCode";
 
-export const sendVerificationCodeEmail = async (params: { email: string; code: string; reference: string; }) => {
+export const sendVerificationCodeEmail = async (params: { email: string; code: string; referenceCode: string; }) => {
   if (!process.env.RESEND_API_KEY) {
     throw new Error("Missing RESEND_API_KEY in environment variables.");
   }
@@ -15,7 +15,7 @@ export const sendVerificationCodeEmail = async (params: { email: string; code: s
       from: 'Wilne Clinic <onboarding@resend.dev>',
       to: [params.email],
       subject: "Verification Code",
-      react: VerificationCode({ code: params.code, reference: params.reference }),
+      react: VerificationCode({ code: params.code, referenceCode: params.referenceCode }),
     });
 
     if (error) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { XIcon } from "@phosphor-icons/react";
+import { X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertAction } from "@/components/ui/alert";
 import { requestVerificationCode } from "@/features/auth/actions/requestVerificationCode";
@@ -131,30 +131,14 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
   return (
     <div className="w-full max-w-sm flex flex-col items-center gap-8 text-center">
 
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-          <AlertAction>
-            <button
-              type="button"
-              aria-label="Dismiss error"
-              className="text-destructive hover:text-destructive/80 transition-colors"
-              onClick={() => setError(null)}
-            >
-              <XIcon size={16} />
-            </button>
-          </AlertAction>
-        </Alert>
-      )}
-
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl font-semibold text-foreground tracking-tight">
-          Code Verification
+          Identity Verification
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
           We have to send 6-digit code to
         </p>
-        <span className="font-bold text-primary text-base tracking-tight pt-6">{account.email}</span>
+        <span className="font-bold text-primary text-base tracking-tight">{account.email}</span>
       </div>
 
       {!hasCode ? (
@@ -169,6 +153,22 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
         </Button>
       ) : (
         <>
+          {error && (
+            <Alert variant="destructive" className="w-full">
+              <AlertDescription>{error}</AlertDescription>
+              <AlertAction>
+                <button
+                  type="button"
+                  aria-label="Dismiss error"
+                  className="text-destructive hover:text-destructive/80 transition-colors"
+                  onClick={() => setError(null)}
+                >
+                  <X size={16} />
+                </button>
+              </AlertAction>
+            </Alert>
+          )}
+
           <div className="flex gap-2 justify-center" role="group" aria-label="Verification code">
             {Array.from({ length: CODE_LENGTH }).map((_, i) => (
               <input
@@ -189,8 +189,8 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
           </div>
 
           {referenceCode && (
-            <p className="w-full text-center text-xs text-muted-foreground font-mono">
-              Reference Code: {referenceCode}
+            <p className="w-full text-left text-xs text-muted-foreground font-mono">
+              Ref: {referenceCode}
             </p>
           )}
 

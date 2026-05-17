@@ -13,6 +13,28 @@ export const IdentityInitiatedProjection: IProjection<IIdentityInitiatedEvent> =
   project: async (event) => {
     const StateStore = await connectStateStore(StateType);
 
+    await StateStore.updateOne(
+      { _id: event.aggregateID },
+      {
+        $set: {
+          email: event.payloads.email,
+          name: event.payloads.name,
+          _version: event._version,
+          _updatedAt: event._createdAt,
+          _updatedBy: event._createdBy,
+        },
+        $setOnInsert: {
+          mobile: "",
+          roles: [],
+          permissions: {},
+          status: "INITIAL",
+          _createdAt: event._createdAt,
+          _createdBy: event._createdBy,
+        }
+      },
+      { upsert: true }
+    );
+
     const account: IIdentityAccount = {
       _id: event.aggregateID,
       email: event.payloads.email,

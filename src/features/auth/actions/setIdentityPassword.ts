@@ -7,6 +7,7 @@ import { service } from "@/services/service";
 
 export type SetIdentityPasswordResult =
   | { success: true; }
+  | { success: false; message: string; }
   | { success: false; error: string; };
 
 export async function setIdentityPassword(params: {

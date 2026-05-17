@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { XIcon } from "@phosphor-icons/react";
+import { Alert, AlertDescription, AlertAction } from "@/components/ui/alert";
 import { resolveIdentity, type ResolveIdentityResult } from "@/features/auth/actions/resolveIdentity";
 
 type Identity = Extract<ResolveIdentityResult, { success: true }>["account"];
@@ -35,12 +36,6 @@ export function IdentityResolver({ onResolved }: IIdentityResolverProps) {
   return (
     <div className="w-full max-w-sm flex flex-col gap-8 md:pb-16 pb-12">
 
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl font-semibold text-foreground tracking-tight">
           Hello,
@@ -69,6 +64,22 @@ export function IdentityResolver({ onResolved }: IIdentityResolverProps) {
           />
         </div>
 
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+            <AlertAction>
+              <button
+                type="button"
+                aria-label="Dismiss error"
+                className="text-destructive hover:text-destructive/80 transition-colors"
+                onClick={() => setError(null)}
+              >
+                <XIcon size={16} />
+              </button>
+            </AlertAction>
+          </Alert>
+        )}
+
         <Button
           type="button"
           className="w-full"
@@ -76,7 +87,7 @@ export function IdentityResolver({ onResolved }: IIdentityResolverProps) {
           disabled={isPending || !value.trim()}
           onClick={handleContinue}
         >
-          {isPending ? "Loading.." : "Continue"}
+          {isPending ? "Looking up..." : "Continue"}
         </Button>
       </div>
 

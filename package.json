@@ -11,6 +11,7 @@
   "dependencies": {
     "@base-ui/react": "^1.4.1",
     "@phosphor-icons/react": "^2.1.10",
+    "@react-email/render": "^2.0.8",
     "argon2": "^0.44.0",
     "atomservices": "^0.15.4",
     "class-variance-authority": "^0.7.1",

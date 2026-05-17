@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { X } from "@phosphor-icons/react";
+import { XIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertAction } from "@/components/ui/alert";
 import { requestVerificationCode } from "@/features/auth/actions/requestVerificationCode";
@@ -138,7 +138,7 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
         <p className="text-sm text-muted-foreground leading-relaxed">
           We have to send 6-digit code to
         </p>
-        <span className="font-bold text-primary text-base tracking-tight">{account.email}</span>
+        <span className="font-bold text-primary text-base tracking-tight pt-5 pb-6">{account.email}</span>
       </div>
 
       {!hasCode ? (
@@ -163,7 +163,7 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
                   className="text-destructive hover:text-destructive/80 transition-colors"
                   onClick={() => setError(null)}
                 >
-                  <X size={16} />
+                  <XIcon size={16} />
                 </button>
               </AlertAction>
             </Alert>
@@ -189,8 +189,8 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
           </div>
 
           {referenceCode && (
-            <p className="w-full text-left text-xs text-muted-foreground font-mono">
-              Ref: {referenceCode}
+            <p className="w-full text-center text-xs text-muted-foreground font-mono">
+              Reference: <span className="font-bold">{referenceCode}</span>
             </p>
           )}
 

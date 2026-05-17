@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { IdentityResolver } from "./IdentityResolver";
 import { IdentityVerifier } from "./IdentityVerifier";
+import { IdentityPasswordSet } from "./IdentityPasswordSet";
 import type { ResolveIdentityResult } from "@/features/auth/actions/resolveIdentity";
 
 type Identity = Extract<ResolveIdentityResult, { success: true }>["account"];
 
-type Step = "Identifier" | "Verification";
+type Step = "Identifier" | "Verification" | "PasswordSet";
 
 export function SignInProcess() {
   const [step, setStep] = useState<Step>("Identifier");
@@ -16,6 +17,10 @@ export function SignInProcess() {
   const handleResolved = (resolvedIdentity: Identity) => {
     setIdentity(resolvedIdentity);
     setStep("Verification");
+  };
+
+  const handleVerified = () => {
+    setStep("PasswordSet");
   };
 
   const handleBack = () => {
@@ -33,8 +38,23 @@ export function SignInProcess() {
             name: identity.name,
           },
         }}
-        onVerified={() => {}}
+        onVerified={handleVerified}
         onBackClick={handleBack}
+      />
+    );
+  }
+
+  if (step === "PasswordSet" && identity) {
+    return (
+      <IdentityPasswordSet
+        data={{
+          account: {
+            aggregateID: identity._id,
+            name: identity.name,
+            email: identity.email,
+          },
+        }}
+        onPasswordSet={() => {}}
       />
     );
   }

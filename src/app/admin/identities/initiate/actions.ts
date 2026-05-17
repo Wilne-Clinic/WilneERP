@@ -10,7 +10,7 @@ export interface InitiateIdentityPayload {
 
 export interface InitiateIdentityResult {
   success: boolean;
-  identityID?: string;
+  identityId?: string;
   error?: string;
 }
 
@@ -43,7 +43,7 @@ export async function initiateIdentityAction(
 
     return {
       success: true,
-      identityID: result?.aggregateID ?? undefined,
+      identityId: result?._id ?? result?.eventID ?? undefined,
     };
   } catch (error) {
     const message =

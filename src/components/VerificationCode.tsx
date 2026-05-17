@@ -1,6 +1,6 @@
 // src/components/VerificationCode.tsx
 
-export function VerificationCode({ code, referenceCode }: { code: string; referenceCode: string; }) {
+export function VerificationCode({ code, reference }: { code: string; reference: string; }) {
   return (
     <div style={{ fontFamily: "system-ui, -apple-system, sans-serif", backgroundColor: "#f9fafb", padding: "40px 16px" }}>
       <div style={{ maxWidth: "600px", margin: "0 auto", backgroundColor: "#ffffff", borderRadius: "8px", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", overflow: "hidden" }}>
@@ -32,7 +32,7 @@ export function VerificationCode({ code, referenceCode }: { code: string; refere
 
           {/* Reference Code */}
           <p style={{ margin: "24px 0 0 0", color: "#9ca3af", fontSize: "12px", fontFamily: "\"Courier New\", monospace", letterSpacing: "0.3px" }}>
-            Reference: <span style={{ fontWeight: "600", color: "#6b7280" }}>{referenceCode}</span>
+            Reference: <span style={{ fontWeight: "600", color: "#6b7280" }}>{reference}</span>
           </p>
 
           {/* Divider */}

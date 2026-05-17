@@ -64,8 +64,8 @@ export function InitiateUserForm() {
           fields={[
             { label: "Full name", value: fields.name },
             { label: "Email", value: fields.email },
-            ...(result.identityId
-              ? [{ label: "Identity ID", value: result.identityId, mono: true }]
+            ...(result.identityID
+              ? [{ label: "Identity ID", value: result.identityID, mono: true }]
               : []),
           ]}
           actions={[

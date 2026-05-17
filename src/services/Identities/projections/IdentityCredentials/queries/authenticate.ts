@@ -15,5 +15,5 @@ export const authenticate = async (params: {
     return await verifyPassword(params.password, hashed);
   }
 
-  return { isAuthenticated: true };
+  return { isAuthenticated: false };
 };

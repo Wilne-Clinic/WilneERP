@@ -34,26 +34,5 @@ export const IdentityInitiatedProjection: IProjection<IIdentityInitiatedEvent> =
       },
       { upsert: true }
     );
-
-    const account: IIdentityAccount = {
-      _id: event.aggregateID,
-      email: event.payloads.email,
-      name: event.payloads.name,
-      mobile: "",
-      roles: [],
-      permissions: {},
-      status: "INITIAL",
-      _version: event._version,
-      _createdAt: event._createdAt,
-      _createdBy: event._createdBy,
-      _updatedAt: event._createdAt,
-      _updatedBy: event._createdBy,
-    };
-
-    await StateStore.replaceOne(
-      { _id: event.aggregateID },
-      account,
-      { upsert: true },
-    );
   },
 };

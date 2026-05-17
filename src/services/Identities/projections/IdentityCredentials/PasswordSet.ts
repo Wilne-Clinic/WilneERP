@@ -1,10 +1,10 @@
-// src/services
+// src/services/identities/projections/IdentityCredentials/PasswordSet.ts
 
 import { IProjection, } from "atomservices";
 import { connectStateStore } from "@/lib/data/connectStateStore";
 import { AggregateType, EventNames } from "../../types";
 import { IPasswordSetEvent } from "../../events/PasswordSet";
-import { IIdentityCredential, StateType } from "./schema";
+import { StateType } from "./schema";
 
 export const PasswordSetProjection: IProjection<IPasswordSetEvent> = {
   name: EventNames.PasswordSet,

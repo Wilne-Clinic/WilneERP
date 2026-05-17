@@ -1,0 +1,1 @@
+export { VerificationCodeSentProjection } from "./VerificationCodeSent";

@@ -1,4 +1,4 @@
-// src/services/Identities/projections/
+// src/services/Identities/projections/IdentityVerifications/schema.ts
 
 export const StateType = "IdentityVerifications";
 

@@ -1,9 +1,9 @@
-// src/lib/email/sendVerificationCode.ts
+// src/lib/email/sendVerificationCodeEmail.ts
 
 import { Resend } from "resend";
 import { VerificationCode } from "@/components/VerificationCode";
 
-export const sendVerificationCode = async (params: { email: string; code: string; referenceCode: string; }) => {
+export const sendVerificationCodeEmail = async (params: { email: string; code: string; referenceCode: string; }) => {
   if (!process.env.RESEND_API_KEY) {
     throw new Error("Missing RESEND_API_KEY in environment variables.");
   }

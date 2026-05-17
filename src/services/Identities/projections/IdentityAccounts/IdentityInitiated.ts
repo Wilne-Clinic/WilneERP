@@ -4,7 +4,7 @@ import { IProjection } from "atomservices";
 import { connectStateStore } from "@/lib/data/connectStateStore";
 import { AggregateType, EventNames } from "../../types";
 import { IIdentityInitiatedEvent } from "../../events/IdentityInitiated";
-import { IIdentityAccount, StateType } from "./schema";
+import { StateType } from "./schema";
 
 export const IdentityInitiatedProjection: IProjection<IIdentityInitiatedEvent> = {
   name: EventNames.IdentityInitiated,

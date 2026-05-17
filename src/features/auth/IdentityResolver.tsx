@@ -87,7 +87,7 @@ export function IdentityResolver({ onResolved }: IIdentityResolverProps) {
           disabled={isPending || !value.trim()}
           onClick={handleContinue}
         >
-          {isPending ? "Looking up..." : "Continue"}
+          {isPending ? "Loading..." : "Continue"}
         </Button>
       </div>
 

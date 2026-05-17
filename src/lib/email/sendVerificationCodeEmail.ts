@@ -11,7 +11,7 @@ export const sendVerificationCodeEmail = async (params: { email: string; code: s
   const resend = new Resend(process.env.RESEND_API_KEY);
 
   try {
-    const { data, error } = await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: 'Wilne Clinic <onboarding@resend.dev>',
       to: [params.email],
       subject: "Verification Code",
@@ -22,7 +22,6 @@ export const sendVerificationCodeEmail = async (params: { email: string; code: s
       throw new Error(`Resend API Error: ${error.name} - ${error.message}`);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to deliver verification email to ${params.email}. Reason: ${message}`);
+    throw new Error(`Failed to deliver verification email to ${params.email}. Reason: ${error instanceof Error ? error.message : String(error)}`);
   }
 };

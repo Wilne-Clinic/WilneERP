@@ -43,7 +43,7 @@ export async function initiateIdentityAction(
 
     return {
       success: true,
-      identityId: result?._id ?? result?.eventID ?? undefined,
+      identityId: result?._id ?? undefined,
     };
   } catch (error) {
     const message =

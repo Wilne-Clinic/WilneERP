@@ -4,6 +4,7 @@ import { useState } from "react";
 import { IdentityResolver } from "./IdentityResolver";
 import { IdentityVerifier } from "./IdentityVerifier";
 import { IdentityPasswordSet } from "./IdentityPasswordSet";
+import { setIdentityVerified } from "@/features/auth/actions/setIdentityVerified";
 import type { ResolveIdentityResult } from "@/features/auth/actions/resolveIdentity";
 
 type Identity = Extract<ResolveIdentityResult, { success: true }>["account"];
@@ -21,6 +22,10 @@ export function SignInProcess() {
 
   const handleVerified = () => {
     setStep("PasswordSet");
+  };
+
+  const handlePasswordSet = async () => {
+    // setIdentityVerified()
   };
 
   const handleBack = () => {
@@ -54,7 +59,7 @@ export function SignInProcess() {
             email: identity.email,
           },
         }}
-        onPasswordSet={() => {}}
+        onPasswordSet={handlePasswordSet}
       />
     );
   }

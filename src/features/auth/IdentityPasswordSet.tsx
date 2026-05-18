@@ -28,13 +28,17 @@ export function IdentityPasswordSet({ data, onPasswordSet }: IIdentityPasswordSe
   const passwordsMatch = password.length > 0 && password === confirmPassword;
   const isValid = password.length >= 8 && passwordsMatch;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!isValid) return;
 
-    // V0: Please do this action
-    // setIdentityPassword({ });
+    const result = await setIdentityPassword({
+      aggregateID: account.aggregateID,
+      password,
+    });
 
-    onPasswordSet();
+    if (result.success) {
+      onPasswordSet();
+    }
   };
 
   return (

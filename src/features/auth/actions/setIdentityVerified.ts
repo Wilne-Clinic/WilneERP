@@ -1,20 +1,22 @@
 "use server";
 
 import { verifyIdentity } from "@/services/Identities/commands/VerifyIdentity";
+import { issueUserSession } from "@/lib/identities/session";
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
+import { IIdentityAccount } from "@/services/Identities/projections/IdentityAccounts/schema";
 import { service } from "@/services/service";
 
 export async function setIdentityVerified(params: {
-  aggregateID: string;
+  account: IIdentityAccount;
   via: "mobile" | "email";
   value: string;
 }) {
   try {
     const _createdBy = await resolveIdentityID();
-    const _version = (await service.getVersion(params.aggregateID))._version + 1;
+    const _version = (await service.getVersion(params.account._id))._version + 1;
 
     const command = verifyIdentity({
-      aggregateID: params.aggregateID,
+      aggregateID: params.account._id,
       payloads: {
         via: params.via,
         value: params.value,
@@ -24,6 +26,8 @@ export async function setIdentityVerified(params: {
     });
 
     await service.dispatch(command);
+
+    await issueUserSession(params.account);
 
     return { success: true };
   } catch (error) {

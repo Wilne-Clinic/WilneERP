@@ -18,6 +18,7 @@ export const IdentityVerifiedProjection: IProjection<IIdentityVerifiedEvent> = {
       {
         $set: {
           status: "ACTIVE",
+          isVerified: true,
           _version: event._version,
           _updatedAt: event._createdAt,
           _updatedBy: event._createdBy,

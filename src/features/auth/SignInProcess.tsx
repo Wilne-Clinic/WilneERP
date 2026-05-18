@@ -30,7 +30,7 @@ export function SignInProcess() {
     if (!identity) return;
 
     const result = await setIdentityVerified({
-      aggregateID: identity._id,
+      account: identity,
       via: "email",
       value: identity.email,
     });

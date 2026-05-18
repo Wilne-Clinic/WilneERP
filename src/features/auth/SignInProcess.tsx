@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { IdentityResolver } from "./IdentityResolver";
 import { IdentityVerifier } from "./IdentityVerifier";
 import { IdentityPasswordSet } from "./IdentityPasswordSet";
+import { Authenticate } from "./Authenticate";
 import { setIdentityVerified } from "@/features/auth/actions/setIdentityVerified";
 import { IIdentityAccount } from "@/services/Identities/projections/IdentityAccounts/schema";
 
-type Step = "Identifier" | "Verification" | "PasswordSet";
+type Step = "Identifier" | "Verification" | "PasswordSet" | "Authentication";
 
 export function SignInProcess() {
   const router = useRouter();
@@ -17,7 +18,11 @@ export function SignInProcess() {
 
   const handleResolved = (resolvedIdentity: IIdentityAccount) => {
     setIdentity(resolvedIdentity);
-    setStep("Verification");
+    if (resolvedIdentity.status === "ACTIVE" && resolvedIdentity.isVerified) {
+      setStep("Authentication");
+    } else {
+      setStep("Verification");
+    }
   };
 
   const handleVerified = () => {
@@ -38,9 +43,23 @@ export function SignInProcess() {
     }
   };
 
+  const handleAuthenticated = () => {
+    router.push("/");
+  };
+
   const handleBack = () => {
     setStep("Identifier");
   };
+
+  if (step === "Authentication" && identity) {
+    return (
+      <Authenticate
+        data={{ account: identity }}
+        onAuthenticated={handleAuthenticated}
+        onBackClick={handleBack}
+      />
+    );
+  }
 
   if (step === "Verification" && identity) {
     return (

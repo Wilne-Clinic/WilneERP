@@ -27,6 +27,7 @@ export const IdentityInitiatedProjection: IProjection<IIdentityInitiatedEvent> =
           mobile: "",
           roles: [],
           permissions: {},
+          isVerified: false,
           status: "INITIAL",
           _createdAt: event._createdAt,
           _createdBy: event._createdBy,

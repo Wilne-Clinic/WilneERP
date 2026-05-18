@@ -9,6 +9,7 @@ export interface IIdentityAccount {
   name: string;
   roles: string[];
   permissions: Record<string, number>;
+  isVerified: boolean;
   status: "INITIAL" | "ACTIVE";
   _version: number;
   _createdAt: Date;

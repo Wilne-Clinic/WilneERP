@@ -16,6 +16,24 @@ const StateStoreInitializers: Record<string, (col: Collection<any>) => Promise<v
       name: "_idx_unique_email",
     });
   },
+
+  IdentitySessions: async (col) => {
+    await col.createIndex({
+      expiresAt: 1
+    }, {
+      name: "_idx_ttl_session_expires_at",
+      expireAfterSeconds: 0,
+    });
+  },
+
+  IdentityVerifications: async (col) => {
+    await col.createIndex({
+      expiresAt: 1,
+    }, {
+      name: "_idx_ttl_verification_expires_at",
+      expireAfterSeconds: 0,
+    });
+  },
 };
 
 const connectStateStoreDB = async (): Promise<Db> => {

@@ -5,6 +5,7 @@ import { EyeIcon, EyeClosedIcon } from "@phosphor-icons/react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { setIdentityPassword } from "@/features/auth/actions/setIdentityPassword";
 
 interface IIdentityPasswordSetProps {
   data: {
@@ -14,7 +15,7 @@ interface IIdentityPasswordSetProps {
       email: string;
     };
   };
-  onPasswordSet: (password: string) => void;
+  onPasswordSet: () => void;
 }
 
 export function IdentityPasswordSet({ data, onPasswordSet }: IIdentityPasswordSetProps) {
@@ -29,7 +30,11 @@ export function IdentityPasswordSet({ data, onPasswordSet }: IIdentityPasswordSe
 
   const handleSubmit = () => {
     if (!isValid) return;
-    onPasswordSet(password);
+
+    // V0: Please do this action
+    // setIdentityPassword({ });
+
+    onPasswordSet();
   };
 
   return (

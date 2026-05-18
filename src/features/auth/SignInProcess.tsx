@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { IdentityResolver } from "./IdentityResolver";
 import { IdentityVerifier } from "./IdentityVerifier";
 import { IdentityPasswordSet } from "./IdentityPasswordSet";
@@ -12,6 +13,7 @@ type Identity = Extract<ResolveIdentityResult, { success: true }>["account"];
 type Step = "Identifier" | "Verification" | "PasswordSet";
 
 export function SignInProcess() {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("Identifier");
   const [identity, setIdentity] = useState<Identity | null>(null);
 
@@ -25,7 +27,17 @@ export function SignInProcess() {
   };
 
   const handlePasswordSet = async () => {
-    // setIdentityVerified()
+    if (!identity) return;
+
+    const result = await setIdentityVerified({
+      aggregateID: identity._id,
+      via: "email",
+      value: identity.email,
+    });
+
+    if (result.success) {
+      router.push("/");
+    }
   };
 
   const handleBack = () => {

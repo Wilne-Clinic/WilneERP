@@ -6,18 +6,16 @@ import { IdentityResolver } from "./IdentityResolver";
 import { IdentityVerifier } from "./IdentityVerifier";
 import { IdentityPasswordSet } from "./IdentityPasswordSet";
 import { setIdentityVerified } from "@/features/auth/actions/setIdentityVerified";
-import type { ResolveIdentityResult } from "@/features/auth/actions/resolveIdentity";
-
-type Identity = Extract<ResolveIdentityResult, { success: true }>["account"];
+import { IIdentityAccount } from "@/services/Identities/projections/IdentityAccounts/schema";
 
 type Step = "Identifier" | "Verification" | "PasswordSet";
 
 export function SignInProcess() {
   const router = useRouter();
   const [step, setStep] = useState<Step>("Identifier");
-  const [identity, setIdentity] = useState<Identity | null>(null);
+  const [identity, setIdentity] = useState<IIdentityAccount | null>(null);
 
-  const handleResolved = (resolvedIdentity: Identity) => {
+  const handleResolved = (resolvedIdentity: IIdentityAccount) => {
     setIdentity(resolvedIdentity);
     setStep("Verification");
   };

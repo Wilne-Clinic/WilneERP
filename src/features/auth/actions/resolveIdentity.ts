@@ -1,9 +1,10 @@
 "use server";
 
 import { findByMobileOrEmail } from "@/services/Identities/projections/IdentityAccounts/queries/findByMobileOrEmail";
+import { IIdentityAccount } from "@/services/Identities/projections/IdentityAccounts/schema";
 
 export type ResolveIdentityResult =
-  | { success: true; account: { _id: string; email: string; mobile: string; name: string; status: "INITIAL" | "ACTIVE"; } }
+  | { success: true; account: IIdentityAccount; }
   | { success: false; message: string; };
 
 export async function resolveIdentity(
@@ -32,12 +33,6 @@ export async function resolveIdentity(
 
   return {
     success: true,
-    account: {
-      _id: account._id,
-      email: account.email,
-      mobile: account.mobile,
-      name: account.name,
-      status: account.status,
-    },
+    account,
   };
 }

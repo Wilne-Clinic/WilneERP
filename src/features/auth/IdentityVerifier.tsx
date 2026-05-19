@@ -8,18 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertAction } from "@/components/ui/alert";
 import { requestVerificationCode } from "@/features/auth/actions/requestVerificationCode";
 import { verifyCode } from "@/features/auth/actions/verifyCode";
+import { IIdentityAccount } from "@/services/Identities/projections/IdentityAccounts/schema";
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN = 90;
 
 interface IIdentityVerifierProps {
   data: {
-    account: {
-      aggregateID: string;
-      name: string;
-      email: string;
-      mobile: string;
-    };
+    account: IIdentityAccount;
   };
   onVerified: () => void;
   onBackClick: () => void;
@@ -51,7 +47,7 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
     setError(null);
 
     const result = await requestVerificationCode({
-      aggregateID: account.aggregateID,
+      aggregateID: account._id,
       email: account.email,
     });
 
@@ -71,7 +67,7 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
     setError(null);
 
     const result = await requestVerificationCode({
-      aggregateID: account.aggregateID,
+      aggregateID: account._id,
       email: account.email,
     });
 
@@ -92,7 +88,7 @@ export function IdentityVerifier({ data, onVerified, onBackClick }: IIdentityVer
     setError(null);
 
     const result = await verifyCode({
-      aggregateID: account.aggregateID,
+      aggregateID: account._id,
       verificationCode: code,
       referenceCode,
     });

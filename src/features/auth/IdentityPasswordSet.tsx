@@ -6,14 +6,11 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { setIdentityPassword } from "@/features/auth/actions/setIdentityPassword";
+import { IIdentityAccount } from "@/services/Identities/projections/IdentityAccounts/schema";
 
 interface IIdentityPasswordSetProps {
   data: {
-    account: {
-      aggregateID: string;
-      name: string;
-      email: string;
-    };
+    account: IIdentityAccount;
   };
   onPasswordSet: () => void;
 }
@@ -32,7 +29,7 @@ export function IdentityPasswordSet({ data, onPasswordSet }: IIdentityPasswordSe
     if (!isValid) return;
 
     const result = await setIdentityPassword({
-      aggregateID: account.aggregateID,
+      aggregateID: account._id,
       password,
     });
 

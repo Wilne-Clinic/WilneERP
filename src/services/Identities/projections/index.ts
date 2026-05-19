@@ -1,5 +1,5 @@
 // src/services/Identities/projections/index.ts
 
-export * from "./IdentityAccounts";
-export * from "./IdentityCredentials";
-export * from "./IdentityVerifications";
+export { IdentityInitiatedProjection } from "./IdentityAccounts";
+export { PasswordSetProjection } from "./IdentityCredentials";
+export { VerificationCodeSentProjection } from "./IdentityVerifications";

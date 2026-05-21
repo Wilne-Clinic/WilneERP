@@ -1,3 +1,10 @@
+import { getUserSession } from "./session";
+
 export const resolveIdentityID = async (): Promise<string> => {
-  return "**system**";
+  const session = await getUserSession();
+
+  if (!session)
+    return "**system**";
+
+  return session.sub;
 };

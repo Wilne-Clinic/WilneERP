@@ -1,5 +1,6 @@
 "use server";
 
+import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { initiateIdentity } from "@/services/Identities/commands/InitiateIdentity";
 import { service } from "@/services/service";
 
@@ -28,6 +29,7 @@ export async function initiateIdentityAction(
   }
 
   try {
+    const _createdBy = await resolveIdentityID();
     const command = initiateIdentity({
       payloads: {
         email: email.trim().toLowerCase(),
@@ -35,7 +37,7 @@ export async function initiateIdentityAction(
         roles: [],
         permissions: {},
       },
-      _createdBy: "**system**",
+      _createdBy,
       _version: 0,
     });
 

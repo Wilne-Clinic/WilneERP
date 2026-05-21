@@ -1,6 +1,5 @@
 "use server";
 
-import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { initiateIdentity } from "@/services/Identities/commands/InitiateIdentity";
 import { service } from "@/services/service";
 
@@ -28,7 +27,6 @@ export async function initiateIdentityAction(
     return { success: false, error: "Full name must be at least 2 characters." };
   }
 
-  const _createdBy = await resolveIdentityID();
   try {
     const command = initiateIdentity({
       payloads: {
@@ -37,7 +35,7 @@ export async function initiateIdentityAction(
         roles: [],
         permissions: {},
       },
-      _createdBy,
+      _createdBy: "**system**",
       _version: 0,
     });
 

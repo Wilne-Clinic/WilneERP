@@ -7,8 +7,8 @@ import { signAccessToken, signRefreshToken, verifyToken, ACCESS_LIFETIME, REFRES
 
 export const ACCESS_COOKIE_NAME = "token";
 export const REFRESH_COOKIE_NAME = "daxc_refresh";
-const StateType = "IdentitySessions";
 
+const StateType = "IdentitySessions";
 export interface IIdentitySession {
   _id: string;
   aggregateID: string;
@@ -98,16 +98,4 @@ export async function destroyUserSession(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(ACCESS_COOKIE_NAME);
   cookieStore.delete(REFRESH_COOKIE_NAME);
-}
-
-export async function getUserSession() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ACCESS_COOKIE_NAME)?.value;
-
-  if (!token) return null;
-
-  const payloads = await verifyToken(token);
-  if (!payloads) return null;
-
-  return payloads;
 }

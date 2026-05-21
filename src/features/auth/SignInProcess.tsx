@@ -64,14 +64,7 @@ export function SignInProcess() {
   if (step === "Verification" && identity) {
     return (
       <IdentityVerifier
-        data={{
-          account: {
-            aggregateID: identity._id,
-            email: identity.email,
-            mobile: identity.mobile,
-            name: identity.name,
-          },
-        }}
+        data={{ account: identity }}
         onVerified={handleVerified}
         onBackClick={handleBack}
       />
@@ -81,13 +74,7 @@ export function SignInProcess() {
   if (step === "PasswordSet" && identity) {
     return (
       <IdentityPasswordSet
-        data={{
-          account: {
-            aggregateID: identity._id,
-            name: identity.name,
-            email: identity.email,
-          },
-        }}
+        data={{ account: identity }}
         onPasswordSet={handlePasswordSet}
       />
     );

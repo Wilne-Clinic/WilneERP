@@ -16,9 +16,27 @@ const StateStoreInitializers: Record<string, (col: Collection<any>) => Promise<v
       name: "_idx_unique_email",
     });
   },
+
+  IdentitySessions: async (col) => {
+    await col.createIndex({
+      expiresAt: 1
+    }, {
+      name: "_idx_ttl_session_expires_at",
+      expireAfterSeconds: 0,
+    });
+  },
+
+  IdentityVerifications: async (col) => {
+    await col.createIndex({
+      expiresAt: 1,
+    }, {
+      name: "_idx_ttl_verification_expires_at",
+      expireAfterSeconds: 0,
+    });
+  },
 };
 
-const connectStateStore = async (): Promise<Db> => {
+const connectStateStoreDB = async (): Promise<Db> => {
   const dbName = process.env.STATESTORE_NAME as string;
 
   if (!dbName) {
@@ -45,7 +63,7 @@ const connectStateStore = async (): Promise<Db> => {
   return db;
 };
 
-export const createStateStore = async <T extends { _id: string; }>(name: string): Promise<Collection<T>> => {
+export const connectStateStore = async <T extends { _id: string; }>(name: string): Promise<Collection<T>> => {
   if (process.env.NODE_ENV === "development") {
     if (!global._StateCollections) {
       global._StateCollections = {};
@@ -56,7 +74,7 @@ export const createStateStore = async <T extends { _id: string; }>(name: string)
     }
   }
 
-  const db = await connectStateStore();
+  const db = await connectStateStoreDB();
   const collection = db.collection<T>(name);
 
   if (StateStoreInitializers[name]) {

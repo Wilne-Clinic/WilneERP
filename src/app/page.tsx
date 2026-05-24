@@ -49,6 +49,7 @@ export default function Home() {
     <div className="flex h-screen bg-background">
 
       {/* Sidebar - icon only, hidden on mobile */}
+      {/* #1 Hover this <aside>, the full navigations should flyover from the left on both mobile and desktop screens. */}
       <aside className="hidden md:flex w-20 bg-sidebar border-r border-sidebar-border flex-col items-center shrink-0">
         {/* Logo */}
         <div className="h-16 flex items-center justify-center border-b border-sidebar-border w-full">
@@ -96,6 +97,7 @@ export default function Home() {
             <div className="flex md:hidden w-8 h-8 rounded-lg bg-primary items-center justify-center">
               <FirstAidKitIcon className="w-4 h-4 text-primary-foreground" weight="fill" />
             </div>
+            {/* #2, on mobile screen, it should provide 3-bars icon for access navigation  */}
             <h1 className="font-heading text-lg md:text-xl font-semibold text-foreground">Dashboard</h1>
           </div>
           <div className="flex items-center gap-2 md:gap-3">

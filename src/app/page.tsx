@@ -54,6 +54,44 @@ export default function Home() {
   return (
     <div className="flex h-screen bg-background">
 
+      {/* Icon-only sidebar - always visible */}
+      <aside className="hidden md:flex w-20 bg-sidebar border-r border-sidebar-border flex-col items-center shrink-0">
+        {/* Logo */}
+        <div className="h-16 flex items-center justify-center border-b border-sidebar-border w-full">
+          <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
+            <FirstAidKitIcon className="w-5 h-5 text-primary-foreground" weight="fill" />
+          </div>
+        </div>
+
+        {/* Navigation icons */}
+        <nav className="flex-1 py-4 flex flex-col items-center gap-2">
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              title={item.label}
+              className={`w-12 h-12 rounded-lg flex items-center justify-center transition-colors ${
+                item.active
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+              }`}
+            >
+              <item.icon className="w-6 h-6" weight={item.active ? "fill" : "regular"} />
+            </Link>
+          ))}
+        </nav>
+
+        {/* User Profile */}
+        <div className="p-3 border-t border-sidebar-border w-full flex justify-center">
+          <div
+            className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center hover:bg-sidebar-accent/50 cursor-pointer transition-colors"
+            title="Dr. Panitte"
+          >
+            <UserCircleIcon className="w-6 h-6 text-primary" weight="fill" />
+          </div>
+        </div>
+      </aside>
+
       {/* Flyover sidebar - controlled by hamburger button */}
       {isSidebarOpen && (
         <div
@@ -109,7 +147,7 @@ export default function Home() {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 md:ml-0">{/* md:ml-0 ensures no extra margin, flex-1 takes remaining space */}
 
         {/* Header */}
         <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 md:px-6 shrink-0">

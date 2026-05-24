@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
-import "./globals.css";
 import { cn } from "@/lib/utils";
+import "./globals.css";
 
 const geistHeading = Geist({subsets:['latin'],variable:'--font-heading'});
 
@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "WilneERP — Clinic Management System",
-  description: "Internal ERP for Wilne Clinic — staff, inventory, and operations.",
+  description: "Internal ERP for Wilne Clinic",
 };
 
 export default function RootLayout({

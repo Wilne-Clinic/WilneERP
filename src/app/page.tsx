@@ -43,48 +43,37 @@ const recentAppointments = [
 export default function Home() {
   return (
     <div className="flex h-screen bg-background">
-      {/* Sidebar */}
-      <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col">
+      {/* Sidebar - Icon only */}
+      <aside className="w-20 bg-sidebar border-r border-sidebar-border flex flex-col items-center">
         {/* Logo */}
-        <div className="h-16 flex items-center gap-3 px-5 border-b border-sidebar-border">
+        <div className="h-16 flex items-center justify-center border-b border-sidebar-border">
           <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
             <FirstAidKitIcon className="w-5 h-5 text-primary-foreground" weight="fill" />
-          </div>
-          <div>
-            <span className="font-heading font-semibold text-sidebar-foreground">Wilne</span>
-            <span className="text-xs text-sidebar-foreground/60 block -mt-0.5">Clinic ERP</span>
           </div>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className="flex-1 py-4 space-y-2 flex flex-col items-center">
           {navItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+              title={item.label}
+              className={`w-12 h-12 rounded-lg flex items-center justify-center transition-colors ${
                 item.active
                   ? "bg-sidebar-accent text-sidebar-accent-foreground"
                   : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               }`}
             >
-              <item.icon className="w-5 h-5" weight={item.active ? "fill" : "regular"} />
-              {item.label}
+              <item.icon className="w-6 h-6" weight={item.active ? "fill" : "regular"} />
             </Link>
           ))}
         </nav>
 
         {/* User Profile */}
-        <div className="p-3 border-t border-sidebar-border">
-          <div className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-sidebar-accent/50 cursor-pointer transition-colors">
-            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-              <UserCircleIcon className="w-6 h-6 text-primary" weight="fill" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-sidebar-foreground truncate">Dr. Panitte</p>
-              <p className="text-xs text-sidebar-foreground/60 truncate">Administrator</p>
-            </div>
-            <CaretRightIcon className="w-4 h-4 text-sidebar-foreground/40" />
+        <div className="p-3 border-t border-sidebar-border w-full flex justify-center">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center hover:bg-sidebar-accent/50 cursor-pointer transition-colors" title="Dr. Panitte">
+            <UserCircleIcon className="w-6 h-6 text-primary" weight="fill" />
           </div>
         </div>
       </aside>

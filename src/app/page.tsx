@@ -197,8 +197,8 @@ export default function Home() {
           </div>
         </header>
 
-        {/* Content */}
-        <main className="flex-1 overflow-auto p-4 md:p-6 bg-muted/30 pb-24 md:pb-6">
+        {/* Content - scrollable */}
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 bg-muted/30 pb-24 md:pb-6 scrollbar-thin scrollbar-thumb-sidebar scrollbar-track-transparent">{/* scrollbar styling: thin track with sidebar color thumb */}
 
           {/* Quick Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">

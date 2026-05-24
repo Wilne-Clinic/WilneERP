@@ -54,111 +54,59 @@ export default function Home() {
   return (
     <div className="flex h-screen bg-background">
 
-      {/* Sidebar - expandable on hover (desktop) and toggleable on mobile */}
-      {/* Group allows parent hover to affect children */}
-      <aside className="group fixed md:relative z-40 md:z-auto">
-        {/* Full expanded sidebar - hidden by default, shown on hover/mobile */}
-        <div className="fixed md:absolute left-0 top-0 bottom-0 w-64 bg-sidebar border-r border-sidebar-border flex flex-col transform transition-transform duration-300 ease-out
-          ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} md:opacity-0 md:group-hover:opacity-100 md:pointer-events-none md:group-hover:pointer-events-auto">
-          {/* Logo */}
-          <div className="h-16 flex items-center gap-3 px-5 border-b border-sidebar-border">
-            <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-              <FirstAidKitIcon className="w-5 h-5 text-primary-foreground" weight="fill" />
-            </div>
-            <div>
-              <span className="font-heading font-semibold text-sidebar-foreground">Wilne</span>
-              <span className="text-xs text-sidebar-foreground/60 block -mt-0.5">Clinic ERP</span>
-            </div>
-          </div>
-
-          {/* Navigation with labels */}
-          <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setIsSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                  item.active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-                }`}
-              >
-                <item.icon className="w-5 h-5 shrink-0" weight={item.active ? "fill" : "regular"} />
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </nav>
-
-          {/* User Profile */}
-          <div className="p-3 border-t border-sidebar-border">
-            <div className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-sidebar-accent/50 cursor-pointer transition-colors">
-              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                <UserCircleIcon className="w-6 h-6 text-primary" weight="fill" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-sidebar-foreground truncate">Dr. Panitte</p>
-                <p className="text-xs text-sidebar-foreground/60 truncate">Administrator</p>
-              </div>
-              <CaretRightIcon className="w-4 h-4 text-sidebar-foreground/40 shrink-0" />
-            </div>
-          </div>
-
-          {/* Close button on mobile */}
-          <button
-            onClick={() => setIsSidebarOpen(false)}
-            className="md:hidden absolute top-4 right-4 w-9 h-9 flex items-center justify-center text-sidebar-foreground hover:bg-sidebar-accent/50 rounded-md transition-colors"
-          >
-            <XIcon className="w-6 h-6" />
-          </button>
-        </div>
-
-        {/* Icon-only sidebar - always visible on desktop */}
-        <div className="hidden md:flex w-20 bg-sidebar border-r border-sidebar-border flex-col items-center shrink-0">
-          {/* Logo */}
-          <div className="h-16 flex items-center justify-center border-b border-sidebar-border w-full">
-            <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-              <FirstAidKitIcon className="w-5 h-5 text-primary-foreground" weight="fill" />
-            </div>
-          </div>
-
-          {/* Navigation icons */}
-          <nav className="flex-1 py-4 flex flex-col items-center gap-2">
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                title={item.label}
-                className={`w-12 h-12 rounded-lg flex items-center justify-center transition-colors ${
-                  item.active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-                }`}
-              >
-                <item.icon className="w-6 h-6" weight={item.active ? "fill" : "regular"} />
-              </Link>
-            ))}
-          </nav>
-
-          {/* User Profile */}
-          <div className="p-3 border-t border-sidebar-border w-full flex justify-center">
-            <div
-              className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center hover:bg-sidebar-accent/50 cursor-pointer transition-colors"
-              title="Dr. Panitte"
-            >
-              <UserCircleIcon className="w-6 h-6 text-primary" weight="fill" />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* Overlay - mobile only */}
+      {/* Flyover sidebar - controlled by hamburger button */}
       {isSidebarOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-black/50 z-30"
+          className="fixed inset-0 bg-black/50 z-30"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
+
+      <aside className={`fixed left-0 top-0 bottom-0 z-40 w-64 bg-sidebar border-r border-sidebar-border flex flex-col transform transition-transform duration-300 ease-out ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        {/* Logo */}
+        <div className="h-16 flex items-center gap-3 px-5 border-b border-sidebar-border">
+          <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center shrink-0">
+            <FirstAidKitIcon className="w-5 h-5 text-primary-foreground" weight="fill" />
+          </div>
+          <div>
+            <span className="font-heading font-semibold text-sidebar-foreground">Wilne</span>
+            <span className="text-xs text-sidebar-foreground/60 block -mt-0.5">Clinic ERP</span>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              onClick={() => setIsSidebarOpen(false)}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+                item.active
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+              }`}
+            >
+              <item.icon className="w-5 h-5 shrink-0" weight={item.active ? "fill" : "regular"} />
+              <span>{item.label}</span>
+            </Link>
+          ))}
+        </nav>
+
+        {/* User Profile */}
+        <div className="p-3 border-t border-sidebar-border">
+          <div className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-sidebar-accent/50 cursor-pointer transition-colors">
+            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+              <UserCircleIcon className="w-6 h-6 text-primary" weight="fill" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-sidebar-foreground truncate">Dr. Panitte</p>
+              <p className="text-xs text-sidebar-foreground/60 truncate">Administrator</p>
+            </div>
+            <CaretRightIcon className="w-4 h-4 text-sidebar-foreground/40 shrink-0" />
+          </div>
+        </div>
+      </aside>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
@@ -166,16 +114,16 @@ export default function Home() {
         {/* Header */}
         <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 md:px-6 shrink-0">
           <div className="flex items-center gap-3">
-            {/* Hamburger menu - mobile only */}
+            {/* Hamburger menu - always visible */}
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="md:hidden w-9 h-9 rounded-md hover:bg-muted flex items-center justify-center transition-colors"
+              className="w-9 h-9 rounded-md hover:bg-muted flex items-center justify-center transition-colors"
               aria-label="Toggle menu"
             >
               <ListIcon className="w-6 h-6 text-foreground" />
             </button>
-            {/* Logo visible on mobile only */}
-            <div className="flex md:hidden w-8 h-8 rounded-lg bg-primary items-center justify-center">
+            {/* Logo */}
+            <div className="flex w-8 h-8 rounded-lg bg-primary items-center justify-center">
               <FirstAidKitIcon className="w-4 h-4 text-primary-foreground" weight="fill" />
             </div>
             <h1 className="font-heading text-lg md:text-xl font-semibold text-foreground">Dashboard</h1>

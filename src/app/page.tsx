@@ -279,6 +279,104 @@ export default function Home() {
             </div>
 
           </div>
+
+          {/* Performance Metrics */}
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            <div className="bg-card rounded-lg border border-border p-5">
+              <h2 className="font-heading font-semibold text-foreground mb-4">Patient Statistics</h2>
+              <div className="space-y-3">
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">New Patients</span>
+                    <span className="text-sm font-semibold text-foreground">156</span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div className="bg-primary h-2 rounded-full" style={{ width: "65%" }}></div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">Follow-up Patients</span>
+                    <span className="text-sm font-semibold text-foreground">342</span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div className="bg-blue-500 h-2 rounded-full" style={{ width: "85%" }}></div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">Emergency Cases</span>
+                    <span className="text-sm font-semibold text-foreground">12</span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div className="bg-red-500 h-2 rounded-full" style={{ width: "15%" }}></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-lg border border-border p-5">
+              <h2 className="font-heading font-semibold text-foreground mb-4">Staff Schedule</h2>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Doctors On Duty</span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-600">
+                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                    6 available
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Nurses On Duty</span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-600">
+                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                    8 available
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Lab Technicians</span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-600">
+                    <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
+                    3 available
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Administrative</span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-600">
+                    <span className="w-2 h-2 bg-red-500 rounded-full"></span>
+                    2 on leave
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Recent Activity */}
+          <div className="mt-6 bg-card rounded-lg border border-border">
+            <div className="flex items-center justify-between px-4 md:px-5 py-4 border-b border-border">
+              <h2 className="font-heading font-semibold text-foreground">Recent Activity</h2>
+              <Link href="/reports" className="text-sm text-primary hover:underline">
+                View all
+              </Link>
+            </div>
+            <div className="divide-y divide-border">
+              {[
+                { user: "Dr. Somchai", action: "Created new patient record", time: "10 min ago" },
+                { user: "Nanny M.", action: "Completed appointment", time: "25 min ago" },
+                { user: "Pim S.", action: "Updated billing invoice", time: "1 hour ago" },
+                { user: "Dr. Tanawat", action: "Added lab test results", time: "2 hours ago" },
+                { user: "Admin K.", action: "Scheduled staff shift", time: "3 hours ago" },
+                { user: "Nurse Aom", action: "Recorded patient vitals", time: "4 hours ago" },
+              ].map((activity, i) => (
+                <div key={i} className="flex items-center justify-between px-4 md:px-5 py-3 md:py-4">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{activity.user}</p>
+                    <p className="text-xs text-muted-foreground">{activity.action}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground shrink-0 ml-2">{activity.time}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </main>
       </div>
 

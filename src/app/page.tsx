@@ -16,20 +16,119 @@ import {
   CurrencyDollarIcon,
   FirstAidKitIcon,
   CaretRightIcon,
+  CaretDownIcon,
   ListIcon,
   XIcon,
+  SyringeIcon,
+  HeartbeatIcon,
+  ClipboardTextIcon,
+  ReceiptIcon,
+  StarIcon,
+  HourglassIcon,
+  CheckCircleIcon,
 } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 
-const navItems = [
-  { label: "Dashboard", icon: HouseIcon, href: "/", active: true },
-  { label: "Patients", icon: UsersIcon, href: "/patients" },
-  { label: "Appointments", icon: CalendarIcon, href: "/appointments" },
-  { label: "Staff", icon: UserCircleIcon, href: "/hr/employees" },
-  { label: "Inventory", icon: PackageIcon, href: "/inventory" },
-  { label: "Billing", icon: CurrencyDollarIcon, href: "/billing" },
-  { label: "Reports", icon: ChartBarIcon, href: "/reports" },
-  { label: "Settings", icon: GearIcon, href: "/settings" },
+// Navigation item type with optional children and badge
+interface NavItem {
+  label: string;
+  icon: Icon;
+  href?: string;
+  active?: boolean;
+  badge?: number | string;
+  children?: NavItem[];
+}
+
+// Navigation sections
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+const navSections: NavSection[] = [
+  {
+    title: "OVERVIEW",
+    items: [
+      {
+        label: "Dashboard",
+        icon: HouseIcon,
+        href: "/",
+        active: true,
+        badge: 3,
+        children: [
+          { label: "Analytics", icon: ChartBarIcon, href: "/analytics" },
+          { label: "Reports", icon: ClipboardTextIcon, href: "/reports" },
+        ],
+      },
+      { label: "Organization", icon: UsersIcon, href: "/organization" },
+      { label: "Calendar", icon: CalendarIcon, href: "/calendar", badge: 12 },
+    ],
+  },
+  {
+    title: "CLINIC",
+    items: [
+      {
+        label: "Patients",
+        icon: HeartbeatIcon,
+        children: [
+          { label: "All Patients", icon: UsersIcon, href: "/patients" },
+          { label: "Appointments", icon: CalendarIcon, href: "/appointments" },
+          { label: "Medical Records", icon: ClipboardTextIcon, href: "/records" },
+        ],
+      },
+      {
+        label: "Services",
+        icon: SyringeIcon,
+        children: [
+          { label: "Treatments", icon: SyringeIcon, href: "/treatments" },
+          { label: "Lab Tests", icon: ClipboardTextIcon, href: "/lab-tests" },
+        ],
+      },
+      { label: "Inventory", icon: PackageIcon, href: "/inventory" },
+      { label: "Reviews", icon: StarIcon, href: "/reviews" },
+      {
+        label: "Billing",
+        icon: CurrencyDollarIcon,
+        badge: 5,
+        children: [
+          { label: "All Invoices", icon: ReceiptIcon, href: "/billing" },
+          { label: "Pending", icon: HourglassIcon, href: "/billing/pending", badge: 3 },
+          { label: "Paid", icon: CheckCircleIcon, href: "/billing/paid" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "HR",
+    items: [
+      {
+        label: "Staff",
+        icon: UserCircleIcon,
+        children: [
+          { label: "Employees", icon: UsersIcon, href: "/hr/employees" },
+          { label: "Attendance", icon: ClockIcon, href: "/hr/attendance" },
+          { label: "Schedule", icon: CalendarIcon, href: "/hr/schedule" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "SYSTEM",
+    items: [
+      { label: "Settings", icon: GearIcon, href: "/settings" },
+    ],
+  },
 ];
+
+// Flat list for icon-only sidebar
+const flatNavItems = navSections.flatMap((section) =>
+  section.items.map((item) => ({
+    label: item.label,
+    icon: item.icon,
+    href: item.href || item.children?.[0]?.href || "#",
+    active: item.active,
+  }))
+);
 
 const quickStats = [
   { label: "Today's Appointments", value: "24", change: "+3 from yesterday" },
@@ -46,10 +145,101 @@ const recentAppointments = [
 ];
 
 // Show only 5 nav items in the bottom bar on mobile
-const mobileNavItems = navItems.slice(0, 5);
+const mobileNavItems = flatNavItems.slice(0, 5);
+
+// NavItem component with expandable children
+function NavItemComponent({
+  item,
+  expandedItems,
+  toggleExpand,
+  onNavigate,
+}: {
+  item: NavItem;
+  expandedItems: Record<string, boolean>;
+  toggleExpand: (label: string) => void;
+  onNavigate: () => void;
+}) {
+  const hasChildren = item.children && item.children.length > 0;
+  const isExpanded = expandedItems[item.label];
+
+  if (hasChildren) {
+    return (
+      <div>
+        <button
+          onClick={() => toggleExpand(item.label)}
+          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+            item.active
+              ? "bg-sidebar-accent text-sidebar-accent-foreground"
+              : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+          }`}
+        >
+          <item.icon className="w-5 h-5 shrink-0" weight={item.active ? "fill" : "regular"} />
+          <span className="flex-1 text-left">{item.label}</span>
+          {item.badge && (
+            <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-primary text-primary-foreground">
+              {item.badge}
+            </span>
+          )}
+          {isExpanded ? (
+            <CaretDownIcon className="w-4 h-4 shrink-0" />
+          ) : (
+            <CaretRightIcon className="w-4 h-4 shrink-0" />
+          )}
+        </button>
+        {isExpanded && (
+          <div className="ml-4 mt-1 space-y-1 border-l border-sidebar-border pl-3">
+            {item.children!.map((child) => (
+              <Link
+                key={child.label}
+                href={child.href || "#"}
+                onClick={onNavigate}
+                className="flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+              >
+                <child.icon className="w-4 h-4 shrink-0" />
+                <span className="flex-1">{child.label}</span>
+                {child.badge && (
+                  <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-primary text-primary-foreground">
+                    {child.badge}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={item.href || "#"}
+      onClick={onNavigate}
+      className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+        item.active
+          ? "bg-sidebar-accent text-sidebar-accent-foreground"
+          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+      }`}
+    >
+      <item.icon className="w-5 h-5 shrink-0" weight={item.active ? "fill" : "regular"} />
+      <span className="flex-1">{item.label}</span>
+      {item.badge && (
+        <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-primary text-primary-foreground">
+          {item.badge}
+        </span>
+      )}
+    </Link>
+  );
+}
 
 export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({
+    Dashboard: true, // Default expanded
+  });
+
+  const toggleExpand = (label: string) => {
+    setExpandedItems((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
 
   return (
     <div className="flex h-screen bg-background">
@@ -64,8 +254,8 @@ export default function Home() {
         </div>
 
         {/* Navigation icons */}
-        <nav className="flex-1 py-4 flex flex-col items-center gap-2">
-          {navItems.map((item) => (
+        <nav className="flex-1 py-4 flex flex-col items-center gap-2 overflow-y-auto">
+          {flatNavItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}
@@ -112,22 +302,25 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {navItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setIsSidebarOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                item.active
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-              }`}
-            >
-              <item.icon className="w-5 h-5 shrink-0" weight={item.active ? "fill" : "regular"} />
-              <span>{item.label}</span>
-            </Link>
+        {/* Navigation with sections */}
+        <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+          {navSections.map((section) => (
+            <div key={section.title}>
+              <p className="px-3 mb-2 text-xs font-semibold text-sidebar-foreground/50 uppercase tracking-wider">
+                {section.title}
+              </p>
+              <div className="space-y-1">
+                {section.items.map((item) => (
+                  <NavItemComponent
+                    key={item.label}
+                    item={item}
+                    expandedItems={expandedItems}
+                    toggleExpand={toggleExpand}
+                    onNavigate={() => setIsSidebarOpen(false)}
+                  />
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
 

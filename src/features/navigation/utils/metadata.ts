@@ -7,6 +7,7 @@ import {
 
 export interface INavigation {
   label: string;
+  title: string;
   icon: Icon;
   href: string;
 }
@@ -20,5 +21,5 @@ export interface INavUserType {
 }
 
 export const NavigationsMetadata: INavigation[] = [
-  { label: "HR", icon: FolderUserIcon, href: "/hr" },
+  { label: "HR", title: "HR", icon: FolderUserIcon, href: "/hr" },
 ];

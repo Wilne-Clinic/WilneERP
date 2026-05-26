@@ -6,7 +6,7 @@ import { AggregateType, EventNames } from "../types";
 
 export interface ICreateEmployeeProfileCommand extends ICommand<IEmployeeProfileCreatedEvent> { }
 
-export const { action: createEmployeeProfile, handler: AuthenticateIdentityHandler } = defineCommand<ICreateEmployeeProfileCommand, IEmployeeProfileCreatedEvent>({
+export const { action: createEmployeeProfile, handler: EmployeeProfileCreatedHandler } = defineCommand<ICreateEmployeeProfileCommand, IEmployeeProfileCreatedEvent>({
   name: EventNames.EmployeeProfileCreated,
   aggregateType: AggregateType,
 }).transform((command) => ({

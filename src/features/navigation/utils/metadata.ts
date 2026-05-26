@@ -5,13 +5,6 @@ import {
   Icon,
 } from "@phosphor-icons/react";
 
-export interface INavigation {
-  label: string;
-  title: string;
-  icon: Icon;
-  href: string;
-}
-
 export interface INavUserType {
   _id: string;
   email: string;
@@ -20,6 +13,26 @@ export interface INavUserType {
   permissions: Record<string, number>;
 }
 
-export const NavigationsMetadata: INavigation[] = [
-  { label: "HR", title: "HR", icon: FolderUserIcon, href: "/hr" },
-];
+export interface INavigation {
+  label: string;
+  title: string;
+  icon: Icon;
+  href: string;
+  children?: INavigation[];
+  badge?: number | string;
+}
+
+export interface INavSection {
+  title: string;
+  items: INavigation[];
+}
+
+export const NavigationSections: INavSection[] = [{
+  title: "HR",
+  items: [{
+    label: "Employees",
+    title: "Employees",
+    icon: FolderUserIcon,
+    href: "/hr/employees",
+  }],
+}];

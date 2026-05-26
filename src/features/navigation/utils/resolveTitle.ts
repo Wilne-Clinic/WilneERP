@@ -1,14 +1,24 @@
-import { NavigationsMetadata } from "./metadata";
+import { INavigation, NavigationSections } from "./metadata";
 
 const DefaultTitle = "";
 
-/**
- * Resolves the display title for a given URL pathname.
- * * @param pathname - The current URL path (e.g., "/hr")
- * @returns The matching title from metadata, or a fallback title if not found.
- */
+const flattenRoutes = (items: INavigation[]): INavigation[] => {
+  let flatList: INavigation[] = [];
+
+  for (const item of items) {
+    flatList.push(item);
+    if (item.children && item.children.length > 0) {
+      flatList = flatList.concat(flattenRoutes(item.children));
+    }
+  }
+
+  return flatList;
+};
+
 export const resolveTitle = (pathname: string) => {
-  const matched = NavigationsMetadata.filter((route) => (
+  const allRoutes = NavigationSections.flatMap((section) => flattenRoutes(section.items));
+
+  const matched = allRoutes.filter((route) => (
     (pathname === route.href) || pathname.startsWith(`${route.href}/`)
   ));
 

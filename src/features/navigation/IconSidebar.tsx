@@ -3,25 +3,33 @@
 import Link from "next/link";
 import { UserCircleIcon } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
-import { INavigation, INavUserType } from "./utils/metadata";
+import { INavSection, INavUserType } from "./utils/metadata";
 
 export function IconSidebar({ navs, user }: {
-  navs: INavigation[];
+  navs: INavSection[];
   user: INavUserType | null;
 }) {
   const pathname = usePathname();
+  const flatNavs = navs.flatMap((section) =>
+  section.items.map((item) => ({
+    label: item.label,
+    icon: item.icon,
+    href: item.href || item.children?.[0]?.href || "#",
+  }))
+);
+
 
   return (
     <aside className="hidden md:flex w-20 bg-sidebar border-r border-sidebar-border flex-col items-center shrink-0">
 
       {/* Icon Sidebar - Navigations */}
-      <nav className="flex-1 py-4 flex flex-col items-center gap-2">
-        {navs.map((item) => {
+      <nav className="flex-1 py-4 flex flex-col items-center gap-2 overflow-y-auto">
+        {flatNavs.map((item, i) => {
           const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (
             <Link
-              key={item.label}
+              key={i}
               href={item.href}
               title={item.label}
               className={`w-12 h-12 rounded-lg flex items-center justify-center transition-colors ${isActive

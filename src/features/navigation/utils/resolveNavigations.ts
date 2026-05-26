@@ -1,5 +1,5 @@
 import { getUserSession } from "@/lib/identities/session";
-import { NavigationsMetadata, INavUserType } from "./metadata";
+import { NavigationSections, INavUserType } from "./metadata";
 
 export const resolveNavigations = async () => {
   const session = await getUserSession();
@@ -12,7 +12,7 @@ export const resolveNavigations = async () => {
   } : null;
 
   return {
-    navigations: NavigationsMetadata,
+    navigations: NavigationSections,
     user,
   };
 };

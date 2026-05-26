@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ListIcon } from "@phosphor-icons/react";
 import { IconSidebar } from "@/features/navigation/IconSidebar";
-import { INavigation, INavUserType } from "@/features/navigation/utils/metadata";
+import { INavSection, INavUserType } from "@/features/navigation/utils/metadata";
 import { NavigationTitle } from "./NavigationTitle";
 import { NavSidebar } from "./NavSidebar";
 
@@ -12,7 +12,7 @@ export function NavigationLayout({
   user,
   children,
 }: Readonly<{
-  navs: INavigation[];
+  navs: INavSection[];
   user: INavUserType | null;
   children: React.ReactNode;
 }>) {

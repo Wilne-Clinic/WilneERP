@@ -1,4 +1,4 @@
-// src/services/Identities/commands/AuthenticateIdentity.ts
+// src/services/HR/commands/CreateEmployeeProfile.ts
 
 import { defineCommand, ICommand, } from "atomservices";
 import { IEmployeeProfileCreatedEvent } from "../events/EmployeeProfileCreated";
@@ -11,4 +11,8 @@ export const { action: createEmployeeProfile, handler: EmployeeProfileCreatedHan
   aggregateType: AggregateType,
 }).transform((command) => ({
   ...command,
+  payloads: {
+    ...command.payloads,
+    email: command.payloads.email.trim().toLowerCase(),
+  },
 }));

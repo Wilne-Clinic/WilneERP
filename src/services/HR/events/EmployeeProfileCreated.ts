@@ -3,12 +3,28 @@
 import { IEvent } from "atomservices";
 
 export interface IEmployeeProfileCreatedEvent extends IEvent<{
-  employeeID: string;
-  fName: string;
-  lName: string;
-  name: string;
-  email: string;
-  mobile: string;
   officialID: string;
+  officialDocumentType: string;
+  officialDocumentExpiry: Date;
+
+  fName: string;
+  lName: string | null;
+  name: string;
+  birthdate: Date;
+  gender: string;
+
+  email: string;
+  mobile: string | null;
+  address: {
+    street: string;
+    city: string;
+    state: string;
+    postal: string;
+    country: string;
+  } | null;
+
+  departmentID: string;
+  position: string;
+  supervisorID: string | null;
   joinedAt: Date;
 }> { }

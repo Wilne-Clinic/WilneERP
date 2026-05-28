@@ -37,7 +37,7 @@ export async function createEmployeeAction(
     _version: 0,
   });
 
-  const event = await service.dispatch(command);
+  await service.dispatch(command);
 
   return {
     success: true,

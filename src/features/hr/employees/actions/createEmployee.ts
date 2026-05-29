@@ -27,11 +27,6 @@ export async function createEmployeeAction(
       email: params.email,
       mobile: params.mobile,
       address: params.address,
-
-      departmentID: params.departmentID,
-      position: params.position,
-      supervisorID: params.supervisorID,
-      joinedAt: params.joinedAt,
     },
     _createdBy,
     _version: 0,

@@ -27,7 +27,6 @@ export interface IEmployeeProfile {
   } | null;
 
   status: EmployeeStatus;
-  joinedAt: Date;
 
   _version: number;
   _createdAt: Date;

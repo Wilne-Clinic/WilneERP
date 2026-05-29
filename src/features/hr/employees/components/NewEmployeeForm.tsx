@@ -188,7 +188,7 @@ export function NewEmployeeForm() {
         <SectionBox title="Identity" description="Personal details that identify the employee.">
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field id="fName" label="First name" error={errors.fName}>
+              <Field id="fName" label="First name" required error={errors.fName}>
                 <Input
                   id="fName"
                   autoComplete="given-name"
@@ -198,7 +198,7 @@ export function NewEmployeeForm() {
                   onChange={(e) => onFirst(e.target.value)}
                 />
               </Field>
-              <Field id="lName" label="Last name" optional>
+              <Field id="lName" label="Last name">
                 <Input
                   id="lName"
                   autoComplete="family-name"
@@ -212,6 +212,7 @@ export function NewEmployeeForm() {
             <Field
               id="name"
               label="Display name"
+              required
               error={errors.name}
               hint="Suggested from the first and last name. You can override it."
             >
@@ -229,7 +230,7 @@ export function NewEmployeeForm() {
             </Field>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field id="birthdate" label="Date of birth" error={errors.birthdate}>
+              <Field id="birthdate" label="Date of birth" required error={errors.birthdate}>
                 <Input
                   id="birthdate"
                   type="date"
@@ -238,7 +239,7 @@ export function NewEmployeeForm() {
                   onChange={(e) => set("birthdate", e.target.value)}
                 />
               </Field>
-              <Field id="gender" label="Gender" error={errors.gender}>
+              <Field id="gender" label="Gender" required error={errors.gender}>
                 <select
                   id="gender"
                   value={form.gender}
@@ -267,6 +268,7 @@ export function NewEmployeeForm() {
             <Field
               id="officialDocumentType"
               label="Document type"
+              required
               error={errors.officialDocumentType}
             >
               <select
@@ -285,7 +287,7 @@ export function NewEmployeeForm() {
                 <option value="residence_permit">Residence permit</option>
               </select>
             </Field>
-            <Field id="officialID" label="Document number" error={errors.officialID}>
+            <Field id="officialID" label="Document number" required error={errors.officialID}>
               <Input
                 id="officialID"
                 placeholder="e.g. P1234567"
@@ -297,6 +299,7 @@ export function NewEmployeeForm() {
             <Field
               id="officialDocumentExpiry"
               label="Expiry date"
+              required
               error={errors.officialDocumentExpiry}
             >
               <Input
@@ -312,7 +315,7 @@ export function NewEmployeeForm() {
 
         <SectionBox title="Contact" description="How the organization reaches the employee.">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field id="email" label="Email" error={errors.email}>
+            <Field id="email" label="Email" required error={errors.email}>
               <Input
                 id="email"
                 type="email"
@@ -323,7 +326,7 @@ export function NewEmployeeForm() {
                 onChange={(e) => set("email", e.target.value)}
               />
             </Field>
-            <Field id="mobile" label="Mobile" optional>
+            <Field id="mobile" label="Mobile">
               <Input
                 id="mobile"
                 type="tel"
@@ -341,7 +344,7 @@ export function NewEmployeeForm() {
           description="Residential address. This whole section is optional."
         >
           <div className="flex flex-col gap-5">
-            <Field id="street" label="Street" optional>
+            <Field id="street" label="Street">
               <Input
                 id="street"
                 autoComplete="address-line1"
@@ -351,7 +354,7 @@ export function NewEmployeeForm() {
               />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field id="city" label="City" optional>
+              <Field id="city" label="City">
                 <Input
                   id="city"
                   autoComplete="address-level2"
@@ -360,7 +363,7 @@ export function NewEmployeeForm() {
                   onChange={(e) => set("city", e.target.value)}
                 />
               </Field>
-              <Field id="state" label="State / Province" optional>
+              <Field id="state" label="State / Province">
                 <Input
                   id="state"
                   autoComplete="address-level1"
@@ -371,7 +374,7 @@ export function NewEmployeeForm() {
               </Field>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field id="postal" label="Postal code" optional>
+              <Field id="postal" label="Postal code">
                 <Input
                   id="postal"
                   autoComplete="postal-code"
@@ -380,7 +383,7 @@ export function NewEmployeeForm() {
                   onChange={(e) => set("postal", e.target.value)}
                 />
               </Field>
-              <Field id="country" label="Country" optional>
+              <Field id="country" label="Country">
                 <Input
                   id="country"
                   autoComplete="country-name"

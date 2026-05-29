@@ -6,8 +6,8 @@ export interface FieldProps {
   /** Must match the `id` of the control rendered as children. */
   id: string;
   label: string;
-  /** Marks the field as optional with a subtle suffix. */
-  optional?: boolean;
+  /** Marks the field as required, rendering an asterisk after the label. */
+  required?: boolean;
   /** Helper text shown beneath the control. */
   hint?: string;
   /** Validation message; when present the field is shown in an error state. */
@@ -16,13 +16,15 @@ export interface FieldProps {
 }
 
 /** Reusable labeled form field with optional hint and error messaging. */
-export function Field({ id, label, optional, hint, error, children }: FieldProps) {
+export function Field({ id, label, required, hint, error, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>
         {label}
-        {optional && (
-          <span className="text-xs font-normal text-muted-foreground">· Optional</span>
+        {required && (
+          <span aria-hidden="true" className="text-destructive">
+            *
+          </span>
         )}
       </Label>
       {children}

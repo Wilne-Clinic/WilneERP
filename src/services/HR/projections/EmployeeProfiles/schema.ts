@@ -9,7 +9,7 @@ export interface IEmployeeProfile {
   officialID: string;
   officialDocumentType: string;
   officialDocumentExpiry: Date;
-  employeeID: string;
+
   fName: string;
   lName: string | null;
   name: string;
@@ -26,9 +26,6 @@ export interface IEmployeeProfile {
     country: string;
   } | null;
 
-  departmentID: string;
-  position: string;
-  supervisorID: string | null;
   status: EmployeeStatus;
   joinedAt: Date;
 

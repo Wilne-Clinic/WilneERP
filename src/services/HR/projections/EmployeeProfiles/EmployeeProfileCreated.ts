@@ -37,11 +37,6 @@ export const EmployeeProfileCreatedProjection: IProjection<IEmployeeProfileCreat
             country: event.payloads.address.country,
           } : null,
 
-          departmentID: event.payloads.departmentID,
-          position: event.payloads.position,
-          supervisorID: event.payloads.supervisorID,
-          joinedAt: event.payloads.joinedAt,
-
           _version: event._version,
           _updatedAt: event._createdAt,
           _updatedBy: event._createdBy,

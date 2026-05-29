@@ -22,9 +22,4 @@ export interface IEmployeeProfileCreatedEvent extends IEvent<{
     postal: string;
     country: string;
   } | null;
-
-  departmentID: string;
-  position: string;
-  supervisorID: string | null;
-  joinedAt: Date;
 }> { }

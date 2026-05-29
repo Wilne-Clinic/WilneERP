@@ -2,94 +2,79 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SuccessModal } from "@/components/SuccessModal";
 
-interface FormField {
-  fName: string;
-  lName: string;
-  name: string;
+const fieldClass =
+  "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:opacity-50";
+
+const labelClass = "text-sm font-medium text-foreground";
+
+const optionalClass = "text-xs font-normal text-muted-foreground";
+
+function Field({
+  id,
+  label,
+  optional,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  optional?: boolean;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+        {optional && <span className={optionalClass}> · Optional</span>}
+      </label>
+      {children}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  );
 }
 
-const emptyForm: FormField = { fName: "", lName: "", name: "" };
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm">
+      <div className="mb-5 flex flex-col gap-1">
+        <h2 className="font-heading text-base font-semibold text-foreground">{title}</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
 
-const inputClass =
-  "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
-
-export default function NewEmployeeMock() {
-  const [fields, setFields] = useState<FormField>(emptyForm);
-  const [errors, setErrors] = useState<Partial<FormField>>({});
+export default function NewEmployeeForm() {
+  const [fName, setFName] = useState("");
+  const [lName, setLName] = useState("");
+  const [name, setName] = useState("");
   const [nameTouched, setNameTouched] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
 
-  const validate = (): boolean => {
-    const next: Partial<FormField> = {};
-    if (!fields.fName || fields.fName.trim().length < 2) {
-      next.fName = "First name must be at least 2 characters.";
-    }
-    if (!fields.lName || fields.lName.trim().length < 2) {
-      next.lName = "Last name must be at least 2 characters.";
-    }
-    if (!fields.name || fields.name.trim().length < 2) {
-      next.name = "Display name must be at least 2 characters.";
-    }
-    setErrors(next);
-    return Object.keys(next).length === 0;
+  const onFirst = (v: string) => {
+    setFName(v);
+    if (!nameTouched) setName(`${v} ${lName}`.trim());
   };
-
-  const handleNameChange = (key: "fName" | "lName") => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setFields((prev) => {
-      const next = { ...prev, [key]: value };
-      // Auto-suggest display name from first + last until the user edits it manually.
-      if (!nameTouched) {
-        next.name = `${next.fName} ${next.lName}`.trim();
-      }
-      return next;
-    });
-    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
-  };
-
-  const handleDisplayNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setNameTouched(true);
-    setFields((prev) => ({ ...prev, name: e.target.value }));
-    if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    // Mock only: no service dispatch.
-    setSubmitted(true);
-  };
-
-  const handleReset = () => {
-    setFields(emptyForm);
-    setErrors({});
-    setNameTouched(false);
-    setSubmitted(false);
+  const onLast = (v: string) => {
+    setLName(v);
+    if (!nameTouched) setName(`${fName} ${v}`.trim());
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-      {submitted && (
-        <SuccessModal
-          title="Employee profile created"
-          description="A new employee profile has been recorded. This is a static design mock — no event was dispatched."
-          fields={[
-            { label: "First name", value: fields.fName },
-            { label: "Last name", value: fields.lName },
-            { label: "Display name", value: fields.name },
-          ]}
-          actions={[
-            { label: "Create another", variant: "default", onClick: handleReset },
-            { label: "Done", variant: "ghost", onClick: handleReset },
-          ]}
-        />
-      )}
-
-      <div className="w-full max-w-md">
+    <main className="min-h-screen bg-background px-4 py-12">
+      <div className="mx-auto w-full max-w-3xl">
         {/* Header */}
-        <header className="mb-6 flex flex-col gap-1">
+        <header className="mb-8 flex flex-col gap-1">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             HR · Employees
           </p>
@@ -97,103 +82,214 @@ export default function NewEmployeeMock() {
             New employee
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Capture the core identity details to create an employee profile.
+            Capture the full profile to create an employee. Required fields are marked; optional
+            details can be added later.
           </p>
         </header>
 
-        {/* Form card */}
-        <div className="rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm">
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          noValidate
+          className="flex flex-col gap-6"
+        >
+          {/* Identity */}
+          <Section
+            title="Identity"
+            description="Personal details that identify the employee."
+          >
             <div className="flex flex-col gap-5">
-              {/* First / Last name row */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="fName" className="text-sm font-medium text-foreground">
-                    First name
-                  </label>
+                <Field id="fName" label="First name">
                   <input
                     id="fName"
-                    name="fName"
                     type="text"
                     autoComplete="given-name"
                     placeholder="e.g. Jane"
-                    value={fields.fName}
-                    onChange={handleNameChange("fName")}
-                    aria-invalid={!!errors.fName}
-                    aria-describedby={errors.fName ? "fName-error" : undefined}
-                    className={inputClass}
+                    value={fName}
+                    onChange={(e) => onFirst(e.target.value)}
+                    className={fieldClass}
                   />
-                  {errors.fName && (
-                    <p id="fName-error" className="text-xs text-destructive">
-                      {errors.fName}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="lName" className="text-sm font-medium text-foreground">
-                    Last name
-                  </label>
+                </Field>
+                <Field id="lName" label="Last name" optional>
                   <input
                     id="lName"
-                    name="lName"
                     type="text"
                     autoComplete="family-name"
                     placeholder="e.g. Doe"
-                    value={fields.lName}
-                    onChange={handleNameChange("lName")}
-                    aria-invalid={!!errors.lName}
-                    aria-describedby={errors.lName ? "lName-error" : undefined}
-                    className={inputClass}
+                    value={lName}
+                    onChange={(e) => onLast(e.target.value)}
+                    className={fieldClass}
                   />
-                  {errors.lName && (
-                    <p id="lName-error" className="text-xs text-destructive">
-                      {errors.lName}
-                    </p>
-                  )}
-                </div>
+                </Field>
               </div>
 
-              {/* Display name */}
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="name" className="text-sm font-medium text-foreground">
-                  Display name
-                </label>
+              <Field
+                id="name"
+                label="Display name"
+                hint="Suggested from the first and last name. You can override it."
+              >
                 <input
                   id="name"
-                  name="name"
                   type="text"
                   autoComplete="name"
                   placeholder="e.g. Jane Doe"
-                  value={fields.name}
-                  onChange={handleDisplayNameChange}
-                  aria-invalid={!!errors.name}
-                  aria-describedby={errors.name ? "name-error" : "name-hint"}
-                  className={inputClass}
+                  value={name}
+                  onChange={(e) => {
+                    setNameTouched(true);
+                    setName(e.target.value);
+                  }}
+                  className={fieldClass}
                 />
-                {errors.name ? (
-                  <p id="name-error" className="text-xs text-destructive">
-                    {errors.name}
-                  </p>
-                ) : (
-                  <p id="name-hint" className="text-xs text-muted-foreground">
-                    Suggested from the first and last name. You can override it.
-                  </p>
-                )}
+              </Field>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field id="birthdate" label="Date of birth">
+                  <input id="birthdate" type="date" className={fieldClass} />
+                </Field>
+                <Field id="gender" label="Gender">
+                  <select id="gender" defaultValue="" className={fieldClass}>
+                    <option value="" disabled>
+                      Select gender
+                    </option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="other">Other</option>
+                    <option value="undisclosed">Prefer not to say</option>
+                  </select>
+                </Field>
               </div>
             </div>
+          </Section>
 
+          {/* Official document */}
+          <Section
+            title="Official document"
+            description="Government-issued identification on record for this employee."
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Field id="officialDocumentType" label="Document type">
+                <select id="officialDocumentType" defaultValue="" className={fieldClass}>
+                  <option value="" disabled>
+                    Select type
+                  </option>
+                  <option value="passport">Passport</option>
+                  <option value="national_id">National ID</option>
+                  <option value="drivers_license">Driver&apos;s license</option>
+                  <option value="residence_permit">Residence permit</option>
+                </select>
+              </Field>
+              <Field id="officialID" label="Document number">
+                <input
+                  id="officialID"
+                  type="text"
+                  placeholder="e.g. P1234567"
+                  className={fieldClass}
+                />
+              </Field>
+              <Field id="officialDocumentExpiry" label="Expiry date">
+                <input id="officialDocumentExpiry" type="date" className={fieldClass} />
+              </Field>
+            </div>
+          </Section>
+
+          {/* Contact */}
+          <Section title="Contact" description="How the organization reaches the employee.">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field id="email" label="Email">
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="e.g. jane.doe@company.com"
+                  className={fieldClass}
+                />
+              </Field>
+              <Field id="mobile" label="Mobile" optional>
+                <input
+                  id="mobile"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="e.g. +1 555 0100"
+                  className={fieldClass}
+                />
+              </Field>
+            </div>
+          </Section>
+
+          {/* Address */}
+          <Section
+            title="Address"
+            description="Residential address. This whole section is optional."
+          >
+            <div className="flex flex-col gap-5">
+              <Field id="street" label="Street" optional>
+                <input
+                  id="street"
+                  type="text"
+                  autoComplete="address-line1"
+                  placeholder="e.g. 123 Market Street"
+                  className={fieldClass}
+                />
+              </Field>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field id="city" label="City" optional>
+                  <input
+                    id="city"
+                    type="text"
+                    autoComplete="address-level2"
+                    placeholder="e.g. San Francisco"
+                    className={fieldClass}
+                  />
+                </Field>
+                <Field id="state" label="State / Province" optional>
+                  <input
+                    id="state"
+                    type="text"
+                    autoComplete="address-level1"
+                    placeholder="e.g. California"
+                    className={fieldClass}
+                  />
+                </Field>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field id="postal" label="Postal code" optional>
+                  <input
+                    id="postal"
+                    type="text"
+                    autoComplete="postal-code"
+                    placeholder="e.g. 94103"
+                    className={fieldClass}
+                  />
+                </Field>
+                <Field id="country" label="Country" optional>
+                  <input
+                    id="country"
+                    type="text"
+                    autoComplete="country-name"
+                    placeholder="e.g. United States"
+                    className={fieldClass}
+                  />
+                </Field>
+              </div>
+            </div>
+          </Section>
+
+          {/* Footer actions */}
+          <div className="flex flex-col-reverse items-center gap-3 sm:flex-row sm:justify-between">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Submitting will record an{" "}
+              On submit, the form will record an{" "}
               <span className="font-medium text-foreground">EmployeeProfileCreated</span> event.
-              Roles, contact details, and assignments are added later in the onboarding flow.
             </p>
-
-            <Button type="submit" size="lg" className="w-full">
-              Create employee profile
-            </Button>
-          </form>
-        </div>
+            <div className="flex w-full gap-3 sm:w-auto">
+              <Button type="button" variant="outline" size="lg" className="flex-1 sm:flex-none">
+                Cancel
+              </Button>
+              <Button type="submit" size="lg" className="flex-1 sm:flex-none">
+                Create employee profile
+              </Button>
+            </div>
+          </div>
+        </form>
       </div>
     </main>
   );

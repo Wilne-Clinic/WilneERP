@@ -29,14 +29,14 @@ const railItems = [
 ];
 
 const accounts = [
-  { name: "CloudScale Inc", industry: "SaaS", arr: "$520K", activity: "5d ago", health: 35, color: "bg-amber-500", dot: "bg-amber-500", risk: true },
-  { name: "Acme Corporation", industry: "Technology", arr: "$450K", activity: "2h ago", health: 82, color: "bg-emerald-500", dot: "bg-emerald-500" },
-  { name: "Quantum Labs", industry: "Research", arr: "$340K", activity: "12h ago", health: 78, color: "bg-emerald-500", dot: "bg-emerald-500" },
-  { name: "TechFlow Systems", industry: "Finance", arr: "$280K", activity: "Yesterday", health: 70, color: "bg-emerald-500", dot: "bg-emerald-500" },
-  { name: "DataPrime Analytics", industry: "Healthcare", arr: "$180K", activity: "6h ago", health: 64, color: "bg-emerald-500", dot: "bg-emerald-500" },
+  { name: "CloudScale Inc", industry: "SaaS", arr: "$520K", activity: "5d ago", health: 35, color: "bg-warning", dot: "bg-warning", risk: true },
+  { name: "Acme Corporation", industry: "Technology", arr: "$450K", activity: "2h ago", health: 82, color: "bg-success", dot: "bg-success" },
+  { name: "Quantum Labs", industry: "Research", arr: "$340K", activity: "12h ago", health: 78, color: "bg-success", dot: "bg-success" },
+  { name: "TechFlow Systems", industry: "Finance", arr: "$280K", activity: "Yesterday", health: 70, color: "bg-success", dot: "bg-success" },
+  { name: "DataPrime Analytics", industry: "Healthcare", arr: "$180K", activity: "6h ago", health: 64, color: "bg-success", dot: "bg-success" },
   { name: "Swift Logistics", industry: "Logistics", arr: "$125K", activity: "3d ago", health: 48, color: "bg-muted-foreground", dot: "bg-muted-foreground" },
-  { name: "Nexus Retail", industry: "Retail", arr: "$95K", activity: "May 15", health: 28, color: "bg-red-500", dot: "bg-red-500", risk: true },
-  { name: "Elevate Marketing", industry: "Marketing", arr: "$75K", activity: "1h ago", health: 60, color: "bg-emerald-500", dot: "bg-emerald-500" },
+  { name: "Nexus Retail", industry: "Retail", arr: "$95K", activity: "May 15", health: 28, color: "bg-danger", dot: "bg-danger", risk: true },
+  { name: "Elevate Marketing", industry: "Marketing", arr: "$75K", activity: "1h ago", health: 60, color: "bg-success", dot: "bg-success" },
 ];
 
 const kpis = [
@@ -54,11 +54,11 @@ const atRisk = [
 ];
 
 const recentActivity = [
-  { name: "Elevate Marketing", note: "Power Users", time: "1h ago", dot: "bg-emerald-500" },
-  { name: "Acme Corporation", note: "QBR Meeting", time: "2h ago", dot: "bg-emerald-500" },
-  { name: "DataPrime Analytics", note: "Expansion Planning", time: "6h ago", dot: "bg-emerald-500" },
-  { name: "Quantum Labs", note: "Product Demo", time: "12h ago", dot: "bg-emerald-500" },
-  { name: "TechFlow Systems", note: "Support Ticket Resolved", time: "Yesterday", dot: "bg-emerald-500" },
+  { name: "Elevate Marketing", note: "Power Users", time: "1h ago", dot: "bg-success" },
+  { name: "Acme Corporation", note: "QBR Meeting", time: "2h ago", dot: "bg-success" },
+  { name: "DataPrime Analytics", note: "Expansion Planning", time: "6h ago", dot: "bg-success" },
+  { name: "Quantum Labs", note: "Product Demo", time: "12h ago", dot: "bg-success" },
+  { name: "TechFlow Systems", note: "Support Ticket Resolved", time: "Yesterday", dot: "bg-success" },
 ];
 
 // Pre-computed smooth curves for the churn prediction chart (mock data, not geographic).
@@ -157,7 +157,7 @@ export default function PortfolioPulsePage() {
                     <div className="flex items-center gap-1.5">
                       <span className="truncate text-sm font-semibold text-foreground">{acct.name}</span>
                       {acct.risk && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600">
+                        <span className="inline-flex items-center gap-0.5 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">
                           <WarningIcon className="h-2.5 w-2.5" /> At Risk
                         </span>
                       )}
@@ -222,9 +222,9 @@ export default function PortfolioPulsePage() {
                   {kpi.positive === null ? (
                     <span className="text-muted-foreground">—</span>
                   ) : (
-                    <TrendUpIcon className="h-3.5 w-3.5 text-emerald-600" />
+                    <TrendUpIcon className="h-3.5 w-3.5 text-success" />
                   )}
-                  <span className={kpi.positive === null ? "text-muted-foreground" : "font-medium text-emerald-600"}>
+                  <span className={kpi.positive === null ? "text-muted-foreground" : "font-medium text-success"}>
                     {kpi.delta}
                   </span>
                   <span className="text-muted-foreground">{kpi.deltaNote}</span>
@@ -247,7 +247,7 @@ export default function PortfolioPulsePage() {
                     <span className="h-2 w-2 rounded-full bg-primary" /> Predicted
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" /> Actual
+                    <span className="h-2 w-2 rounded-full bg-success" /> Actual
                   </span>
                 </div>
               </div>
@@ -272,7 +272,7 @@ export default function PortfolioPulsePage() {
                       <line key={y} x1="0" y1={y} x2="660" y2={y} stroke="var(--border)" strokeWidth="1" strokeDasharray="3 4" />
                     ))}
                     <path d={areaPath} fill="url(#churnArea)" />
-                    <path d={actualPath} fill="none" stroke="oklch(0.7 0.15 155)" strokeWidth="2.5" strokeLinecap="round" />
+                    <path d={actualPath} fill="none" stroke="var(--success)" strokeWidth="2.5" strokeLinecap="round" />
                     <path d={predictedPath} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" />
                   </svg>
                   <div className="mt-2 flex justify-between text-[10px] text-muted-foreground">
@@ -287,7 +287,7 @@ export default function PortfolioPulsePage() {
             {/* Accounts at risk */}
             <div className="rounded-lg border border-border bg-card p-5">
               <div className="flex items-start gap-2">
-                <span className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-md bg-red-500/10 text-red-600">
+                <span className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-md bg-danger/10 text-danger">
                   <WarningIcon className="h-4 w-4" weight="fill" />
                 </span>
                 <div>
@@ -302,7 +302,7 @@ export default function PortfolioPulsePage() {
                       <p className="text-sm font-semibold text-foreground">{acct.name}</p>
                       <p className="text-xs text-muted-foreground">{acct.activity}</p>
                     </div>
-                    <span className="rounded bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600">
+                    <span className="rounded bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning">
                       {acct.score}
                     </span>
                   </div>

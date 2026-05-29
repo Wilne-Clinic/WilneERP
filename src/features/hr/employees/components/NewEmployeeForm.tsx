@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { SuccessModal } from "@/components/SuccessModal";
+import { SectionBox } from "@/components/SectionBox";
 import { cn } from "@/lib/utils";
 
 import { Field } from "./Field";
-import { FormSection } from "./FormSection";
 import { createEmployeeAction } from "../actions/createEmployee";
 
 const selectClass =
@@ -185,7 +185,7 @@ export function NewEmployeeForm() {
           </Alert>
         )}
 
-        <FormSection title="Identity" description="Personal details that identify the employee.">
+        <SectionBox title="Identity" description="Personal details that identify the employee.">
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field id="fName" label="First name" error={errors.fName}>
@@ -257,9 +257,9 @@ export function NewEmployeeForm() {
               </Field>
             </div>
           </div>
-        </FormSection>
+        </SectionBox>
 
-        <FormSection
+        <SectionBox
           title="Official document"
           description="Government-issued identification on record for this employee."
         >
@@ -308,9 +308,9 @@ export function NewEmployeeForm() {
               />
             </Field>
           </div>
-        </FormSection>
+        </SectionBox>
 
-        <FormSection title="Contact" description="How the organization reaches the employee.">
+        <SectionBox title="Contact" description="How the organization reaches the employee.">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id="email" label="Email" error={errors.email}>
               <Input
@@ -334,9 +334,9 @@ export function NewEmployeeForm() {
               />
             </Field>
           </div>
-        </FormSection>
+        </SectionBox>
 
-        <FormSection
+        <SectionBox
           title="Address"
           description="Residential address. This whole section is optional."
         >
@@ -391,7 +391,7 @@ export function NewEmployeeForm() {
               </Field>
             </div>
           </div>
-        </FormSection>
+        </SectionBox>
 
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button

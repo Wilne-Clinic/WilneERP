@@ -1,0 +1,1 @@
+export { EmployeeProfileCreatedProjection } from "./EmployeeProfileCreated";

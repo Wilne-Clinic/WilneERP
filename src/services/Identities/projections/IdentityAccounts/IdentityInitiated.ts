@@ -1,4 +1,4 @@
-// src/services/Identities/projections/IdentityInitiated.ts
+// src/services/Identities/projections/IdentityAccounts/IdentityInitiated.ts
 
 import { IProjection } from "atomservices";
 import { connectStateStore } from "@/lib/data/connectStateStore";

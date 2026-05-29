@@ -50,4 +50,4 @@ export const EmployeeProfileCreatedProjection: IProjection<IEmployeeProfileCreat
       { upsert: true }
     );
   },
-}
+};

@@ -2,6 +2,8 @@
   "appName": "Wilne ERP",
   "tagline": "Driven Performance",
   "language": "Language",
+  "allApps": "All Apps",
+  "userMenu": "User menu",
   "actions": {
     "new": "New",
     "save": "Save",

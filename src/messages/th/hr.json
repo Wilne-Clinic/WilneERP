@@ -1,5 +1,8 @@
 {
   "title": "ทรัพยากรบุคคล",
   "employees": "พนักงาน",
-  "employeeProfile": "ข้อมูลพนักงาน"
+  "employeeProfile": "ข้อมูลพนักงาน",
+  "bu": "แผนก",
+  "reports": "การรายงาน",
+  "attendants": "การลงเวลา"
 }

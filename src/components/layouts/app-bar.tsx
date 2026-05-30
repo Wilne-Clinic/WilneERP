@@ -139,21 +139,19 @@ function NavSection({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
             className={cn(
-              "gap-0.5 px-2.5 py-1 text-sm font-medium",
+              "inline-flex items-center gap-0.5 rounded-md px-2.5 py-1 text-sm font-medium transition-colors",
               active
                 ? "bg-muted text-foreground"
-                : "text-muted-foreground hover:text-foreground",
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
-          />
+          >
+            {label}
+            <ChevronDown className="size-4" />
+          </button>
         }
-      >
-        {label}
-        <ChevronDown data-icon="inline-end" />
-      </DropdownMenuTrigger>
+      />
       <DropdownMenuContent align="start">
         {node.children.map((child) => (
           <DropdownMenuItem

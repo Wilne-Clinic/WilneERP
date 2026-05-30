@@ -5,6 +5,11 @@ export const HRNavigation: IModularNavigation = {
   label: "hr",
   navigations: [
     { key: "employees", type: "link", href: "/hr/employees" },
-    { key: "bu", type: "link", href: "/hr/bu" }
-  ]
+    { key: "bu", type: "link", href: "/hr/bu" },
+    {
+      key: "reports", type: "section", children: [
+        { key: "attendants", type: "link", href: "/hr/reports/attendants" }
+      ]
+    }
+  ],
 }

@@ -1,1 +1,0 @@
-export { findByMobileOrEmail } from "./findByMobileOrEmail";

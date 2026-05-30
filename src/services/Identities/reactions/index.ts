@@ -1,1 +1,0 @@
-export { onVerificationCodeSent } from "./VerificationCodeSent";

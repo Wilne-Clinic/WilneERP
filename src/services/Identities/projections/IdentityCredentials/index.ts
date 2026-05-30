@@ -1,1 +1,0 @@
-export { PasswordSetProjection } from "./PasswordSet";

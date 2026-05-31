@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { IModularNavigation } from "@/lib/core/navigation";
 import { AppBar } from "./app-bar";
 
-interface MasterLayoutProps {
+interface AppLayoutProps {
   /** The active module's navigation definition (drives the app bar title and module menu). */
   navigation: IModularNavigation;
   children: ReactNode;
@@ -15,7 +15,7 @@ interface MasterLayoutProps {
  * the left, user profile on the right) with the module's page content rendered
  * in the main region.
  */
-export function MasterLayout({ navigation, children }: MasterLayoutProps) {
+export function AppLayout({ navigation, children }: AppLayoutProps) {
   return (
     <div className="flex min-h-full flex-col">
       <AppBar navigation={navigation} />

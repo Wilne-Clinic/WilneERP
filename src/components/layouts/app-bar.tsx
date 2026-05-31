@@ -32,7 +32,7 @@ export function AppBar({ navigation }: AppBarProps) {
   const tModule = useTranslations(navigation.key);
 
   return (
-    <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border bg-background px-2">
+    <header className="flex h-11 shrink-0 items-center gap-2 bg-background px-2">
       {/* Left: All Apps + Module name + Navigation */}
       <div className="flex items-center gap-1">
         {/* All Apps button */}

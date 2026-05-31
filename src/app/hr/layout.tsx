@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { MasterLayout } from "@/components/layouts/master-layout";
-import { HRNavigation } from "@/features/hr/navigation";
+import { HRModular } from "@/features/hr/modular";
+import { ModularLayout } from "@/components/layouts/modular-layout";
 
 export default function HRLayout({ children }: { children: ReactNode }) {
-  return <MasterLayout navigation={HRNavigation}>{children}</MasterLayout>;
+  return <ModularLayout modular={HRModular}>{children}</ModularLayout>;
 }

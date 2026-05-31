@@ -1,8 +1,7 @@
-import { IModularNavigation } from "@/lib/core/navigation";
+import { IModular } from "@/lib/core/modular";
 
-export const HRNavigation: IModularNavigation = {
+export const HRModular: IModular = {
   key: "hr",
-  label: "hr",
   navigations: [
     { key: "employees", type: "link", href: "/hr/employees" },
     { key: "bu", type: "link", href: "/hr/bu" },
@@ -12,4 +11,4 @@ export const HRNavigation: IModularNavigation = {
       ]
     }
   ],
-}
+};

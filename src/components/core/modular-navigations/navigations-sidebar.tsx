@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   ChevronRight as ChevronRightIcon,
+  LayoutGrid,
   X as XIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,9 +39,21 @@ export function NavigationsSidebar({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left" showCloseButton={false} className="w-72 p-0 flex flex-col h-full">
         <SheetHeader className="flex flex-row items-center justify-between border-b px-4 h-12 shrink-0">
-          <SheetTitle className="text-sm font-semibold tracking-tight text-foreground/90">
-            {tModular("title")}
-          </SheetTitle>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              render={<Link href="/" />}
+              aria-label="All Applications"
+              onClick={() => onOpenChange(false)}
+              className="flex size-8 p-0 shrink-0"
+            >
+              <LayoutGrid className="size-4" />
+            </Button>
+            <SheetTitle className="text-sm font-semibold tracking-tight text-foreground/90 select-none">
+              {tModular("title")}
+            </SheetTitle>
+          </div>
           <SheetClose
             render={
               <Button variant="ghost" size="sm" className="size-8 p-0 rounded-md" />

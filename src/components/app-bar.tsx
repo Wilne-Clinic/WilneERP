@@ -158,7 +158,7 @@ function NavSection({
             key={child.key}
             render={<Link href={child.href} />}
             data-active={isActive(pathname, child.href) || undefined}
-            className="data-[active]:text-primary"
+            className="data-[active=true]:text-primary"
           >
             {renderChildLabel(child)}
           </DropdownMenuItem>

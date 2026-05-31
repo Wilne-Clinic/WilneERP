@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { IModularNavigation } from "@/lib/core/navigation";
-import { AppBar } from "./app-bar";
+import { AppBar } from "../app-bar";
 
 interface AppLayoutProps {
   /** The active module's navigation definition (drives the app bar title and module menu). */

@@ -152,7 +152,7 @@ const NaviSection = ({
         />
       </button>
       {expanded && (
-        <div className="ml-2 flex flex-col gap-0.5 pl-3">
+        <div className="ml-2 flex flex-col gap-1 pl-3 pt-1">
           {section.children.map((child) => (
             <Link
               key={child.key}

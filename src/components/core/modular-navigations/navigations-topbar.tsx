@@ -63,10 +63,10 @@ const NaviLink = ({
     href={nav.href}
     aria-current={active ? "page" : undefined}
     className={cn(
-      "rounded-md px-3 py-1 text-sm font-medium select-none transition-all duration-200",
+      "rounded-md px-3 py-1 text-sm font-medium select-none transition-all duration-150",
       active
         ? "bg-muted text-foreground"
-        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
     )}
   >
     {label}
@@ -91,10 +91,10 @@ const NaviSection = ({
       render={
         <button
           className={cn(
-            "inline-flex items-center gap-1 rounded-md px-3 py-1 text-sm font-medium select-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex items-center gap-1 rounded-md px-3 py-1 text-sm font-medium select-none transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             active
               ? "bg-muted text-foreground"
-              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
           )}
         >
           {label}

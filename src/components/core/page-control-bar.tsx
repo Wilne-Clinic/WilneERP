@@ -1,46 +1,30 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Plus, Search, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface PageControlBarProps {
-  /** Page title displayed after the New button */
-  title: string;
-  /** Callback when New button is clicked; if omitted, New button is hidden */
-  onNew?: () => void;
-  /** Label for New button (default: "New") */
-  newLabel?: string;
-  /** Callback when search query changes; if omitted, search is hidden */
-  onSearch?: (query: string) => void;
-  /** Placeholder text for search input */
-  searchPlaceholder?: string;
-  /** Whether to show settings gear icon next to title */
-  showSettings?: boolean;
-  /** Callback when settings icon is clicked */
-  onSettings?: () => void;
-  /** Right-side slot for page-specific controls (pagination, view switchers, etc.) */
-  children?: ReactNode;
-  /** Additional className for the container */
+  /** Left zone: New button, breadcrumb, title, action icons */
+  left: ReactNode;
+  /** Center zone: Search bar. Hidden on mobile, visible on md+. Optional. */
+  center?: ReactNode;
+  /** Right zone: Pagination, view switchers, etc. Hidden on mobile, visible on md+. Optional. */
+  right?: ReactNode;
   className?: string;
 }
 
 /**
- * Odoo-style page control bar with three zones:
- * - Left: New button + Page title + Settings gear
- * - Center: Search bar
- * - Right: Page-specific controls (passed as children)
+ * Odoo-style page control bar with three explicit zones:
+ * - Left  : always visible (New button + title + actions)
+ * - Center: md+ only (search bar)
+ * - Right : md+ only (pagination, view switchers)
+ *
+ * On mobile the bar collapses to left-only — matching Odoo's mobile pattern.
  */
 export function PageControlBar({
-  title,
-  onNew,
-  newLabel = "New",
-  onSearch,
-  searchPlaceholder = "Search...",
-  showSettings = false,
-  onSettings,
-  children,
+  left,
+  center,
+  right,
   className,
 }: PageControlBarProps) {
   return (
@@ -50,45 +34,21 @@ export function PageControlBar({
         className,
       )}
     >
-      {/* Left zone: New button + Title + Settings */}
-      <div className="flex items-center gap-2">
-        {onNew && (
-          <Button variant="default" size="sm" onClick={onNew} className="gap-1">
-            <Plus data-icon="inline-start" />
-            {newLabel}
-          </Button>
-        )}
-        <h1 className="text-sm font-semibold text-foreground">{title}</h1>
-        {showSettings && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onSettings}
-            className="size-7 p-0 text-muted-foreground hover:text-foreground"
-          >
-            <Settings className="size-4" />
-          </Button>
-        )}
-      </div>
+      {/* Left zone — always visible */}
+      <div className="flex items-center gap-2">{left}</div>
 
-      {/* Center zone: Search */}
-      {onSearch && (
-        <div className="flex flex-1 justify-center">
-          <div className="relative w-full max-w-md">
-            <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="search"
-              placeholder={searchPlaceholder}
-              onChange={(e) => onSearch(e.target.value)}
-              className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-            />
-          </div>
+      {/* Center zone — hidden on mobile */}
+      {center && (
+        <div className="hidden flex-1 items-center justify-center md:flex">
+          {center}
         </div>
       )}
 
-      {/* Right zone: Page-specific controls (children) */}
-      {children && (
-        <div className="ml-auto flex items-center gap-2">{children}</div>
+      {/* Right zone — hidden on mobile, pushed to far right */}
+      {right && (
+        <div className="ml-auto hidden items-center gap-2 md:flex">
+          {right}
+        </div>
       )}
     </div>
   );

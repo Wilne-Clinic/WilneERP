@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { ChevronDown as ChevronDownIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { IModular } from "@/lib/core/modular";
 import { INavigationLink, INavigationSection } from "@/lib/core/navigation";
 import { cn } from "@/lib/utils";
+import { toTranslations } from "@/lib/i18n/toTranslations";
 
 interface INavigationsTopbarProps {
   modular: IModular;
@@ -17,11 +17,12 @@ export function NavigationsTopbar({
   modular,
   pathname
 }: INavigationsTopbarProps) {
-  const tModular = useTranslations(modular.key);
+  const t = toTranslations(modular.key);
+  const n = t.navigations();
 
   return (
     <nav
-      aria-label={tModular("modular")}
+      aria-label={t.modular()}
       className="hidden md:flex items-center gap-1"
     >
       {modular.navigations.map((each) =>
@@ -29,16 +30,16 @@ export function NavigationsTopbar({
           <NaviLink
             key={each.key}
             nav={each}
-            label={tModular(`navigations.${each.key}`)}
+            label={n.link(each.key)}
             active={isActive(pathname, each.href)}
           />
         ) : (
           <NaviSection
             key={each.key}
             section={each}
-            label={tModular(`navigations.${each.key}.key`)}
+            label={n.section(each.key).key()}
             active={each.children.some((child) => isActive(pathname, child.href))}
-            toLabel={(nav) => tModular(`navigations.${each.key}.${nav.key}`)}
+            toLabel={(nav) => n.section(each.key).link(nav.key)}
             pathname={pathname}
           />
         )

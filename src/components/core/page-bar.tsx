@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useState } from "react";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,34 @@ interface PageBarProps {
   className?: string;
 }
 
+/** Internal SearchBox component — used in both row 1 (lg+) and row 2 (md+/sm) */
+function SearchBox({
+  placeholder,
+  onChange,
+  showIcon = true,
+}: {
+  placeholder?: string;
+  onChange: (value: string) => void;
+  showIcon?: boolean;
+}) {
+  return (
+    <div className="relative w-full h-10 grid grid-cols-1 items-center">
+      {showIcon && (
+        <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+      )}
+      <Input
+        type="search"
+        placeholder={placeholder || "Search..."}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(
+          "h-full w-full rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring",
+          showIcon ? "pl-8 pr-3" : "px-3"
+        )}
+      />
+    </div>
+  );
+}
+
 export function PageBar({
   title,
   className,
@@ -39,73 +67,88 @@ export function PageBar({
   children,
 }: PageBarProps) {
   const [showMobileSearch, setShowMobileSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    search?.onSearch(query);
+  };
+
   return (
-    <div className="flex w-full flex-col gap-2 bg-background border-b px-3 shrink-0">
-      <div
-        className={cn(
-          "grid grid-cols-6 items-center w-full h-9 gap-4",
-          className
-        )}
-      >
-        {/* Left side for title and add new button */}
-        <div className="flex items-center gap-2 justify-start min-w-0 col-span-3 lg:col-span-2">
+    <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0", className)}>
+      {/* Row 1: 6-col grid — left (2) | center (2, lg+ only) | right (2) */}
+      <div className="grid h-10 w-full grid-cols-6 items-center gap-2 px-2">
+        {/* Left zone: col 1-2 */}
+        <div className="col-span-2 flex items-center gap-2 min-w-0">
           {addNew && (
             isAddNewConfigs(addNew) ? (
               <Button
                 size="sm"
-                className="h-8 px-3 text-xs font-medium bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 rounded-md transition-colors cursor-pointer shrink-0"
+                className="shrink-0"
                 onClick={addNew.onClick}
               >
                 {addNew.label || "New"}
               </Button>
             ) : (
               addNew
-            ))}
+            )
+          )}
           <h1 className="text-sm font-semibold text-foreground truncate select-none">
             {title}
           </h1>
         </div>
 
-        {/* Center area for search input, visible on larger screens */}
-        <div className="hidden lg:flex w-full max-w-md relative col-span-2 items-center justify-end">
+        {/* Center zone: col 3-4, visible lg+ only */}
+        {search && (
+          <div className="col-span-2 hidden lg:grid">
+            <SearchBox
+              placeholder={search.placeholder}
+              onChange={handleSearch}
+              showIcon
+            />
+          </div>
+        )}
+
+        {/* Right zone: col 5-6 */}
+        <div className="col-span-2 flex items-center justify-end gap-1 overflow-x-auto min-w-0">
+          {children}
           {search && (
-            <>
-              <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder={search.placeholder || "Search..."}
-                className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-              />
-            </>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setShowMobileSearch(!showMobileSearch)}
+              className="md:hidden shrink-0 size-8"
+            >
+              <Search className="size-4" />
+            </Button>
           )}
         </div>
+      </div>
 
-        {/* Right side for additional controls or actions */}
-        <div className="flex items-center gap-2 md:gap-3 justify-end min-w-0 col-span-3 lg:col-span-2">
-          {children}
-          <Button
-            variant={showMobileSearch ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => setShowMobileSearch(!showMobileSearch)}
-            className={cn("md:hidden size-8 p-0 shrink-0", showMobileSearch && "border-primary")}
-          >
-            <Search className="size-4" />
-          </Button>
-        </div>
-      </div>
-      <div
-        className={cn(
-          "w-full relative transition-all duration-200 lg:hidden hidden md:block",
-          showMobileSearch ? "block" : "hidden md:block"
-        )}
-      >
-        <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-        <Input
-          type="search"
-          placeholder="Search..."
-          className="w-full h-9 pl-9 pr-8 bg-background border rounded-md"
-        />
-      </div>
+      {/* Row 2: Search visible on md+ (tablet always-on; small screen via toggle) */}
+      {search && (
+        <>
+          {/* md to lg: always visible */}
+          <div className="hidden md:grid lg:hidden h-10 w-full grid-cols-1 px-2 pb-2">
+            <SearchBox
+              placeholder={search.placeholder}
+              onChange={handleSearch}
+              showIcon
+            />
+          </div>
+
+          {/* small screen: toggle-controlled */}
+          {showMobileSearch && (
+            <div className="md:hidden h-10 w-full grid grid-cols-1 px-2 pb-2">
+              <SearchBox
+                placeholder={search.placeholder}
+                onChange={handleSearch}
+                showIcon
+              />
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

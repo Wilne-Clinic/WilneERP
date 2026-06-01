@@ -1,5 +1,6 @@
 {
   "modular": "HR",
+  "title": "Human Resources",
   "navigations": {
     "employees": "Employees",
     "bu": "Departments",
@@ -8,9 +9,18 @@
       "attendants": "Attendances"
     }
   },
-  "title": "Human Resources",
-  "employees": "Employees",
-  "employeeProfile": "Employee Profile",
-  "new": "New",
-  "search": "Search..."
+  "pages": {
+    "employees": {
+      "title": "Employees",
+      "new": "New",
+      "search": "Search...",
+      "employeeProfile": "Employee Profile"
+    },
+    "departments": {
+      "title": "Departments"
+    },
+    "attendants": {
+      "title": "Attendances"
+    }
+  }
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import {
   LayoutGrid,
   List,
@@ -10,21 +9,22 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { PageControlBar } from "@/components/core/page-control-bar";
+import { usePageTranslations } from "@/lib/i18n/usePageTranslations";
 import { Button } from "@/components/ui/button";
 
 export default function EmployeesPage() {
-  const t = useTranslations("hr");
+  const t = usePageTranslations("hr", "employees");
   const router = useRouter();
 
   return (
     <div className="flex h-full flex-col">
       {/* Page Control Bar */}
       <PageControlBar
-        title={t("employees")}
+        title={t("title")}
         onNew={() => router.push("/hr/employees/new")}
-        newLabel={t("new") ?? "New"}
+        newLabel={t("new")}
         onSearch={(query) => console.log("Search:", query)}
-        searchPlaceholder={t("search") ?? "Search..."}
+        searchPlaceholder={t("search")}
         showSettings
         onSettings={() => console.log("Settings clicked")}
       >

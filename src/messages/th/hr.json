@@ -4,5 +4,7 @@
   "employeeProfile": "ข้อมูลพนักงาน",
   "bu": "แผนก",
   "reports": "การรายงาน",
-  "attendants": "การลงเวลา"
+  "attendants": "การลงเวลา",
+  "new": "สร้าง",
+  "search": "ค้นหา..."
 }

@@ -9,9 +9,9 @@ interface IModularLayoutProps {
 
 export function ModularLayout({ modular, children }: IModularLayoutProps) {
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       <ModularBar modular={modular} />
-      <main className="flex-1 bg-muted/30">{children}</main>
+      <main className="flex min-h-0 flex-1 flex-col">{children}</main>
     </div>
   );
 }

@@ -9,5 +9,8 @@
     }
   },
   "title": "Human Resources",
-  "employeeProfile": "Employee Profile"
+  "employees": "Employees",
+  "employeeProfile": "Employee Profile",
+  "new": "New",
+  "search": "Search..."
 }

@@ -42,7 +42,7 @@ function SearchBox({
   showIcon?: boolean;
 }) {
   return (
-    <div className="relative w-full h-10 grid grid-cols-1 items-center">
+    <div className="relative w-full h-7 grid grid-cols-1 items-center">
       {showIcon && (
         <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
       )}
@@ -51,7 +51,7 @@ function SearchBox({
         placeholder={placeholder || "Search..."}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "h-full w-full rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring",
+          "h-7 w-full rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring",
           showIcon ? "pl-8 pr-3" : "px-3"
         )}
       />
@@ -77,7 +77,7 @@ export function PageBar({
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0", className)}>
       {/* Row 1: 6-col grid — left (2) | center (2, lg+ only) | right (2) */}
-      <div className="grid h-10 w-full grid-cols-6 items-center gap-2 px-2">
+      <div className="grid h-10 w-full grid-cols-6 items-center gap-2 px-2 py-1.5">
         {/* Left zone: col 1-2 */}
         <div className="col-span-2 flex items-center gap-2 min-w-0">
           {addNew && (
@@ -109,7 +109,7 @@ export function PageBar({
           </div>
         )}
 
-        {/* Right zone: col 5-6 */}
+        {/* Right zone: col 5-6, justify-self-end pushes to right edge */}
         <div className="col-span-2 flex items-center justify-end gap-1 overflow-x-auto min-w-0">
           {children}
           {search && (
@@ -129,7 +129,7 @@ export function PageBar({
       {search && (
         <>
           {/* md to lg: always visible */}
-          <div className="hidden md:grid lg:hidden h-10 w-full grid-cols-1 px-2 pb-2">
+          <div className="hidden md:grid lg:hidden h-10 w-full grid-cols-1 px-2 py-1.5">
             <SearchBox
               placeholder={search.placeholder}
               onChange={handleSearch}
@@ -139,7 +139,7 @@ export function PageBar({
 
           {/* small screen: toggle-controlled */}
           {showMobileSearch && (
-            <div className="md:hidden h-10 w-full grid grid-cols-1 px-2 pb-2">
+            <div className="md:hidden h-10 w-full grid grid-cols-1 px-2 py-1.5">
               <SearchBox
                 placeholder={search.placeholder}
                 onChange={handleSearch}

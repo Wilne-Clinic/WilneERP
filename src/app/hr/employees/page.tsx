@@ -11,9 +11,8 @@ import {
   ChevronRight,
   Search,
 } from "lucide-react";
-import { PageControlBar } from "@/components/core/page-control-bar";
 import { Button } from "@/components/ui/button";
-import { PageBar } from "@/components/core/page-bar";
+import { PageListBar } from "@/components/core/page-list-bar";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 
 export default function EmployeesPage() {
@@ -22,7 +21,7 @@ export default function EmployeesPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <PageBar
+      <PageListBar
         title={t("title")}
         addNew={{
           label: t("new"),
@@ -37,15 +36,6 @@ export default function EmployeesPage() {
         }}
       >
         <>
-          <div className="flex items-center gap-1 text-sm text-muted-foreground">
-            <span>1-3 / 3</span>
-            <Button variant="ghost" size="sm" className="size-7 p-0">
-              <ChevronLeft className="size-4" />
-            </Button>
-            <Button variant="ghost" size="sm" className="size-7 p-0">
-              <ChevronRight className="size-4" />
-            </Button>
-          </div>
           <div className="flex items-center gap-0.5 border-l border-border pl-2">
             <Button
               variant="ghost"
@@ -63,7 +53,7 @@ export default function EmployeesPage() {
             </Button>
           </div>
         </>
-      </PageBar>
+      </PageListBar>
 
       {/* Page Content Area */}
       <div className="flex-1 overflow-auto bg-muted/30 p-4">

@@ -20,7 +20,32 @@ function isAddNewConfigs(obj: any): obj is IAddNewConfigs {
   );
 }
 
-interface PageBarProps {
+const SearchBox = ({
+  placeholder = "Search...",
+  showIcon = true,
+  onChange,
+}: {
+  placeholder?: string;
+  showIcon?: boolean;
+  onChange: (value: string) => void;
+}) => (
+  <div className="relative w-full h-7.5 flex items-center">
+    {showIcon && (
+      <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+    )}
+    <Input
+      type="search"
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      className={cn(
+        "h-7.5 w-full rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring",
+        showIcon ? "pl-8 pr-3" : "px-3"
+      )}
+    />
+  </div>
+);
+
+interface PageListBarProps {
   title: string;
   addNew?: IAddNewConfigs | ReactNode;
   search?: {
@@ -31,42 +56,14 @@ interface PageBarProps {
   className?: string;
 }
 
-/** Internal SearchBox component — used in both row 1 (lg+) and row 2 (md+/sm) */
-function SearchBox({
-  placeholder,
-  onChange,
-  showIcon = true,
-}: {
-  placeholder?: string;
-  onChange: (value: string) => void;
-  showIcon?: boolean;
-}) {
-  return (
-    <div className="relative w-full h-7 grid grid-cols-1 items-center">
-      {showIcon && (
-        <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-      )}
-      <Input
-        type="search"
-        placeholder={placeholder || "Search..."}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(
-          "h-7 w-full rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring",
-          showIcon ? "pl-8 pr-3" : "px-3"
-        )}
-      />
-    </div>
-  );
-}
-
-export function PageBar({
+export function PageListBar({
   title,
   className,
   addNew,
   search,
   children,
-}: PageBarProps) {
-  const [showMobileSearch, setShowMobileSearch] = useState(false);
+}: PageListBarProps) {
+  const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearch = (query: string) => {
@@ -76,15 +73,15 @@ export function PageBar({
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0", className)}>
-      {/* Row 1: 6-col grid — left (2) | center (2, lg+ only) | right (2) */}
-      <div className="grid h-10 w-full grid-cols-6 items-center gap-2 px-2 py-1.5">
-        {/* Left zone: col 1-2 */}
-        <div className="col-span-2 flex items-center gap-2 min-w-0">
+      {/* Row 1: Main bar with title, add button, and actions */}
+      <div className="grid h-10 lg:h-11 w-full grid-cols-6 items-center gap-2 px-2 py-1.5">
+
+        <div className="col-span-3 lg:col-span-2 flex items-center justify-start gap-2 min-w-0">
           {addNew && (
             isAddNewConfigs(addNew) ? (
               <Button
                 size="sm"
-                className="shrink-0"
+                className="shrink-0 h-7.5 px-2"
                 onClick={addNew.onClick}
               >
                 {addNew.label || "New"}
@@ -98,9 +95,8 @@ export function PageBar({
           </h1>
         </div>
 
-        {/* Center zone: col 3-4, visible lg+ only */}
         {search && (
-          <div className="col-span-2 hidden lg:grid">
+          <div className="col-span-2 hidden lg:flex">
             <SearchBox
               placeholder={search.placeholder}
               onChange={handleSearch}
@@ -109,15 +105,14 @@ export function PageBar({
           </div>
         )}
 
-        {/* Right zone: col 5-6, justify-self-end pushes to right edge */}
-        <div className="col-span-2 flex items-center justify-end gap-1 overflow-x-auto min-w-0">
+        <div className="col-span-3 lg:col-span-2 flex items-center justify-end gap-1 min-w-0">
           {children}
           {search && (
             <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setShowMobileSearch(!showMobileSearch)}
-              className="md:hidden shrink-0 size-8"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowSearch(!showSearch)}
+              className="md:hidden shrink-0 size-7 p-0"
             >
               <Search className="size-4" />
             </Button>
@@ -129,7 +124,7 @@ export function PageBar({
       {search && (
         <>
           {/* md to lg: always visible */}
-          <div className="hidden md:grid lg:hidden h-10 w-full grid-cols-1 px-2 py-1.5">
+          <div className="hidden md:flex lg:hidden w-full px-2 py-1.5">
             <SearchBox
               placeholder={search.placeholder}
               onChange={handleSearch}
@@ -138,8 +133,8 @@ export function PageBar({
           </div>
 
           {/* small screen: toggle-controlled */}
-          {showMobileSearch && (
-            <div className="md:hidden h-10 w-full grid grid-cols-1 px-2 py-1.5">
+          {showSearch && (
+            <div className="flex md:hidden w-full px-2 py-1.5">
               <SearchBox
                 placeholder={search.placeholder}
                 onChange={handleSearch}

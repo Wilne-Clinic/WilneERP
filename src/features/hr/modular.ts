@@ -7,7 +7,8 @@ export const HRModular: IModular = {
     { key: "bu", type: "link", href: "/hr/bu" },
     {
       key: "reports", type: "section", children: [
-        { key: "attendants", type: "link", href: "/hr/reports/attendants" }
+        { key: "attendants", type: "link", href: "/hr/reports/attendants" },
+        { key: "compensation", type: "link", href: "/hr/reports/compensation" }
       ]
     }
   ],

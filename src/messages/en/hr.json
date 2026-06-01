@@ -6,7 +6,8 @@
     "bu": "Departments",
     "reports": {
       "key": "Reporting",
-      "attendants": "Attendances"
+      "attendants": "Attendances",
+      "compensation": "Compensation"
     }
   },
   "pages": {

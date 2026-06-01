@@ -39,21 +39,18 @@ export function PageBar({
   children,
 }: PageBarProps) {
   const [showMobileSearch, setShowMobileSearch] = useState(false);
+  
   return (
-    <div className="flex w-full flex-col gap-2 bg-background border-b px-3 shrink-0">
-      <div
-        className={cn(
-          "grid grid-cols-6 items-center w-full h-9 gap-4",
-          className
-        )}
-      >
-        {/* Left side for title and add new button */}
-        <div className="flex items-center gap-2 justify-start min-w-0 col-span-3 lg:col-span-2">
+    <div className={cn("flex flex-col border-b border-border bg-background shrink-0", className)}>
+      {/* Row 1: Left | Center (lg+) | Right */}
+      <div className="flex h-10 items-center justify-between gap-2 px-2">
+        {/* Left: title + add new button */}
+        <div className="flex items-center gap-2 min-w-0">
           {addNew && (
             isAddNewConfigs(addNew) ? (
               <Button
                 size="sm"
-                className="h-8 px-3 text-xs font-medium bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 rounded-md transition-colors cursor-pointer shrink-0"
+                className="h-8 px-3 text-xs font-medium shrink-0"
                 onClick={addNew.onClick}
               >
                 {addNew.label || "New"}
@@ -66,46 +63,61 @@ export function PageBar({
           </h1>
         </div>
 
-        {/* Center area for search input, visible on larger screens */}
-        <div className="hidden lg:flex w-full max-w-md relative col-span-2 items-center justify-end">
+        {/* Center: search (visible on lg+ only) */}
+        {search && (
+          <div className="hidden lg:flex flex-1 max-w-md relative items-center">
+            <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder={search.placeholder || "Search..."}
+              onChange={(e) => search.onSearch(e.target.value)}
+              className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            />
+          </div>
+        )}
+
+        {/* Right: children + search toggle */}
+        <div className="flex items-center gap-1 overflow-x-auto flex-nowrap shrink-0">
+          {children}
           {search && (
-            <>
-              <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder={search.placeholder || "Search..."}
-                className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-              />
-            </>
+            <Button
+              variant={showMobileSearch ? "secondary" : "outline"}
+              size="icon"
+              onClick={() => setShowMobileSearch(!showMobileSearch)}
+              className="lg:hidden size-8 shrink-0"
+            >
+              <Search className="size-4" />
+            </Button>
           )}
         </div>
+      </div>
 
-        {/* Right side for additional controls or actions */}
-        <div className="flex items-center gap-2 md:gap-3 justify-end min-w-0 col-span-3 lg:col-span-2">
-          {children}
-          <Button
-            variant={showMobileSearch ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => setShowMobileSearch(!showMobileSearch)}
-            className={cn("md:hidden size-8 p-0 shrink-0", showMobileSearch && "border-primary")}
-          >
-            <Search className="size-4" />
-          </Button>
+      {/* Row 2: Search (md to lg, full width) */}
+      {search && (
+        <div className="hidden md:flex lg:hidden h-10 items-center gap-2 px-2">
+          <Search className="size-4 text-muted-foreground shrink-0" />
+          <Input
+            type="search"
+            placeholder={search.placeholder || "Search..."}
+            onChange={(e) => search.onSearch(e.target.value)}
+            className="h-7 flex-1 rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          />
         </div>
-      </div>
-      <div
-        className={cn(
-          "w-full relative transition-all duration-200 lg:hidden hidden md:block",
-          showMobileSearch ? "block" : "hidden md:block"
-        )}
-      >
-        <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-        <Input
-          type="search"
-          placeholder="Search..."
-          className="w-full h-9 pl-9 pr-8 bg-background border rounded-md"
-        />
-      </div>
+      )}
+
+      {/* Row 2: Search (mobile, shown on toggle) */}
+      {search && showMobileSearch && (
+        <div className="flex md:hidden h-10 items-center gap-2 px-2">
+          <Search className="size-4 text-muted-foreground shrink-0" />
+          <Input
+            type="search"
+            placeholder={search.placeholder || "Search..."}
+            onChange={(e) => search.onSearch(e.target.value)}
+            className="h-7 flex-1 rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          />
+        </div>
+      )}
     </div>
   );
 }
+

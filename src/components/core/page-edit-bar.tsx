@@ -38,11 +38,9 @@ export function PageEditBar({
   };
 
   return (
-    <div className={cn("flex flex-col border-b border-border bg-background shrink-0", className)}>
-      {/* Row 1: 6-col grid — left | right */}
-      <div className="grid h-10 w-full grid-cols-6 items-center gap-2 px-2 py-1.5">
-        {/* Left zone: col 1-4 */}
-        <div className="col-span-4 flex items-center gap-2 min-w-0">
+    <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
+      <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
+        <div className="col-span-3 flex items-center gap-2 min-w-0">
           {/* Breadcrumb link */}
           {breadcrumbLabel && breadcrumbHref && (
             <>
@@ -56,8 +54,7 @@ export function PageEditBar({
             </>
           )}
 
-          {/* Record title */}
-          <h1 className="text-sm font-semibold text-foreground truncate flex-1">
+          <h1 className="text-sm font-semibold text-foreground truncate select-none">
             {title}
           </h1>
 
@@ -94,12 +91,29 @@ export function PageEditBar({
           </Button>
         </div>
 
-        {/* Right zone: col 5-6 */}
-        {children && (
-          <div className="col-span-2 flex items-center justify-end gap-1 overflow-x-auto min-w-0">
-            {children}
-          </div>
-        )}
+        <div className="col-span-3 flex items-center justify-end gap-1 min-w-0">
+          {children}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onSave}
+            disabled={isSaving}
+            className="shrink-0 size-8"
+          >
+            <Save className="size-4" />
+          </Button>
+
+          {/* Discard button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleDiscard}
+            disabled={isSaving}
+            className="shrink-0 size-8"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/core/page-container";
 import { PageListBar } from "@/components/core/page-list-bar";
 import { toTranslations } from "@/lib/i18n/toTranslations";
+import { PageContent } from "@/components/core/page-content";
 
 export default function EmployeesPage() {
   const t = toTranslations("hr").pages("employees");
@@ -39,6 +40,12 @@ export default function EmployeesPage() {
           </Button>
         </div>
       </PageListBar>
+
+      <PageContent>
+        <div>
+          No data to display. Employee list will be implemented here.
+        </div>
+      </PageContent>
 
     </PageContainer>
   );

@@ -68,9 +68,7 @@ export function PageListBar({
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
-      {/* Row 1: Main bar with title, add button, and actions */}
       <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
-
         <div className="col-span-3 lg:col-span-2 flex items-center justify-start gap-2 min-w-0">
           {addNew && (
             isAddNewConfigs(addNew) ? (
@@ -107,7 +105,7 @@ export function PageListBar({
               variant="ghost"
               size="sm"
               onClick={() => setShowSearch(!showSearch)}
-              className="md:hidden shrink-0 size-7 p-0"
+              className="md:hidden shrink-0 size-8 p-0"
             >
               <Search className="size-4" />
             </Button>
@@ -115,7 +113,6 @@ export function PageListBar({
         </div>
       </div>
 
-      {/* Row 2: Search visible on md+ (tablet always-on; small screen via toggle) */}
       {search && (
         <>
           {/* md to lg: always visible */}

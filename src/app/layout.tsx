@@ -32,10 +32,14 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", ibmPlexSans.variable)}
+      className={cn("h-full w-full overflow-hidden antialiased", geistSans.variable, geistMono.variable, "font-sans", ibmPlexSans.variable)}
     >
-      <body className="flex h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      <body className="h-full w-full flex flex-col">
+        <NextIntlClientProvider>
+          <div className="h-full w-full flex flex-col flex-1 min-h-0 min-w-0">
+          {children}
+          </div>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

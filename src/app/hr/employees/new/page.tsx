@@ -7,17 +7,34 @@ import { PageEditBar } from "@/components/core/page-edit-bar";
 import { FormSection } from "@/components/common/form-section";
 import { FormField } from "@/components/common/form-field";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { CalendarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface EmployeeFormData {
   firstName: string;
   lastName: string;
   displayName: string;
   gender: string;
-  birthdate: string;
+  birthdate: Date | null;
   documentType: string;
   documentID: string;
-  documentExpiry: string;
+  documentExpiry: Date | null;
   email: string;
   mobile: string;
   street: string;
@@ -27,24 +44,59 @@ interface EmployeeFormData {
   country: string;
   departmentID: string;
   position: string;
-  joiningDate: string;
+  joiningDate: Date | null;
 }
 
-type TabValue = "personal" | "contact" | "work";
+function DatePicker({
+  date,
+  onChange,
+  placeholder = "Pick a date",
+}: {
+  date: Date | null;
+  onChange: (date: Date | undefined) => void;
+  placeholder?: string;
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          className={cn(
+            "h-7 w-full justify-start text-left font-normal text-sm",
+            !date && "text-muted-foreground"
+          )}
+        >
+          <CalendarIcon className="mr-2 size-4" />
+          {date ? date.toLocaleDateString() : placeholder}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar
+          mode="single"
+          selected={date || undefined}
+          onSelect={onChange}
+          disabled={(date) =>
+            date > new Date() || date < new Date("1900-01-01")
+          }
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 export default function NewEmployeePage() {
   const router = useRouter();
   const t = toTranslations("hr").pages("employees");
-  const [activeTab, setActiveTab] = useState<TabValue>("personal");
+
   const [formData, setFormData] = useState<EmployeeFormData>({
     firstName: "",
     lastName: "",
     displayName: "",
     gender: "",
-    birthdate: "",
+    birthdate: null,
     documentType: "",
     documentID: "",
-    documentExpiry: "",
+    documentExpiry: null,
     email: "",
     mobile: "",
     street: "",
@@ -54,17 +106,36 @@ export default function NewEmployeePage() {
     country: "",
     departmentID: "",
     position: "",
-    joiningDate: "",
+    joiningDate: null,
   });
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const handleInputChange = (field: keyof EmployeeFormData, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleDateChange = (
+    field: keyof EmployeeFormData,
+    date: Date | undefined
+  ) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: date || null,
+    }));
+  };
+
+  const handleSelectChange = (field: keyof EmployeeFormData, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
   };
 
   const handleSave = async () => {
     console.log("[v0] Save employee:", formData);
-    // TODO: Implement save logic with validation
+    // TODO: Implement save logic with validation in Step 2
   };
 
   const handleDiscard = () => {
@@ -82,233 +153,256 @@ export default function NewEmployeePage() {
       />
 
       <main className="flex-1 overflow-auto bg-background">
-        <div className="mx-auto max-w-3xl p-4">
-          {/* Tab Navigation */}
-          <div className="mb-6 flex gap-1 border-b border-border">
-            {(["personal", "contact", "work"] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 text-sm font-medium transition-colors ${
-                  activeTab === tab
-                    ? "border-b-2 border-primary text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {tab === "personal" && "Personal"}
-                {tab === "contact" && "Contact"}
-                {tab === "work" && "Work"}
-              </button>
-            ))}
-          </div>
+        <div className="mx-auto max-w-3xl p-6">
+          <Tabs defaultValue="personal" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="personal">Personal</TabsTrigger>
+              <TabsTrigger value="contact">Contact</TabsTrigger>
+              <TabsTrigger value="work">Work</TabsTrigger>
+            </TabsList>
 
-          {/* Personal Tab */}
-          {activeTab === "personal" && (
-            <div className="space-y-8">
+            {/* Personal Tab */}
+            <TabsContent value="personal" className="space-y-8">
               <FormSection title="Personal Information">
-                <FormField label="First Name" htmlFor="firstName" required>
-                  <Input
-                    id="firstName"
-                    name="firstName"
-                    placeholder="e.g. John"
-                    value={formData.firstName}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="Last Name" htmlFor="lastName">
-                  <Input
-                    id="lastName"
-                    name="lastName"
-                    placeholder="e.g. Doe"
-                    value={formData.lastName}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="Display Name" htmlFor="displayName" required>
-                  <Input
-                    id="displayName"
-                    name="displayName"
-                    placeholder="e.g. John Doe"
-                    value={formData.displayName}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="Gender" htmlFor="gender" required>
-                  <select
-                    id="gender"
-                    name="gender"
-                    value={formData.gender}
-                    onChange={handleInputChange}
-                    className="h-7 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
-                  >
-                    <option value="">Select gender</option>
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </FormField>
-                <FormField label="Birthdate" htmlFor="birthdate" required>
-                  <Input
-                    id="birthdate"
-                    name="birthdate"
-                    type="date"
-                    value={formData.birthdate}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
+                <div className="space-y-4">
+                  <FormField label="First Name" required>
+                    <Input
+                      type="text"
+                      placeholder="e.g. John"
+                      value={formData.firstName}
+                      onChange={(e) =>
+                        handleInputChange("firstName", e.target.value)
+                      }
+                    />
+                  </FormField>
+
+                  <FormField label="Last Name">
+                    <Input
+                      type="text"
+                      placeholder="e.g. Doe"
+                      value={formData.lastName}
+                      onChange={(e) =>
+                        handleInputChange("lastName", e.target.value)
+                      }
+                    />
+                  </FormField>
+
+                  <FormField label="Display Name" required>
+                    <Input
+                      type="text"
+                      placeholder="e.g. John Doe"
+                      value={formData.displayName}
+                      onChange={(e) =>
+                        handleInputChange("displayName", e.target.value)
+                      }
+                    />
+                  </FormField>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <FormField label="Gender">
+                        <Select
+                          value={formData.gender}
+                          onValueChange={(value) =>
+                            handleSelectChange("gender", value)
+                          }
+                        >
+                          <SelectTrigger className="h-7">
+                            <SelectValue placeholder="Select gender" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="MALE">Male</SelectItem>
+                            <SelectItem value="FEMALE">Female</SelectItem>
+                            <SelectItem value="OTHER">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormField>
+                    </div>
+
+                    <div>
+                      <FormField label="Birthdate" required>
+                        <DatePicker
+                          date={formData.birthdate}
+                          onChange={(date) =>
+                            handleDateChange("birthdate", date)
+                          }
+                          placeholder="Pick birthdate"
+                        />
+                      </FormField>
+                    </div>
+                  </div>
+                </div>
               </FormSection>
 
               <FormSection title="Official Document">
-                <FormField label="Document Type" htmlFor="documentType" required>
-                  <select
-                    id="documentType"
-                    name="documentType"
-                    value={formData.documentType}
-                    onChange={handleInputChange}
-                    className="h-7 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
-                  >
-                    <option value="">Select document type</option>
-                    <option value="ID_CARD">ID Card</option>
-                    <option value="PASSPORT">Passport</option>
-                  </select>
-                </FormField>
-                <FormField label="Document ID" htmlFor="documentID" required>
-                  <Input
-                    id="documentID"
-                    name="documentID"
-                    placeholder="e.g. 1234567890123"
-                    value={formData.documentID}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="Expiry Date" htmlFor="documentExpiry" required>
-                  <Input
-                    id="documentExpiry"
-                    name="documentExpiry"
-                    type="date"
-                    value={formData.documentExpiry}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-              </FormSection>
-            </div>
-          )}
+                <div className="space-y-4">
+                  <FormField label="Document Type" required>
+                    <Select
+                      value={formData.documentType}
+                      onValueChange={(value) =>
+                        handleSelectChange("documentType", value)
+                      }
+                    >
+                      <SelectTrigger className="h-7">
+                        <SelectValue placeholder="Select document type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ID_CARD">ID Card</SelectItem>
+                        <SelectItem value="PASSPORT">Passport</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormField>
 
-          {/* Contact Tab */}
-          {activeTab === "contact" && (
-            <div className="space-y-8">
+                  <FormField label="Document ID" required>
+                    <Input
+                      type="text"
+                      placeholder="e.g. 1234567890123"
+                      value={formData.documentID}
+                      onChange={(e) =>
+                        handleInputChange("documentID", e.target.value)
+                      }
+                    />
+                  </FormField>
+
+                  <FormField label="Expiry Date" required>
+                    <DatePicker
+                      date={formData.documentExpiry}
+                      onChange={(date) =>
+                        handleDateChange("documentExpiry", date)
+                      }
+                      placeholder="Pick expiry date"
+                    />
+                  </FormField>
+                </div>
+              </FormSection>
+            </TabsContent>
+
+            {/* Contact Tab */}
+            <TabsContent value="contact" className="space-y-8">
               <FormSection title="Contact Information">
-                <FormField label="Email" htmlFor="email" required>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="e.g. john.doe@example.com"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="Mobile" htmlFor="mobile">
-                  <Input
-                    id="mobile"
-                    name="mobile"
-                    type="tel"
-                    placeholder="e.g. +66 812 345 678"
-                    value={formData.mobile}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
+                <div className="space-y-4">
+                  <FormField label="Email" required>
+                    <Input
+                      type="email"
+                      placeholder="e.g. john.doe@example.com"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange("email", e.target.value)}
+                    />
+                  </FormField>
+
+                  <FormField label="Mobile">
+                    <Input
+                      type="tel"
+                      placeholder="e.g. +66 812 345 678"
+                      value={formData.mobile}
+                      onChange={(e) => handleInputChange("mobile", e.target.value)}
+                    />
+                  </FormField>
+                </div>
               </FormSection>
 
               <FormSection title="Address">
-                <FormField label="Street" htmlFor="street">
-                  <Input
-                    id="street"
-                    name="street"
-                    placeholder="e.g. 123 Main Street"
-                    value={formData.street}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="City" htmlFor="city">
-                  <Input
-                    id="city"
-                    name="city"
-                    placeholder="e.g. Bangkok"
-                    value={formData.city}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="State/Province" htmlFor="state">
-                  <Input
-                    id="state"
-                    name="state"
-                    placeholder="e.g. Bangkok"
-                    value={formData.state}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="Postal Code" htmlFor="postal">
-                  <Input
-                    id="postal"
-                    name="postal"
-                    placeholder="e.g. 10110"
-                    value={formData.postal}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="Country" htmlFor="country">
-                  <Input
-                    id="country"
-                    name="country"
-                    placeholder="e.g. Thailand"
-                    value={formData.country}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-              </FormSection>
-            </div>
-          )}
+                <div className="space-y-4">
+                  <FormField label="Street">
+                    <Input
+                      type="text"
+                      placeholder="e.g. 123 Main Street"
+                      value={formData.street}
+                      onChange={(e) => handleInputChange("street", e.target.value)}
+                    />
+                  </FormField>
 
-          {/* Work Tab */}
-          {activeTab === "work" && (
-            <div className="space-y-8">
-              <FormSection title="Work Information">
-                <FormField label="Department" htmlFor="departmentID">
-                  <select
-                    id="departmentID"
-                    name="departmentID"
-                    value={formData.departmentID}
-                    onChange={handleInputChange}
-                    className="h-7 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
-                  >
-                    <option value="">Select department</option>
-                    <option value="dept-1">Administration</option>
-                    <option value="dept-2">Management</option>
-                    <option value="dept-3">Research &amp; Development</option>
-                  </select>
-                </FormField>
-                <FormField label="Position" htmlFor="position">
-                  <Input
-                    id="position"
-                    name="position"
-                    placeholder="e.g. Software Engineer"
-                    value={formData.position}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
-                <FormField label="Joining Date" htmlFor="joiningDate">
-                  <Input
-                    id="joiningDate"
-                    name="joiningDate"
-                    type="date"
-                    value={formData.joiningDate}
-                    onChange={handleInputChange}
-                  />
-                </FormField>
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField label="City">
+                      <Input
+                        type="text"
+                        placeholder="e.g. Bangkok"
+                        value={formData.city}
+                        onChange={(e) => handleInputChange("city", e.target.value)}
+                      />
+                    </FormField>
+                    <FormField label="State/Province">
+                      <Input
+                        type="text"
+                        placeholder="e.g. Bangkok"
+                        value={formData.state}
+                        onChange={(e) => handleInputChange("state", e.target.value)}
+                      />
+                    </FormField>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField label="Postal Code">
+                      <Input
+                        type="text"
+                        placeholder="e.g. 10110"
+                        value={formData.postal}
+                        onChange={(e) => handleInputChange("postal", e.target.value)}
+                      />
+                    </FormField>
+                    <FormField label="Country">
+                      <Input
+                        type="text"
+                        placeholder="e.g. Thailand"
+                        value={formData.country}
+                        onChange={(e) =>
+                          handleInputChange("country", e.target.value)
+                        }
+                      />
+                    </FormField>
+                  </div>
+                </div>
               </FormSection>
-            </div>
-          )}
+            </TabsContent>
+
+            {/* Work Tab */}
+            <TabsContent value="work" className="space-y-8">
+              <FormSection title="Work Information">
+                <div className="space-y-4">
+                  <FormField label="Department">
+                    <Select
+                      value={formData.departmentID}
+                      onValueChange={(value) =>
+                        handleSelectChange("departmentID", value)
+                      }
+                    >
+                      <SelectTrigger className="h-7">
+                        <SelectValue placeholder="Select department" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dept-1">Administration</SelectItem>
+                        <SelectItem value="dept-2">Management</SelectItem>
+                        <SelectItem value="dept-3">
+                          Research &amp; Development
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormField>
+
+                  <FormField label="Position">
+                    <Input
+                      type="text"
+                      placeholder="e.g. Software Engineer"
+                      value={formData.position}
+                      onChange={(e) =>
+                        handleInputChange("position", e.target.value)
+                      }
+                    />
+                  </FormField>
+
+                  <FormField label="Joining Date">
+                    <DatePicker
+                      date={formData.joiningDate}
+                      onChange={(date) =>
+                        handleDateChange("joiningDate", date)
+                      }
+                      placeholder="Pick joining date"
+                    />
+                  </FormField>
+                </div>
+              </FormSection>
+            </TabsContent>
+          </Tabs>
         </div>
       </main>
     </div>

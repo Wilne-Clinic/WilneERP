@@ -3,6 +3,6 @@
 export const AggregateType = "HR";
 
 export const EventNames = {
-  EmployeeProfileCreated: "EmployeeProfileCreated",
+  EmployeeCreated: "EmployeeCreated",
   DepartmentCreated: "DepartmentCreated",
 };

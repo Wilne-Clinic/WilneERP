@@ -1,9 +1,9 @@
-// src/services/HR/events/EmployeeProfileCreated.ts
+// src/services/HR/events/EmployeeCreated.ts
 
 import { IEvent } from "atomservices";
 import { GenderType, OfficialDocumentType } from "../projections/EmployeeProfiles/schema";
 
-export interface IEmployeeProfileCreatedEvent extends IEvent<{
+export interface IEmployeeCreatedEvent extends IEvent<{
   officialDocumentID: string;
   officialDocumentType: OfficialDocumentType;
   officialDocumentExpiry: Date;

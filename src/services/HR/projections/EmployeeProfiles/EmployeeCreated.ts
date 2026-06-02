@@ -1,13 +1,13 @@
-// src/services/HR/projections/EmployeeProfiles/EmployeeProfileCreated.ts
+// src/services/HR/projections/EmployeeProfiles/EmployeeCreated.ts
 
 import { IProjection, } from "atomservices";
 import { connectStateStore } from "@/lib/data/connectStateStore";
-import { IEmployeeProfileCreatedEvent } from "../../events/EmployeeProfileCreated";
+import { IEmployeeCreatedEvent } from "../../events/EmployeeCreated";
 import { AggregateType, EventNames } from "../../types";
 import { StateType } from "./schema";
 
-export const EmployeeProfileCreatedProjection: IProjection<IEmployeeProfileCreatedEvent> = {
-  name: EventNames.EmployeeProfileCreated,
+export const EmployeeProfileCreatedProjection: IProjection<IEmployeeCreatedEvent> = {
+  name: EventNames.EmployeeCreated,
   aggregateType: AggregateType,
   stateType: StateType,
   project: async (event) => {

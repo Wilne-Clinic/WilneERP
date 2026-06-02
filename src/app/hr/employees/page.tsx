@@ -10,6 +10,7 @@ import { PageContainer } from "@/components/core/page-container";
 import { PageListBar } from "@/components/core/page-list-bar";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { PageContent } from "@/components/core/page-content";
+import { EmptyState } from "@/components/common/empty-state";
 
 export default function EmployeesPage() {
   const t = toTranslations("hr").pages("employees");
@@ -42,9 +43,12 @@ export default function EmployeesPage() {
       </PageListBar>
 
       <PageContent>
-        <div>
-          No data to display. Employee list will be implemented here.
-        </div>
+        <EmptyState
+          title={t("emptyTitle")}
+          subtitle={t("emptySubtitle")}
+          onNew={() => router.push("/hr/employees/new")}
+          newLabel={t("new")}
+        />
       </PageContent>
 
     </PageContainer>

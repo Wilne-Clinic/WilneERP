@@ -72,16 +72,16 @@ export function PageListBar({
   };
 
   return (
-    <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0", className)}>
+    <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
       {/* Row 1: Main bar with title, add button, and actions */}
-      <div className="grid w-full grid-cols-6 items-center gap-2 px-2 py-1.5">
+      <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
 
         <div className="col-span-3 lg:col-span-2 flex items-center justify-start gap-2 min-w-0">
           {addNew && (
             isAddNewConfigs(addNew) ? (
               <Button
                 size="sm"
-                className="shrink-0 h-7 px-2"
+                className="shrink-0 h-8 px-2"
                 onClick={addNew.onClick}
               >
                 {addNew.label || "New"}
@@ -124,7 +124,7 @@ export function PageListBar({
       {search && (
         <>
           {/* md to lg: always visible */}
-          <div className="hidden md:flex lg:hidden w-full px-2 py-1.5">
+          <div className="hidden md:flex lg:hidden w-full px-2">
             <SearchBox
               placeholder={search.placeholder}
               onChange={handleSearch}
@@ -134,7 +134,7 @@ export function PageListBar({
 
           {/* small screen: toggle-controlled */}
           {showSearch && (
-            <div className="flex md:hidden w-full px-2 py-1.5">
+            <div className="flex md:hidden w-full px-2">
               <SearchBox
                 placeholder={search.placeholder}
                 onChange={handleSearch}

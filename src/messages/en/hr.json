@@ -3,7 +3,7 @@
   "title": "Human Resources",
   "navigations": {
     "employees": "Employees",
-    "bu": "Departments",
+    "departments": "Departments",
     "reports": {
       "key": "Reporting",
       "attendants": "Attendances",

@@ -14,7 +14,8 @@
       "title": "พนักงาน",
       "new": "สร้าง",
       "search": "ค้นหา...",
-      "employeeProfile": "ข้อมูลพนักงาน"
+      "employeeProfile": "ข้อมูลพนักงาน",
+      "newEmployee": "พนักงานใหม่"
     },
     "departments": {
       "title": "แผนก"

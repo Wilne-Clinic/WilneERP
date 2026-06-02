@@ -15,7 +15,8 @@
       "title": "Employees",
       "new": "New",
       "search": "Search...",
-      "employeeProfile": "Employee Profile"
+      "employeeProfile": "Employee Profile",
+      "newEmployee": "New Employee"
     },
     "departments": {
       "title": "Departments"

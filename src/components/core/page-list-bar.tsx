@@ -64,12 +64,7 @@ export function PageListBar({
   children,
 }: PageListBarProps) {
   const [showSearch, setShowSearch] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-    search?.onSearch(query);
-  };
+  const handleSearch = (query: string) => search?.onSearch(query);
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>

@@ -7,7 +7,6 @@ import { PageEditBar } from "@/components/core/page-edit-bar";
 import { FormSection } from "@/components/common/form-section";
 import { FormField } from "@/components/common/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -25,6 +24,7 @@ import {
 } from "@/components/ui/popover";
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageContainer } from "@/components/core/page-container";
 
 interface EmployeeFormData {
   firstName: string;
@@ -58,7 +58,7 @@ function DatePicker({
 }) {
   return (
     <Popover>
-      <PopoverTrigger asChild>
+      <PopoverTrigger>
         <Button
           variant="outline"
           className={cn(
@@ -143,11 +143,10 @@ export default function NewEmployeePage() {
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <PageContainer>
       <PageEditBar
-        title={t("newEmployee")}
-        breadcrumbLabel={t("title")}
-        breadcrumbHref="/hr/employees"
+        title={t("title")}
+        onBack={() => router.back()}
         onSave={handleSave}
         onDiscard={handleDiscard}
       />
@@ -405,6 +404,6 @@ export default function NewEmployeePage() {
           </Tabs>
         </div>
       </main>
-    </div>
+    </PageContainer>
   );
 }

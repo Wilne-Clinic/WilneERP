@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Settings, Save, X } from "lucide-react";
+import { ChevronLeft, Settings, Save, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,7 @@ import { cn } from "@/lib/utils";
 
 interface PageEditBarProps {
   title: string;
-  breadcrumbLabel?: string;
-  breadcrumbHref?: string;
+  onBack: () => void;
   onSave?: () => void | Promise<void>;
   onDiscard?: () => void;
   isSaving?: boolean;
@@ -19,8 +18,7 @@ interface PageEditBarProps {
 
 export function PageEditBar({
   title,
-  breadcrumbLabel,
-  breadcrumbHref,
+  onBack,
   onSave,
   onDiscard,
   isSaving = false,
@@ -40,55 +38,23 @@ export function PageEditBar({
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
       <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
-        <div className="col-span-3 flex items-center gap-2 min-w-0">
-          {/* Breadcrumb link */}
-          {breadcrumbLabel && breadcrumbHref && (
-            <>
-              <button
-                onClick={() => router.push(breadcrumbHref)}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors truncate shrink-0"
-              >
-                {breadcrumbLabel}
-              </button>
-              <ChevronRight className="size-4 text-muted-foreground shrink-0" />
-            </>
-          )}
-
-          <h1 className="text-sm font-semibold text-foreground truncate select-none">
-            {title}
-          </h1>
-
-          {/* Settings button */}
+        <div className="col-span-3 flex items-center gap-1.5 min-w-0">
           <Button
             variant="ghost"
             size="icon"
             className="shrink-0 size-8"
             disabled={isSaving}
           >
-            <Settings className="size-4" />
+            <ChevronLeft className="size-4" />
           </Button>
-
-          {/* Save button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onSave}
-            disabled={isSaving}
-            className="shrink-0 size-8"
-          >
-            <Save className="size-4" />
-          </Button>
-
-          {/* Discard button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleDiscard}
-            disabled={isSaving}
-            className="shrink-0 size-8"
-          >
-            <X className="size-4" />
-          </Button>
+          <div>
+            <h1 className="text-sm font-semibold text-foreground truncate select-none">
+              {title}
+            </h1>
+            <span className="text-xs text-muted-foreground select-none">
+              New
+            </span>
+          </div>
         </div>
 
         <div className="col-span-3 flex items-center justify-end gap-1 min-w-0">

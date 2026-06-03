@@ -162,14 +162,14 @@ export default function NewEmployeePage() {
       <PageContent>
         <div className="mx-auto max-w-3xl p-4">
           <Tabs defaultValue="personal" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-3 mb-5">
               <TabsTrigger value="personal">Personal</TabsTrigger>
               <TabsTrigger value="contact">Contact</TabsTrigger>
               <TabsTrigger value="work">Work</TabsTrigger>
             </TabsList>
 
             {/* Personal Tab */}
-            <TabsContent value="personal" className="space-y-10 pt-8">
+            <TabsContent value="personal" className="space-y-8">
               <FormSection title="Personal Information">
                 <div className="space-y-4">
                   <FormField label="First Name" required>

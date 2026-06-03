@@ -1,39 +1,34 @@
 "use client";
 
-import { ChevronLeft, Settings, Save, X } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { toCommon } from "@/lib/i18n/toCommon";
 
 interface PageEditBarProps {
   title: string;
+  subtitle: string;
   onBack: () => void;
-  onSave?: () => void | Promise<void>;
-  onDiscard?: () => void;
-  isSaving?: boolean;
+  onSave: () => Promise<void>;
+  onDiscard: () => void;
+  isSaving: boolean;
   children?: ReactNode;
   className?: string;
 }
 
-export function PageEditBar({
+export const PageEditBar = ({
   title,
+  subtitle,
   onBack,
   onSave,
   onDiscard,
   isSaving = false,
   children,
   className,
-}: PageEditBarProps) {
-  const router = useRouter();
-
-  const handleDiscard = () => {
-    if (onDiscard) {
-      onDiscard();
-    } else if (breadcrumbHref) {
-      router.push(breadcrumbHref);
-    }
-  };
+}: PageEditBarProps) => {
+  const c = toCommon();
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
@@ -44,6 +39,7 @@ export function PageEditBar({
             size="icon"
             className="shrink-0 size-8"
             disabled={isSaving}
+            onClick={onBack}
           >
             <ChevronLeft className="size-4" />
           </Button>
@@ -52,35 +48,41 @@ export function PageEditBar({
               {title}
             </h1>
             <span className="text-xs text-muted-foreground select-none leading-tight">
-              New
+              {subtitle}
             </span>
           </div>
         </div>
 
-        <div className="col-span-3 flex items-center justify-end gap-2 min-w-0">
+        <div className="col-span-3 flex items-center justify-end gap-1.5 min-w-0">
           {children}
-          
-          {/* Save button - primary variant with text */}
-          <Button
-            onClick={onSave}
-            disabled={isSaving}
-            className="shrink-0"
-          >
-            {isSaving ? "Saving..." : "Save"}
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="default"
+              size="lg"
+              disabled={isSaving}
+              className="shrink-0 min-w-15 px-2"
+              onClick={onSave}
+            >
+              {isSaving ? (
+                <>
+                  <Spinner data-icon="inline-start" />
+                  {c.actions.processing()}
+                </>
+              ) : c.actions.save()}
+            </Button>
 
-          {/* Discard button - secondary variant */}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleDiscard}
-            disabled={isSaving}
-            className="shrink-0"
-          >
-            Discard
-          </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={isSaving}
+              className="shrink-0 min-w-15 px-2"
+              onClick={onDiscard}
+            >
+              {c.actions.discard()}
+            </Button>
+          </div>
         </div>
       </div>
     </div>
   );
-}
+};

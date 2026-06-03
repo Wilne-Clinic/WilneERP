@@ -25,6 +25,8 @@ import {
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageContainer } from "@/components/core/page-container";
+import { toCommon } from "@/lib/i18n/toCommon";
+import { PageContent } from "@/components/core/page-content";
 
 interface EmployeeFormData {
   firstName: string;
@@ -87,6 +89,7 @@ function DatePicker({
 export default function NewEmployeePage() {
   const router = useRouter();
   const t = toTranslations("hr").pages("employees");
+  const c = toCommon();
 
   const [formData, setFormData] = useState<EmployeeFormData>({
     firstName: "",
@@ -142,17 +145,22 @@ export default function NewEmployeePage() {
     router.push("/hr/employees");
   };
 
+  const handleBack = () => {
+    router.push("/hr/employees");
+  };
+
   return (
     <PageContainer>
       <PageEditBar
         title={t("title")}
-        onBack={() => router.back()}
+        subtitle={c.actions.new()}
+        isSaving={false}
+        onBack={handleBack}
         onSave={handleSave}
         onDiscard={handleDiscard}
       />
-
-      <main className="flex-1 overflow-auto bg-background">
-        <div className="mx-auto max-w-3xl p-6">
+      <PageContent>
+        <div className="mx-auto max-w-3xl p-4">
           <Tabs defaultValue="personal" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="personal">Personal</TabsTrigger>
@@ -161,7 +169,7 @@ export default function NewEmployeePage() {
             </TabsList>
 
             {/* Personal Tab */}
-            <TabsContent value="personal" className="space-y-8">
+            <TabsContent value="personal" className="space-y-10 pt-8">
               <FormSection title="Personal Information">
                 <div className="space-y-4">
                   <FormField label="First Name" required>
@@ -403,7 +411,7 @@ export default function NewEmployeePage() {
             </TabsContent>
           </Tabs>
         </div>
-      </main>
+      </PageContent>
     </PageContainer>
   );
 }

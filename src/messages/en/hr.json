@@ -13,8 +13,6 @@
   "pages": {
     "employees": {
       "title": "Employees",
-      "new": "New",
-      "search": "Search...",
       "employeeProfile": "Employee Profile",
       "emptyTitle": "No Employees",
       "emptySubtitle": "Get started by creating a new employee."

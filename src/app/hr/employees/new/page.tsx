@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { PageContainer } from "@/components/core/page-container";
 import { PageContent } from "@/components/core/page-content";
 import { DatePicker } from "@/components/common/date-picker";
+import { toCommon } from "@/lib/i18n/toCommon";
 
 interface EmployeeFormData {
   // Personal
@@ -55,6 +56,7 @@ interface EmployeeFormData {
 export default function NewEmployeePage() {
   const router = useRouter();
   const t = toTranslations("hr").pages("employees");
+  const c = toCommon();
 
   const [formData, setFormData] = useState<EmployeeFormData>({
     firstName: "",
@@ -93,6 +95,8 @@ export default function NewEmployeePage() {
     <PageContainer>
       <PageEditBar
         title={t("title")}
+        subtitle={c.actions.new()}
+        isSaving={false}
         onBack={() => router.back()}
         onSave={handleSave}
         onDiscard={() => router.push("/hr/employees")}

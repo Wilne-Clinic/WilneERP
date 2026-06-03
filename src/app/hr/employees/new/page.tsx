@@ -282,7 +282,10 @@ export default function NewEmployeePage() {
                   <FormField label="Department">
                     <Select
                       value={formData.departmentID}
-                      onValueChange={(v) => handleInput("departmentID", v)}
+                      onValueChange={(v) => {
+                        if (v)
+                          handleInput("departmentID", v)
+                      }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select department" />

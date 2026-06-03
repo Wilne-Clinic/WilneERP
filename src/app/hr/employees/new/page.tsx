@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
@@ -88,17 +87,14 @@ function DatePicker({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          className={cn(
-            "h-9 w-full justify-start text-left font-normal text-sm",
-            !date && "text-muted-foreground"
-          )}
-        >
-          <CalendarIcon className="mr-2 size-4 shrink-0" />
-          {date ? formatDate(date) : placeholder}
-        </Button>
+      <PopoverTrigger
+        className={cn(
+          "flex h-9 w-full items-center rounded-md border border-input bg-background px-3 text-left text-sm font-normal transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          !date && "text-muted-foreground"
+        )}
+      >
+        <CalendarIcon className="mr-2 size-4 shrink-0" />
+        {date ? formatDate(date) : placeholder}
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar

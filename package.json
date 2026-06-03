@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@daypicker/react": "^10.0.1",
     "@hookform/resolvers": "^5.4.0",
     "atomservices": "^0.15.4",
     "class-variance-authority": "^0.7.1",
@@ -21,7 +22,6 @@
     "next": "16.2.6",
     "next-intl": "^4.13.0",
     "react": "19.2.4",
-    "react-day-picker": "^10.0.1",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.77.0",
     "shadcn": "^4.8.3",

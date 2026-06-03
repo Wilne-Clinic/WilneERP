@@ -47,37 +47,37 @@ export function PageEditBar({
           >
             <ChevronLeft className="size-4" />
           </Button>
-          <div>
+          <div className="flex flex-col gap-0">
             <h1 className="text-sm font-semibold text-foreground truncate select-none">
               {title}
             </h1>
-            <span className="text-xs text-muted-foreground select-none">
+            <span className="text-xs text-muted-foreground select-none leading-tight">
               New
             </span>
           </div>
         </div>
 
-        <div className="col-span-3 flex items-center justify-end gap-1 min-w-0">
+        <div className="col-span-3 flex items-center justify-end gap-2 min-w-0">
           {children}
+          
+          {/* Save button - primary variant with text */}
           <Button
-            variant="ghost"
-            size="sm"
             onClick={onSave}
             disabled={isSaving}
-            className="shrink-0 size-8"
+            className="shrink-0"
           >
-            <Save className="size-4" />
+            {isSaving ? "Saving..." : "Save"}
           </Button>
 
-          {/* Discard button */}
+          {/* Discard button - secondary variant */}
           <Button
-            variant="ghost"
-            size="icon"
+            variant="secondary"
+            size="sm"
             onClick={handleDiscard}
             disabled={isSaving}
-            className="shrink-0 size-8"
+            className="shrink-0"
           >
-            <X className="size-4" />
+            Discard
           </Button>
         </div>
       </div>

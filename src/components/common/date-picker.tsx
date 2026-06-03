@@ -13,11 +13,13 @@ export function DatePicker({
   date,
   placeholder,
   onChange,
+  invalid,
   className,
 }: {
   date: Date | undefined;
   placeholder: string;
   onChange: (date: Date | undefined) => void;
+  invalid?: boolean;
   className?: string;
 }) {
 
@@ -27,6 +29,7 @@ export function DatePicker({
         render={
           <Button
             variant="outline"
+            aria-invalid={invalid}
             className={cn("justify-start font-normal", className)}>
             {date ? date.toISOString().split("T")[0] : placeholder}
           </Button>

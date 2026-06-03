@@ -8,7 +8,7 @@ interface IModularBarProps {
 
 export function ModularBar({ modular }: IModularBarProps) {
   return (
-    <header className="flex h-11 w-full shrink-0 items-center justify-between gap-2 bg-background px-2">
+      <header className="flex h-10 w-full shrink-0 items-center justify-between gap-2 bg-background px-2">
       <ModularNavigations modular={modular} />
       <UserNavigation />
     </header>

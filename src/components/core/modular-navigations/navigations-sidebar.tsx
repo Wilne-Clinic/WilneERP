@@ -110,7 +110,7 @@ const NaviLink = ({
     className={cn(
       "rounded-md px-3 py-2 text-sm font-medium transition-all duration-150",
       active
-        ? "bg-secondary text-secondary-foreground font-semibold"
+        ? "bg-muted text-foreground"
         : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
     )}
     onClick={onNavigate}
@@ -142,17 +142,17 @@ const NaviSection = ({
         className={cn(
           "flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-all duration-150 text-left",
           expanded
-            ? "bg-muted/40 text-foreground"
+            ? "bg-muted text-foreground"
             : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
         )}
       >
         {label}
         <ChevronRightIcon
-          className={cn("size-4 text-muted-foreground transition-transform duration-200", expanded && "rotate-90 text-foreground")}
+          className={cn("size-4 text-muted-foreground transition-transform duration-150", expanded && "rotate-90 text-foreground")}
         />
       </button>
       {expanded && (
-        <div className="ml-2 flex flex-col gap-0.5 pl-3">
+        <div className="ml-2 flex flex-col gap-1 pl-3 pt-1">
           {section.children.map((child) => (
             <Link
               key={child.key}
@@ -162,8 +162,8 @@ const NaviSection = ({
               className={cn(
                 "rounded-md px-3 py-1.5 text-sm transition-all duration-150",
                 isActive(pathname, child.href)
-                  ? "bg-secondary font-medium text-secondary-foreground"
-                  : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+                  ? "bg-muted font-medium text-foreground"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               {toLabel(child)}

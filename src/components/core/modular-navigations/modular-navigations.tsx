@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LayoutGrid, MenuIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IModular } from "@/lib/core/modular";
 import { Button } from "@/components/ui/button";
 import { NavigationsTopbar } from "./navigations-topbar";
 import { NavigationsSidebar } from "./navigations-sidebar";
-import { usePathname } from "next/navigation";
 
 interface IModularNavigationsProps {
   modular: IModular;
@@ -16,7 +16,7 @@ interface IModularNavigationsProps {
 
 export function ModularNavigations({ modular }: IModularNavigationsProps) {
   const [open, setOpen] = useState(false);
-  const tModular = useTranslations(modular.key);
+  const t = toTranslations(modular.key);
   const pathname = usePathname();
 
   return (
@@ -25,6 +25,7 @@ export function ModularNavigations({ modular }: IModularNavigationsProps) {
         variant="ghost"
         size="sm"
         render={<Link href="/" />}
+        nativeButton={false}
         aria-label="All Applications"
         className="hidden md:flex size-8 p-0 shrink-0"
       >
@@ -41,7 +42,7 @@ export function ModularNavigations({ modular }: IModularNavigationsProps) {
       </Button>
 
       <span className="mr-3 min-w-16 flex shrink-0 items-center text-base font-medium text-foreground select-none">
-        {tModular("title")}
+        {t.title()}
       </span>
 
       <NavigationsTopbar

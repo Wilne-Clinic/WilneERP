@@ -1,8 +1,29 @@
 {
+  "modular": "ทรัพยากรบุคคล",
   "title": "ทรัพยากรบุคคล",
-  "employees": "พนักงาน",
-  "employeeProfile": "ข้อมูลพนักงาน",
-  "bu": "แผนก",
-  "reports": "การรายงาน",
-  "attendants": "การลงเวลา"
+  "navigations": {
+    "employees": "พนักงาน",
+    "bu": "แผนก",
+    "reports": {
+      "key": "การรายงาน",
+      "attendants": "การลงเวลา"
+    }
+  },
+  "pages": {
+    "employees": {
+      "title": "พนักงาน",
+      "new": "สร้าง",
+      "search": "ค้นหา...",
+      "employeeProfile": "ข้อมูลพนักงาน",
+      "newEmployee": "พนักงานใหม่",
+      "emptyTitle": "ไม่มีพนักงาน",
+      "emptySubtitle": "เริ่มต้นด้วยการสร้างพนักงานใหม่"
+    },
+    "departments": {
+      "title": "แผนก"
+    },
+    "attendants": {
+      "title": "การลงเวลา"
+    }
+  }
 }

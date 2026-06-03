@@ -1,0 +1,8 @@
+// src/services/HR/types.ts
+
+export const AggregateType = "HR";
+
+export const EventNames = {
+  EmployeeCreated: "EmployeeCreated",
+  DepartmentCreated: "DepartmentCreated",
+};

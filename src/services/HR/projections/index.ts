@@ -2,4 +2,3 @@
 
 export * from "./Departments";
 export * from "./EmployeeProfiles";
-export * from "./PersonalProfiles";

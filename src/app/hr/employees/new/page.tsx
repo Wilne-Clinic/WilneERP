@@ -191,7 +191,10 @@ export default function NewEmployeePage() {
                   <FormField label="Document Type" required>
                     <Select
                       value={formData.documentType}
-                      onValueChange={(v) => handleInput("documentType", v)}
+                      onValueChange={(v) => {
+                        if (v)
+                          handleInput("documentType", v)
+                      }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select document type" />

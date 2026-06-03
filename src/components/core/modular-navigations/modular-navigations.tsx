@@ -25,6 +25,7 @@ export function ModularNavigations({ modular }: IModularNavigationsProps) {
         variant="ghost"
         size="sm"
         render={<Link href="/" />}
+        nativeButton={false}
         aria-label="All Applications"
         className="hidden md:flex size-8 p-0 shrink-0"
       >

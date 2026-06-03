@@ -161,15 +161,15 @@ export default function NewEmployeePage() {
                     <DatePicker
                       date={formData.birthdate}
                       onChange={(d) => handleDate("birthdate", d)}
-                      placeholder="Select date"
-                      className="w-full"
+                      placeholder="Select birthday"
+                      className="w-full md:w-36"
                     />
                   </FormField>
 
                   <FormField label="Email" required>
                     <Input
                       type="email"
-                      placeholder="e.g. john.doe@example.com"
+                      placeholder="Email address"
                       value={formData.email}
                       onChange={(e) => handleInput("email", e.target.value)}
                     />
@@ -178,7 +178,7 @@ export default function NewEmployeePage() {
                   <FormField label="Mobile">
                     <Input
                       type="tel"
-                      placeholder="e.g. +66 812 345 678"
+                      placeholder="0812345678"
                       value={formData.mobile}
                       onChange={(e) => handleInput("mobile", e.target.value)}
                     />
@@ -197,8 +197,8 @@ export default function NewEmployeePage() {
                         <SelectValue placeholder="Select document type" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="CITIZEN_ID">Citizen ID</SelectItem>
-                        <SelectItem value="PASSPORT">Passport</SelectItem>
+                        <SelectItem value="Citizen ID">Citizen ID</SelectItem>
+                        <SelectItem value="Passport">Passport</SelectItem>
                       </SelectContent>
                     </Select>
                   </FormField>
@@ -207,14 +207,15 @@ export default function NewEmployeePage() {
                     <DatePicker
                       date={formData.documentExpiry}
                       onChange={(d) => handleDate("documentExpiry", d)}
-                      placeholder="Pick expiry date"
+                      placeholder="Select expiry date"
+                      className="w-full md:w-36"
                     />
                   </FormField>
 
                   <div className="md:col-span-2">
                     <FormField label="Document ID" required>
                       <Input
-                        placeholder="e.g. 1234567890123"
+                        placeholder="1-XXX-XXXX-XX-X"
                         value={formData.documentID}
                         onChange={(e) => handleInput("documentID", e.target.value)}
                       />
@@ -228,7 +229,7 @@ export default function NewEmployeePage() {
                   <div className="md:col-span-2">
                     <FormField label="Street">
                       <Input
-                        placeholder="e.g. 123 Main Street"
+                        placeholder="Street address"
                         value={formData.street}
                         onChange={(e) => handleInput("street", e.target.value)}
                       />
@@ -237,7 +238,7 @@ export default function NewEmployeePage() {
 
                   <FormField label="City">
                     <Input
-                      placeholder="e.g. Bangkok"
+                      placeholder="City"
                       value={formData.city}
                       onChange={(e) => handleInput("city", e.target.value)}
                     />
@@ -245,7 +246,7 @@ export default function NewEmployeePage() {
 
                   <FormField label="State / Province">
                     <Input
-                      placeholder="e.g. Bangkok"
+                      placeholder="State"
                       value={formData.state}
                       onChange={(e) => handleInput("state", e.target.value)}
                     />
@@ -253,7 +254,7 @@ export default function NewEmployeePage() {
 
                   <FormField label="Postal Code">
                     <Input
-                      placeholder="e.g. 10110"
+                      placeholder="Postal Code"
                       value={formData.postal}
                       onChange={(e) => handleInput("postal", e.target.value)}
                     />
@@ -261,7 +262,7 @@ export default function NewEmployeePage() {
 
                   <FormField label="Country">
                     <Input
-                      placeholder="e.g. Thailand"
+                      placeholder="Country"
                       value={formData.country}
                       onChange={(e) => handleInput("country", e.target.value)}
                     />

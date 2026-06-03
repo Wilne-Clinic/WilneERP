@@ -25,6 +25,7 @@ import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageContainer } from "@/components/core/page-container";
 import { PageContent } from "@/components/core/page-content";
+import { DatePicker } from "@/components/common/date-picker";
 
 interface EmployeeFormData {
   // Personal
@@ -32,80 +33,23 @@ interface EmployeeFormData {
   lastName: string;
   displayName: string;
   gender: string;
-  birthdate: Date | null;
+  birthdate: Date | undefined;
   email: string;
   mobile: string;
   // Official Document
   documentType: string;
   documentID: string;
-  documentExpiry: Date | null;
+  documentExpiry: Date | undefined;
   // Work
   departmentID: string;
   position: string;
-  joiningDate: Date | null;
+  joiningDate: Date | undefined;
   // Address
   street: string;
   city: string;
   state: string;
   postal: string;
   country: string;
-}
-
-function DatePicker({
-  date,
-  onChange,
-  placeholder = "Pick a date",
-  disableFuture = false,
-  disablePast = false,
-}: {
-  date: Date | null;
-  onChange: (date: Date | undefined) => void;
-  placeholder?: string;
-  disableFuture?: boolean;
-  disablePast?: boolean;
-}) {
-  // Stable reference to "today" to avoid hydration mismatch
-  const today = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
-
-  const minDate = useMemo(() => new Date("1900-01-01"), []);
-
-  const isDisabled = (d: Date) => {
-    if (disableFuture && d > today) return true;
-    if (disablePast && d < today) return true;
-    if (d < minDate) return true;
-    return false;
-  };
-
-  // Format date consistently to avoid locale hydration mismatch
-  const formatDate = (d: Date) => {
-    return d.toISOString().split("T")[0];
-  };
-
-  return (
-    <Popover>
-      <PopoverTrigger
-        className={cn(
-          "flex h-9 w-full items-center rounded-md border border-input bg-background px-3 text-left text-sm font-normal transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-          !date && "text-muted-foreground"
-        )}
-      >
-        <CalendarIcon className="mr-2 size-4 shrink-0" />
-        {date ? formatDate(date) : placeholder}
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="single"
-          selected={date || undefined}
-          onSelect={onChange}
-          disabled={isDisabled}
-        />
-      </PopoverContent>
-    </Popover>
-  );
 }
 
 export default function NewEmployeePage() {
@@ -117,15 +61,15 @@ export default function NewEmployeePage() {
     lastName: "",
     displayName: "",
     gender: "",
-    birthdate: null,
+    birthdate: undefined,
     email: "",
     mobile: "",
     documentType: "",
     documentID: "",
-    documentExpiry: null,
+    documentExpiry: undefined,
     departmentID: "",
     position: "",
-    joiningDate: null,
+    joiningDate: undefined,
     street: "",
     city: "",
     state: "",
@@ -156,7 +100,7 @@ export default function NewEmployeePage() {
 
       <PageContent>
         <div className="mx-auto max-w-3xl p-4 md:p-6">
-          <Tabs defaultValue="personal" className="w-full">
+          <Tabs defaultValue="personal" className="w-full gap-3">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="personal">Personal</TabsTrigger>
               <TabsTrigger value="work">Work</TabsTrigger>
@@ -170,7 +114,7 @@ export default function NewEmployeePage() {
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormField label="First Name" required>
                     <Input
-                      placeholder="e.g. John"
+                      placeholder="First name"
                       value={formData.firstName}
                       onChange={(e) => handleInput("firstName", e.target.value)}
                     />
@@ -178,7 +122,7 @@ export default function NewEmployeePage() {
 
                   <FormField label="Last Name">
                     <Input
-                      placeholder="e.g. Doe"
+                      placeholder="Last name"
                       value={formData.lastName}
                       onChange={(e) => handleInput("lastName", e.target.value)}
                     />
@@ -188,7 +132,7 @@ export default function NewEmployeePage() {
                   <div className="md:col-span-2">
                     <FormField label="Display Name" required>
                       <Input
-                        placeholder="e.g. John Doe"
+                        placeholder="Display name"
                         value={formData.displayName}
                         onChange={(e) => handleInput("displayName", e.target.value)}
                       />
@@ -198,15 +142,17 @@ export default function NewEmployeePage() {
                   <FormField label="Gender">
                     <Select
                       value={formData.gender}
-                      onValueChange={(v) => handleInput("gender", v)}
+                      onValueChange={(v) => {
+                        if (v) handleInput("gender", v);
+                      }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select gender" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="MALE">Male</SelectItem>
-                        <SelectItem value="FEMALE">Female</SelectItem>
-                        <SelectItem value="OTHERS">Other</SelectItem>
+                        <SelectItem value="Male">Male</SelectItem>
+                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="Others">Others</SelectItem>
                       </SelectContent>
                     </Select>
                   </FormField>
@@ -215,8 +161,8 @@ export default function NewEmployeePage() {
                     <DatePicker
                       date={formData.birthdate}
                       onChange={(d) => handleDate("birthdate", d)}
-                      placeholder="Pick birthdate"
-                      disableFuture
+                      placeholder="Select date"
+                      className="w-full"
                     />
                   </FormField>
 

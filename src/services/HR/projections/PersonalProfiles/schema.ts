@@ -2,10 +2,10 @@
 
 export const StateType = "PersonalProfiles";
 
-export const OFFICIAL_DOCUMENT_TYPES = ["CITIZEN_ID", "PASSPORT",] as const;
+export const OFFICIAL_DOCUMENT_TYPES = ["Citizen ID", "Passport",] as const;
 export type OfficialDocumentType = typeof OFFICIAL_DOCUMENT_TYPES[number];
 
-export const GENDER_TYPES = ["MALE", "FEMALE", "OTHERS"] as const;
+export const GENDER_TYPES = ["Male", "Female", "Others"] as const;
 export type GenderType = typeof GENDER_TYPES[number];
 
 export interface IPersonalProfile {

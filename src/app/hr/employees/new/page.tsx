@@ -25,8 +25,6 @@ import {
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageContainer } from "@/components/core/page-container";
-import { toCommon } from "@/lib/i18n/toCommon";
-import { PageContent } from "@/components/core/page-content";
 
 interface EmployeeFormData {
   firstName: string;
@@ -89,7 +87,6 @@ function DatePicker({
 export default function NewEmployeePage() {
   const router = useRouter();
   const t = toTranslations("hr").pages("employees");
-  const c = toCommon();
 
   const [formData, setFormData] = useState<EmployeeFormData>({
     firstName: "",
@@ -145,24 +142,19 @@ export default function NewEmployeePage() {
     router.push("/hr/employees");
   };
 
-  const handleBack = () => {
-    router.push("/hr/employees");
-  };
-
   return (
     <PageContainer>
       <PageEditBar
         title={t("title")}
-        subtitle={c.actions.new()}
-        isSaving={false}
-        onBack={handleBack}
+        onBack={() => router.back()}
         onSave={handleSave}
         onDiscard={handleDiscard}
       />
-      <PageContent>
-        <div className="mx-auto max-w-3xl p-4">
+
+      <main className="flex-1 overflow-auto bg-background">
+        <div className="mx-auto max-w-3xl p-6">
           <Tabs defaultValue="personal" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-5">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="personal">Personal</TabsTrigger>
               <TabsTrigger value="contact">Contact</TabsTrigger>
               <TabsTrigger value="work">Work</TabsTrigger>
@@ -411,7 +403,7 @@ export default function NewEmployeePage() {
             </TabsContent>
           </Tabs>
         </div>
-      </PageContent>
+      </main>
     </PageContainer>
   );
 }

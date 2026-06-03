@@ -1,13 +1,14 @@
 // src/services/HR/events/EmployeeCreated.ts
 
 import { IEvent } from "atomservices";
-import { GenderType, OfficialDocumentType } from "../projections/EmployeeProfiles/schema";
+import { GenderType, OfficialDocumentType } from "../projections/PersonalProfiles/schema";
 
 export interface IEmployeeCreatedEvent extends IEvent<{
   officialDocumentID: string;
   officialDocumentType: OfficialDocumentType;
   officialDocumentExpiry: Date;
 
+  accessEmail: string;
   firstname: string;
   lastname: string | null;
   name: string;
@@ -15,7 +16,7 @@ export interface IEmployeeCreatedEvent extends IEvent<{
   gender: GenderType;
 
   email: string;
-  mobile: string | null;
+  mobile: string;
   address: {
     street: string;
     city: string;

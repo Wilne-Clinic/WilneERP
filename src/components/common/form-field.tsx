@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
 interface FormFieldProps {
@@ -10,16 +11,13 @@ interface FormFieldProps {
 }
 
 export const FormField = ({ label, htmlFor, required, children, className }: FormFieldProps) => (
-  <div className={cn("grid grid-cols-[140px_1fr] items-center gap-2", className)}>
-    <label
-      htmlFor={htmlFor}
-      className="text-sm font-medium text-foreground"
-    >
+  <Field className={cn("grid grid-cols-[140px_1fr] items-center gap-2", className)}>
+    <FieldLabel htmlFor={htmlFor} className="text-sm font-medium text-foreground">
       {label}
       {required && <span className="text-destructive ml-0.5">*</span>}
-    </label>
+    </FieldLabel>
     <div className="min-w-0">
       {children}
     </div>
-  </div>
+  </Field>
 );

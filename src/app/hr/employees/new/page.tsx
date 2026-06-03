@@ -56,11 +56,22 @@ function DatePicker({
   date,
   onChange,
   placeholder = "Pick a date",
+  disableFuture = false,
+  disablePast = false,
 }: {
   date: Date | null;
   onChange: (date: Date | undefined) => void;
   placeholder?: string;
+  disableFuture?: boolean;
+  disablePast?: boolean;
 }) {
+  const isDisabled = (d: Date) => {
+    if (disableFuture && d > new Date()) return true;
+    if (disablePast && d < new Date()) return true;
+    if (d < new Date("1900-01-01")) return true;
+    return false;
+  };
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -80,7 +91,7 @@ function DatePicker({
           mode="single"
           selected={date || undefined}
           onSelect={onChange}
-          disabled={(d) => d > new Date() || d < new Date("1900-01-01")}
+          disabled={isDisabled}
         />
       </PopoverContent>
     </Popover>
@@ -195,6 +206,7 @@ export default function NewEmployeePage() {
                       date={formData.birthdate}
                       onChange={(d) => handleDate("birthdate", d)}
                       placeholder="Pick birthdate"
+                      disableFuture
                     />
                   </FormField>
 
@@ -254,48 +266,6 @@ export default function NewEmployeePage() {
                   </div>
                 </div>
               </FormSection>
-            </TabsContent>
-
-            {/* ── Work Tab ── */}
-            <TabsContent value="work" className="space-y-6 pt-4">
-
-              <FormSection title="Work Information">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <FormField label="Department">
-                    <Select
-                      value={formData.departmentID}
-                      onValueChange={(v) => handleInput("departmentID", v)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select department" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="dept-1">Administration</SelectItem>
-                        <SelectItem value="dept-2">Management</SelectItem>
-                        <SelectItem value="dept-3">Research &amp; Development</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormField>
-
-                  <FormField label="Joining Date">
-                    <DatePicker
-                      date={formData.joiningDate}
-                      onChange={(d) => handleDate("joiningDate", d)}
-                      placeholder="Pick joining date"
-                    />
-                  </FormField>
-
-                  <div className="md:col-span-2">
-                    <FormField label="Position">
-                      <Input
-                        placeholder="e.g. Software Engineer"
-                        value={formData.position}
-                        onChange={(e) => handleInput("position", e.target.value)}
-                      />
-                    </FormField>
-                  </div>
-                </div>
-              </FormSection>
 
               <FormSection title="Address">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -340,6 +310,48 @@ export default function NewEmployeePage() {
                       onChange={(e) => handleInput("country", e.target.value)}
                     />
                   </FormField>
+                </div>
+              </FormSection>
+            </TabsContent>
+
+            {/* ── Work Tab ── */}
+            <TabsContent value="work" className="space-y-6 pt-4">
+
+              <FormSection title="Work Information">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <FormField label="Department">
+                    <Select
+                      value={formData.departmentID}
+                      onValueChange={(v) => handleInput("departmentID", v)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select department" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dept-1">Administration</SelectItem>
+                        <SelectItem value="dept-2">Management</SelectItem>
+                        <SelectItem value="dept-3">Research &amp; Development</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormField>
+
+                  <FormField label="Joining Date">
+                    <DatePicker
+                      date={formData.joiningDate}
+                      onChange={(d) => handleDate("joiningDate", d)}
+                      placeholder="Pick joining date"
+                    />
+                  </FormField>
+
+                  <div className="md:col-span-2">
+                    <FormField label="Position">
+                      <Input
+                        placeholder="e.g. Software Engineer"
+                        value={formData.position}
+                        onChange={(e) => handleInput("position", e.target.value)}
+                      />
+                    </FormField>
+                  </div>
                 </div>
               </FormSection>
 

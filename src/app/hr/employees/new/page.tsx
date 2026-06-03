@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { PageEditBar } from "@/components/core/page-edit-bar";
@@ -65,11 +65,25 @@ function DatePicker({
   disableFuture?: boolean;
   disablePast?: boolean;
 }) {
+  // Stable reference to "today" to avoid hydration mismatch
+  const today = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
+
+  const minDate = useMemo(() => new Date("1900-01-01"), []);
+
   const isDisabled = (d: Date) => {
-    if (disableFuture && d > new Date()) return true;
-    if (disablePast && d < new Date()) return true;
-    if (d < new Date("1900-01-01")) return true;
+    if (disableFuture && d > today) return true;
+    if (disablePast && d < today) return true;
+    if (d < minDate) return true;
     return false;
+  };
+
+  // Format date consistently to avoid locale hydration mismatch
+  const formatDate = (d: Date) => {
+    return d.toISOString().split("T")[0];
   };
 
   return (
@@ -83,7 +97,7 @@ function DatePicker({
           )}
         >
           <CalendarIcon className="mr-2 size-4 shrink-0" />
-          {date ? date.toLocaleDateString() : placeholder}
+          {date ? formatDate(date) : placeholder}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

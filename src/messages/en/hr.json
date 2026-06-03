@@ -1,5 +1,27 @@
 {
+  "modular": "HR",
   "title": "Human Resources",
-  "employees": "Employees",
-  "employeeProfile": "Employee Profile"
+  "navigations": {
+    "employees": "Employees",
+    "departments": "Departments",
+    "reports": {
+      "key": "Reporting",
+      "attendants": "Attendances",
+      "compensation": "Compensation"
+    }
+  },
+  "pages": {
+    "employees": {
+      "title": "Employees",
+      "employeeProfile": "Employee Profile",
+      "emptyTitle": "No Employees",
+      "emptySubtitle": "Get started by creating a new employee."
+    },
+    "departments": {
+      "title": "Departments"
+    },
+    "attendants": {
+      "title": "Attendances"
+    }
+  }
 }

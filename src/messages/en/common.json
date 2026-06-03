@@ -3,9 +3,10 @@
   "tagline": "Driven Performance",
   "language": "Language",
   "actions": {
+    "processing": "Processing...",
     "new": "New",
     "save": "Save",
     "cancel": "Cancel",
-    "search": "Search"
+    "discard": "Discard"
   }
 }

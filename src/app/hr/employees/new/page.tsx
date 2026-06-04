@@ -21,6 +21,7 @@ import { DatePicker } from "@/components/common/date-picker";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
 import { GenderType, OfficialDocumentType } from "@/services/HR/projections/PersonalProfiles/schema";
+import { transformToDateUTC } from "@/lib/dt";
 
 interface EmployeeFormData {
   // Personal
@@ -155,15 +156,15 @@ export default function NewEmployeePage() {
         lastname: formData.lastName,
         name: formData.displayName,
         gender: formData.gender as GenderType,
-        birthdate: formData.birthdate!,
+        birthdate: transformToDateUTC(formData.birthdate!),
         email: formData.email,
         mobile: formData.mobile,
         officialDocumentType: formData.documentType as OfficialDocumentType,
         officialDocumentID: formData.documentID,
-        officialDocumentExpiry: formData.documentExpiry!,
+        officialDocumentExpiry: transformToDateUTC(formData.documentExpiry!),
         departmentID: formData.departmentID || undefined,
         position: formData.position || undefined,
-        joiningDate: formData.joiningDate,
+        joiningDate: formData.joiningDate ? transformToDateUTC(formData.joiningDate) : undefined,
         address,
       });
 

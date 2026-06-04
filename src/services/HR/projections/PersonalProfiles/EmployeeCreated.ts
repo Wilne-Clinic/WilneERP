@@ -17,16 +17,15 @@ export const PersonalProfileCreatedProjection: IProjection<IEmployeeCreatedEvent
       { _id: event.aggregateID },
       {
         $set: {
-          name: event.payloads.name,
+          officialDocumentID: event.payloads.officialDocumentID,
+          officialDocumentType: event.payloads.officialDocumentType,
+          officialDocumentExpiry: event.payloads.officialDocumentExpiry,
+
           firstname: event.payloads.firstname,
           lastname: event.payloads.lastname,
+          name: event.payloads.name,
           birthdate: event.payloads.birthdate,
           gender: event.payloads.gender,
-          marital: event.payloads.marital,
-
-          nationality: event.payloads.nationality,
-          citizenID: event.payloads.citizenID,
-          passport: event.payloads.passport,
 
           email: event.payloads.email,
           mobile: event.payloads.mobile,

@@ -1,3 +1,10 @@
+import { resolveIdentity } from "./resolveIdentity";
+
 export const resolveIdentityID = async (): Promise<string> => {
-  return "**system**";
+  const user = await resolveIdentity();
+
+  if (user) {
+  }
+
+  return "**SYSTEM**";
 };

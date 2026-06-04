@@ -19,9 +19,11 @@ import { PageContainer } from "@/components/core/page-container";
 import { PageContent } from "@/components/core/page-content";
 import { DatePicker } from "@/components/common/date-picker";
 import { toCommon } from "@/lib/i18n/toCommon";
+import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
+import { GenderType, OfficialDocumentType } from "@/services/HR/projections/PersonalProfiles/schema";
 
 interface EmployeeFormData {
-  // ** Personal **
+  // Personal
   firstName: string;
   lastName: string;
   displayName: string;
@@ -29,15 +31,15 @@ interface EmployeeFormData {
   birthdate: Date | undefined;
   email: string;
   mobile: string;
-  // ** Official Document **
+  // Official Document
   documentType: string;
   documentID: string;
   documentExpiry: Date | undefined;
-  // ** Work **
+  // Work
   departmentID: string;
   position: string;
   joiningDate: Date | undefined;
-  // ** Address **
+  // Address
   street: string;
   city: string;
   state: string;
@@ -73,6 +75,7 @@ export default function NewEmployeePage() {
 
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("personal");
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleInput = (field: keyof EmployeeFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -132,8 +135,47 @@ export default function NewEmployeePage() {
     if (!validate()) {
       return;
     }
-    // TODO: Step 2 — server action
-    console.log("Form is valid, proceeding to save...", formData);
+
+    setIsSaving(true);
+
+    try {
+      // Build address object (null if all fields empty)
+      const address = formData.street || formData.city || formData.state || formData.postal || formData.country
+        ? {
+            street: formData.street,
+            city: formData.city,
+            state: formData.state,
+            postal: formData.postal,
+            country: formData.country,
+          }
+        : null;
+
+      const result = await createEmployeeAction({
+        firstname: formData.firstName,
+        lastname: formData.lastName,
+        name: formData.displayName,
+        gender: formData.gender as GenderType,
+        birthdate: formData.birthdate!,
+        email: formData.email,
+        mobile: formData.mobile,
+        officialDocumentType: formData.documentType as OfficialDocumentType,
+        officialDocumentID: formData.documentID,
+        officialDocumentExpiry: formData.documentExpiry!,
+        departmentID: formData.departmentID || null,
+        position: formData.position || null,
+        joiningDate: formData.joiningDate || null,
+        address,
+      });
+
+      if (result.success) {
+        router.push(`/hr/employees/${result._id}`);
+      } else {
+        // TODO: handle error (show toast or notification)
+        console.error("Failed to create employee");
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -141,7 +183,7 @@ export default function NewEmployeePage() {
       <PageEditBar
         title={t("title")}
         subtitle={c.actions.new()}
-        isSaving={false}
+        isSaving={isSaving}
         onBack={() => router.back()}
         onSave={handleSave}
         onDiscard={() => router.push("/hr/employees")}

@@ -82,7 +82,7 @@ export default function NewEmployeePage() {
   };
 
   const handleDate = (field: keyof EmployeeFormData, date: Date | undefined) => {
-    setFormData((prev) => ({ ...prev, [field]: date ?? null }));
+    setFormData((prev) => ({ ...prev, [field]: date }));
     // Clear invalid state when user fills the field
     if (date) {
       setInvalidFields((prev) => {
@@ -139,7 +139,7 @@ export default function NewEmployeePage() {
     setIsSaving(true);
 
     try {
-      // Build address object (null if all fields empty)
+      // Build address object (undefined if all fields empty)
       const address = formData.street || formData.city || formData.state || formData.postal || formData.country
         ? {
             street: formData.street,
@@ -148,7 +148,7 @@ export default function NewEmployeePage() {
             postal: formData.postal,
             country: formData.country,
           }
-        : null;
+        : undefined;
 
       const result = await createEmployeeAction({
         firstname: formData.firstName,
@@ -161,9 +161,9 @@ export default function NewEmployeePage() {
         officialDocumentType: formData.documentType as OfficialDocumentType,
         officialDocumentID: formData.documentID,
         officialDocumentExpiry: formData.documentExpiry!,
-        departmentID: formData.departmentID || null,
-        position: formData.position || null,
-        joiningDate: formData.joiningDate || null,
+        departmentID: formData.departmentID || undefined,
+        position: formData.position || undefined,
+        joiningDate: formData.joiningDate,
         address,
       });
 

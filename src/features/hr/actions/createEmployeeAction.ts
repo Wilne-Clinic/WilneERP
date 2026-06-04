@@ -21,16 +21,16 @@ export type CreateEmployeeParams = {
   officialDocumentType: OfficialDocumentType;
   officialDocumentID: string;
   officialDocumentExpiry: Date;
-  departmentID: string | null;
-  position: string | null;
-  joiningDate: Date | null;
-  address: {
+  departmentID?: string;
+  position?: string;
+  joiningDate?: Date;
+  address?: {
     street: string;
     city: string;
     state: string;
     postal: string;
     country: string;
-  } | null;
+  };
 };
 
 export const createEmployeeAction = async (params: CreateEmployeeParams): Promise<CreateEmployeeResult> => {

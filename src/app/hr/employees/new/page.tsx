@@ -21,7 +21,7 @@ import { DatePicker } from "@/components/common/date-picker";
 import { toCommon } from "@/lib/i18n/toCommon";
 
 interface EmployeeFormData {
-  // Personal
+  // ** Personal **
   firstName: string;
   lastName: string;
   displayName: string;
@@ -29,15 +29,15 @@ interface EmployeeFormData {
   birthdate: Date | undefined;
   email: string;
   mobile: string;
-  // Official Document
+  // ** Official Document **
   documentType: string;
   documentID: string;
   documentExpiry: Date | undefined;
-  // Work
+  // ** Work **
   departmentID: string;
   position: string;
   joiningDate: Date | undefined;
-  // Address
+  // ** Address **
   street: string;
   city: string;
   state: string;

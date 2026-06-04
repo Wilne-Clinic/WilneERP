@@ -22,9 +22,9 @@ export interface IEmployeeCreatedEvent extends IEvent<{
     state: string;
     postal: string;
     country: string;
-  } | null;
+  } | undefined;
 
-  departmentID: string | null;
-  position: string | null;
-  joiningDate: Date | null;
+  departmentID: string | undefined;
+  position: string | undefined;
+  joiningDate: Date | undefined;
 }> { }

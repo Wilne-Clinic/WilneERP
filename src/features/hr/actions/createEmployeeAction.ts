@@ -1,7 +1,9 @@
+"use server";
+
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
 import { GenderType, OfficialDocumentType } from "@/services/HR/projections/PersonalProfiles/schema";
-// import { service } from "@/services/service";
+import { service } from "@/services/service";
 
 type CreateEmployeeResult = {
   success: true;
@@ -74,9 +76,10 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     _version,
   });
 
-  console.log(command);
+  const event = await service.dispatch(command);
 
   return {
-    success: false,
+    success: true,
+    _id: event.aggregateID,
   };
 };

@@ -67,7 +67,7 @@ export function NewDepartmentDialog({
             {c.actions.discard()}
           </Button>
           <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? c.actions.saving() : c.actions.save()}
+            {isSaving ? c.actions.processing() : c.actions.save()}
           </Button>
         </DialogFooter>
       </DialogContent>

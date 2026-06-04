@@ -9,9 +9,5 @@ export type DepartmentOption = {
 
 export const getAllDepartmentsAction = async (): Promise<DepartmentOption[]> => {
   const departments = await getAllDepartments();
-  
-  return departments.map((d) => ({
-    _id: d._id,
-    name: d.name,
-  }));
+  return departments;
 };

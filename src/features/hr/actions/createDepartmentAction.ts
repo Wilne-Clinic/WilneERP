@@ -2,6 +2,7 @@
 
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { createDepartment } from "@/services/HR/commands/CreateDepartment";
+import { service } from "@/services/service";
 
 type CreateDepartmentResult = {
   success: true;
@@ -13,11 +14,10 @@ type CreateDepartmentResult = {
 export type CreateDepartmentParams = {
   name: string;
   managerID?: string;
-  description?: string;
 };
 
 export const createDepartmentAction = async (params: CreateDepartmentParams): Promise<CreateDepartmentResult> => {
-  const { name, managerID, description } = params;
+  const { name, managerID } = params;
 
   const _createdBy = await resolveIdentityID();
   const _version = 0;
@@ -25,15 +25,15 @@ export const createDepartmentAction = async (params: CreateDepartmentParams): Pr
     payloads: {
       name,
       managerID: managerID || null,
-      description: description || null,
     },
     _createdBy,
     _version,
   });
 
-  console.log(command);
+  const event = await service.dispatch(command);
 
   return {
-    success: false,
+    success: true,
+    _id: event.aggregateID,
   };
 };

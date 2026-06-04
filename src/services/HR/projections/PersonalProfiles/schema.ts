@@ -2,25 +2,27 @@
 
 export const StateType = "PersonalProfiles";
 
-export const OFFICIAL_DOCUMENT_TYPES = ["Citizen ID", "Passport",] as const;
-export type OfficialDocumentType = typeof OFFICIAL_DOCUMENT_TYPES[number];
-
 export const GENDER_TYPES = ["Male", "Female", "Others"] as const;
 export type GenderType = typeof GENDER_TYPES[number];
 
+export const MARITAL_STATUS = ["Single", "Married", "Widower", "Divorced"] as const;
+export type MaritalStatus = typeof MARITAL_STATUS[number];
+
 export interface IPersonalProfile {
   _id: string;
-  officialDocumentID: string;
-  officialDocumentType: OfficialDocumentType;
-  officialDocumentExpiry: Date;
 
   firstname: string;
-  lastname: string;
+  lastname: string | null;
   name: string;
-  birthdate: Date;
-  gender: GenderType;
+  birthdate: Date | null;
+  gender: GenderType | null;
+  marital: MaritalStatus | null;
 
-  email: string | null;
+  nationality: string | null;
+  citizenID: string | null;
+  passport: string | null;
+
+  email: string;
   mobile: string | null;
   address: {
     street: string;

@@ -22,7 +22,7 @@ export interface IEmployeeProfile {
     sickLeaveAllowance: number;
     salary: number;
     salaryCycle: PayCyclesType;
-  };
+  } | null;
 
   _version: number;
   _createdAt: Date;

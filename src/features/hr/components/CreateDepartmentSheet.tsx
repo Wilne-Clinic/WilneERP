@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Sheet,
   SheetContent,
@@ -9,9 +9,7 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { FormField } from "@/components/common/form-field";
-import { createDepartmentAction } from "@/features/hr/actions/createDepartmentAction";
+import { NewDepartmentForm } from "./NewDepartmentForm";
 
 interface CreateDepartmentSheetProps {
   open: boolean;
@@ -24,30 +22,18 @@ export function CreateDepartmentSheet({
   onOpenChange,
   onCreated,
 }: CreateDepartmentSheetProps) {
-  const [name, setName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const formRef = useRef<{ save: () => Promise<boolean>; reset: () => void } | null>(null);
 
   const handleSave = async () => {
-    if (!name.trim()) return;
-
-    setIsSaving(true);
-    try {
-      const result = await createDepartmentAction({ name: name.trim() });
-
-      if (result.success) {
-        onCreated?.({ _id: result._id, name: name.trim() });
-        setName("");
-        onOpenChange(false);
-      } else {
-        console.error("Failed to create department");
-      }
-    } finally {
-      setIsSaving(false);
+    const success = await formRef.current?.save();
+    if (success) {
+      onOpenChange(false);
     }
   };
 
   const handleDiscard = () => {
-    setName("");
+    formRef.current?.reset();
     onOpenChange(false);
   };
 
@@ -58,35 +44,22 @@ export function CreateDepartmentSheet({
           <SheetTitle>Create Department</SheetTitle>
         </SheetHeader>
 
-        <div className="flex-1 overflow-auto p-6 space-y-4">
-          <FormField label="Name" required>
-            <Input
-              placeholder="Department name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoFocus
-            />
-          </FormField>
-
-          {/* Manager field - placeholder for future */}
-          <FormField label="Manager">
-            <Input
-              placeholder="Select manager"
-              disabled
-            />
-          </FormField>
-
-          {/* Description field */}
-          <FormField label="Description">
-            <Input
-              placeholder="Description"
-              disabled
-            />
-          </FormField>
+        <div className="flex-1 overflow-auto p-6">
+          <NewDepartmentForm
+            formRef={formRef}
+            onSaveStart={() => setIsSaving(true)}
+            onSaveEnd={() => setIsSaving(false)}
+            onSuccess={(result) => {
+              onCreated?.(result);
+            }}
+            onError={() => {
+              console.error("Failed to create department");
+            }}
+          />
         </div>
 
         <SheetFooter>
-          <Button onClick={handleSave} disabled={isSaving || !name.trim()}>
+          <Button onClick={handleSave} disabled={isSaving}>
             {isSaving ? "Saving..." : "Save"}
           </Button>
           <Button variant="secondary" onClick={handleDiscard} disabled={isSaving}>

@@ -20,6 +20,7 @@ export const EmployeeProfileCreatedProjection: IProjection<IEmployeeCreatedEvent
           departmentID: event.payloads.departmentID,
           position: event.payloads.position,
           joiningDate: event.payloads.joiningDate,
+          managerID: event.payloads.managerID,
           
           _version: event._version,
           _updatedAt: event._createdAt,

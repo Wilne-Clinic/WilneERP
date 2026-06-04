@@ -7,13 +7,15 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/core/page-container";
-import { PageListBar } from "@/components/core/page-list-bar";
-import { toTranslations } from "@/lib/i18n/toTranslations";
 import { PageContent } from "@/components/core/page-content";
+import { PageListBar } from "@/components/core/page-list-bar";
 import { EmptyState } from "@/components/common/empty-state";
+import { toTranslations } from "@/lib/i18n/toTranslations";
+import { toCommon } from "@/lib/i18n/toCommon";
 
 export default function EmployeesPage() {
   const t = toTranslations("hr").pages("employees");
+  const c = toCommon();
 
   const router = useRouter();
   const handleSearch = (query: string) => {
@@ -24,7 +26,7 @@ export default function EmployeesPage() {
       <PageListBar
         title={t("title")}
         addNew={{
-          label: t("new"),
+          label: c.actions.new(),
           onClick: () => router.push("/hr/employees/new"),
         }}
         search={{
@@ -47,7 +49,7 @@ export default function EmployeesPage() {
           title={t("emptyTitle")}
           subtitle={t("emptySubtitle")}
           onNew={() => router.push("/hr/employees/new")}
-          newLabel={t("new")}
+          newLabel={c.actions.new()}
         />
       </PageContent>
 

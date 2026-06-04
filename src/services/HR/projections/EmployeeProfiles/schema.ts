@@ -14,7 +14,7 @@ export interface IEmployeeProfile {
   departmentID: string | null;
   position: string | null;
   joiningDate: Date | null;
-  managerID: string | null;
+  supervisorID: string | null;
   status: EmployeeStatus;
 
   compensation: {

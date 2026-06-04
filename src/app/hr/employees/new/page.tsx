@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { PageEditBar } from "@/components/core/page-edit-bar";
@@ -20,8 +20,11 @@ import { PageContent } from "@/components/core/page-content";
 import { DatePicker } from "@/components/common/date-picker";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
+import { getAllDepartmentsAction, DepartmentOption } from "@/features/hr/actions/getAllDepartmentsAction";
 import { GenderType, OfficialDocumentType } from "@/services/HR/projections/PersonalProfiles/schema";
 import { transformToDateUTC } from "@/lib/dt";
+import { CreateDepartmentSheet } from "@/features/hr/components/CreateDepartmentSheet";
+import { Plus } from "lucide-react";
 
 interface EmployeeFormData {
   // Personal
@@ -77,6 +80,13 @@ export default function NewEmployeePage() {
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("personal");
   const [isSaving, setIsSaving] = useState(false);
+  const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+  const [showCreateDepartment, setShowCreateDepartment] = useState(false);
+
+  // Load departments on mount
+  useEffect(() => {
+    getAllDepartmentsAction().then(setDepartments);
+  }, []);
 
   const handleInput = (field: keyof EmployeeFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -385,17 +395,28 @@ export default function NewEmployeePage() {
                     <Select
                       value={formData.departmentID}
                       onValueChange={(v) => {
-                        if (v)
-                          handleInput("departmentID", v)
+                        if (v === "__new__") {
+                          setShowCreateDepartment(true);
+                        } else if (v) {
+                          handleInput("departmentID", v);
+                        }
                       }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select department" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="dept-1">Administration</SelectItem>
-                        <SelectItem value="dept-2">Management</SelectItem>
-                        <SelectItem value="dept-3">Research &amp; Development</SelectItem>
+                        {departments.map((dept) => (
+                          <SelectItem key={dept._id} value={dept._id}>
+                            {dept.name}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="__new__" className="text-primary">
+                          <span className="flex items-center gap-1">
+                            <Plus className="size-3" />
+                            New
+                          </span>
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </FormField>
@@ -425,6 +446,15 @@ export default function NewEmployeePage() {
           </Tabs>
         </div>
       </PageContent>
+
+      <CreateDepartmentSheet
+        open={showCreateDepartment}
+        onOpenChange={setShowCreateDepartment}
+        onCreated={(newDept) => {
+          setDepartments((prev) => [...prev, newDept]);
+          handleInput("departmentID", newDept._id);
+        }}
+      />
     </PageContainer>
   );
 }

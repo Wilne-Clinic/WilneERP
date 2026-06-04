@@ -24,6 +24,7 @@ import { getAllDepartmentsAction, DepartmentOption } from "@/features/hr/actions
 import { GenderType, MaritalStatus, GENDER_TYPES, MARITAL_STATUS } from "@/services/HR/projections/PersonalProfiles/schema";
 import { transformToDateUTC } from "@/lib/dt";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
+import { EmployeePicker } from "@/features/hr/components/EmployeePicker";
 import { Plus } from "lucide-react";
 
 interface EmployeeFormData {
@@ -43,6 +44,7 @@ interface EmployeeFormData {
   // Work
   departmentID: string;
   position: string;
+  supervisorID: string;
   joiningDate: Date | undefined;
   // Address
   street: string;
@@ -71,6 +73,7 @@ export default function NewEmployeePage() {
     passport: "",
     departmentID: "",
     position: "",
+    supervisorID: "",
     joiningDate: undefined,
     street: "",
     city: "",
@@ -162,6 +165,7 @@ export default function NewEmployeePage() {
         passport: formData.passport || undefined,
         departmentID: formData.departmentID || undefined,
         position: formData.position || undefined,
+        supervisorID: formData.supervisorID || undefined,
         joiningDate: formData.joiningDate ? transformToDateUTC(formData.joiningDate) : undefined,
         address,
       });
@@ -419,6 +423,14 @@ export default function NewEmployeePage() {
                       date={formData.joiningDate}
                       onChange={(d) => handleDate("joiningDate", d)}
                       placeholder="Pick joining date"
+                    />
+                  </FormField>
+
+                  <FormField label="Supervisor">
+                    <EmployeePicker
+                      value={formData.supervisorID}
+                      onChange={(id) => handleInput("supervisorID", id)}
+                      placeholder="Select supervisor"
                     />
                   </FormField>
 

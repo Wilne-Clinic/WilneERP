@@ -13,18 +13,18 @@ type CreateDepartmentResult = {
 
 export type CreateDepartmentParams = {
   name: string;
-  managerID?: string;
+  headID?: string;
 };
 
 export const createDepartmentAction = async (params: CreateDepartmentParams): Promise<CreateDepartmentResult> => {
-  const { name, managerID } = params;
+  const { name, headID } = params;
 
   const _createdBy = await resolveIdentityID();
   const _version = 0;
   const command = createDepartment({
     payloads: {
       name,
-      managerID: managerID || null,
+      headID: headID || null,
     },
     _createdBy,
     _version,

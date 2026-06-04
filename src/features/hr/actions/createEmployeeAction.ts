@@ -36,7 +36,7 @@ export type CreateEmployeeParams = {
   departmentID?: string;
   position?: string;
   joiningDate?: Date;
-  managerID?: string;
+  supervisorID?: string;
 };
 
 export const createEmployeeAction = async (params: CreateEmployeeParams): Promise<CreateEmployeeResult> => {
@@ -56,7 +56,7 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     departmentID,
     position,
     joiningDate,
-    managerID,
+    supervisorID,
   } = params;
 
   const _createdBy = await resolveIdentityID();
@@ -78,7 +78,7 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
       departmentID: departmentID ?? null,
       position: position ?? null,
       joiningDate: joiningDate ?? null,
-      managerID: managerID ?? null,
+      supervisorID: supervisorID ?? null,
     },
     _createdBy,
     _version,

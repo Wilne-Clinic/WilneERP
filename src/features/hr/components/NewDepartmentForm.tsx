@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { FormField } from "@/components/common/form-field";
 import { Input } from "@/components/ui/input";
+import { EmployeePicker } from "@/features/hr/components/EmployeePicker";
 import { createDepartmentAction, CreateDepartmentParams } from "@/features/hr/actions/createDepartmentAction";
 
 export interface DepartmentFormData {
   name: string;
-  managerID: string;
+  headID: string;
 }
 
 export interface NewDepartmentFormProps {
@@ -27,7 +28,7 @@ export function NewDepartmentForm({
 }: NewDepartmentFormProps) {
   const [formData, setFormData] = useState<DepartmentFormData>({
     name: "",
-    managerID: "",
+    headID: "",
   });
 
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
@@ -59,7 +60,7 @@ export function NewDepartmentForm({
   };
 
   const reset = () => {
-    setFormData({ name: "", managerID: "" });
+    setFormData({ name: "", headID: "" });
     setInvalidFields(new Set());
   };
 
@@ -73,7 +74,7 @@ export function NewDepartmentForm({
     try {
       const params: CreateDepartmentParams = {
         name: formData.name.trim(),
-        managerID: formData.managerID || undefined,
+        headID: formData.headID || undefined,
       };
 
       const result = await createDepartmentAction(params);
@@ -107,12 +108,11 @@ export function NewDepartmentForm({
         />
       </FormField>
 
-      <FormField label="Manager">
-        <Input
-          placeholder="Select manager"
-          value={formData.managerID}
-          onChange={(e) => handleInput("managerID", e.target.value)}
-          disabled
+      <FormField label="Head of Department">
+        <EmployeePicker
+          value={formData.headID}
+          onChange={(id) => handleInput("headID", id)}
+          placeholder="Select head of department"
         />
       </FormField>
     </div>

@@ -20,7 +20,7 @@ interface DepartmentFormData {
 
 export default function NewDepartmentPage() {
   const router = useRouter();
-  const t = toTranslations("hr").pages.departments;
+  const t = toTranslations("hr").pages("departments");
   const c = toCommon();
 
   const [formData, setFormData] = useState<DepartmentFormData>({
@@ -92,7 +92,7 @@ export default function NewDepartmentPage() {
   return (
     <PageContainer>
       <PageEditBar
-        title={t.title()}
+        title={t("title")}
         subtitle={c.actions.new()}
         isSaving={isSaving}
         onBack={() => router.back()}

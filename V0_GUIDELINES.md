@@ -104,8 +104,18 @@ birthdate: transformToDateUTC(formData.birthdate!)
 | Pattern | Use Case |
 |---------|----------|
 | **Full Page** (`/new/page.tsx`) | Complex forms with multiple sections/tabs |
-| **Sheet (right fly-out)** | Quick creation from dropdown "New" option |
-| **Dialog** | Simple confirmations, small forms |
+| **Dialog** | Simple forms (1-3 fields), quick creation from dropdown "New" option |
+
+### Reusable Form Components
+
+Create form components in `features/{module}/components/` that can be used in both pages and dialogs:
+
+```
+features/hr/components/
+├── NewDepartmentForm.tsx      # Shared form logic + UI
+├── NewDepartmentDialog.tsx    # Dialog wrapper for inline create
+└── NewEmployeeForm.tsx        # (future) Shared employee form
+```
 
 ### Select with "New" Option
 - Add `__new__` value at end of options
@@ -159,7 +169,7 @@ src/
 │   │   └── getAllDepartmentsAction.ts
 │   └── components/
 │       ├── NewDepartmentForm.tsx
-│       └── CreateDepartmentSheet.tsx
+│       └── NewDepartmentDialog.tsx
 ├── services/HR/
 │   ├── commands/
 │   ├── events/

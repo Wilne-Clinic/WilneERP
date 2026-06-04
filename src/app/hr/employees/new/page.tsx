@@ -23,7 +23,7 @@ import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction
 import { getAllDepartmentsAction, DepartmentOption } from "@/features/hr/actions/getAllDepartmentsAction";
 import { GenderType, OfficialDocumentType } from "@/services/HR/projections/PersonalProfiles/schema";
 import { transformToDateUTC } from "@/lib/dt";
-import { CreateDepartmentSheet } from "@/features/hr/components/CreateDepartmentSheet";
+import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { Plus } from "lucide-react";
 
 interface EmployeeFormData {
@@ -447,7 +447,7 @@ export default function NewEmployeePage() {
         </div>
       </PageContent>
 
-      <CreateDepartmentSheet
+      <NewDepartmentDialog
         open={showCreateDepartment}
         onOpenChange={setShowCreateDepartment}
         onCreated={(newDept) => {

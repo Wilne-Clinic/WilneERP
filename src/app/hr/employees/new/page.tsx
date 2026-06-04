@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { PageEditBar } from "@/components/core/page-edit-bar";
@@ -15,18 +15,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { PageContainer } from "@/components/core/page-container";
 import { PageContent } from "@/components/core/page-content";
 import { DatePicker } from "@/components/common/date-picker";
 import { toCommon } from "@/lib/i18n/toCommon";
+import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
+import { getAllDepartmentsAction, DepartmentOption } from "@/features/hr/actions/getAllDepartmentsAction";
+import { GenderType, OfficialDocumentType } from "@/services/HR/projections/PersonalProfiles/schema";
+import { transformToDateUTC } from "@/lib/dt";
+import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
+import { Plus } from "lucide-react";
 
 interface EmployeeFormData {
   // Personal
@@ -79,16 +77,116 @@ export default function NewEmployeePage() {
     country: "",
   });
 
+  const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
+  const [activeTab, setActiveTab] = useState("personal");
+  const [isSaving, setIsSaving] = useState(false);
+  const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+  const [showCreateDepartment, setShowCreateDepartment] = useState(false);
+
+  // Load departments on mount
+  useEffect(() => {
+    getAllDepartmentsAction().then(setDepartments);
+  }, []);
+
   const handleInput = (field: keyof EmployeeFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleDate = (field: keyof EmployeeFormData, date: Date | undefined) => {
-    setFormData((prev) => ({ ...prev, [field]: date ?? null }));
+    setFormData((prev) => ({ ...prev, [field]: date }));
+    // Clear invalid state when user fills the field
+    if (date) {
+      setInvalidFields((prev) => {
+        const next = new Set(prev);
+        next.delete(field);
+        return next;
+      });
+    }
+  };
+
+  const requiredFields = [
+    "firstName",
+    "displayName",
+    "gender",
+    "birthdate",
+    "documentType",
+    "documentID",
+    "documentExpiry",
+    "email",
+    "joiningDate",
+  ] as const;
+
+  const validate = (): boolean => {
+    const invalid = new Set<string>();
+
+    requiredFields.forEach((field) => {
+      const value = formData[field];
+      if (!value || (typeof value === "string" && !value.trim())) {
+        invalid.add(field);
+      }
+    });
+
+    if (invalid.size > 0) {
+      setInvalidFields(invalid);
+
+      // Switch to tab with first invalid field
+      if (invalid.has("firstName") || invalid.has("displayName") || invalid.has("gender") || invalid.has("birthdate") || invalid.has("documentType") || invalid.has("documentID") || invalid.has("documentExpiry") || invalid.has("email")) {
+        setActiveTab("personal");
+      } else if (invalid.has("joiningDate")) {
+        setActiveTab("work");
+      }
+
+      return false;
+    }
+
+    return true;
   };
 
   const handleSave = async () => {
-    // TODO: Step 2 — validation + server action
+    if (!validate()) {
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      // Build address object (undefined if all fields empty)
+      const address = formData.street || formData.city || formData.state || formData.postal || formData.country
+        ? {
+            street: formData.street,
+            city: formData.city,
+            state: formData.state,
+            postal: formData.postal,
+            country: formData.country,
+          }
+        : undefined;
+
+      const result = await createEmployeeAction({
+        firstname: formData.firstName,
+        lastname: formData.lastName,
+        name: formData.displayName,
+        gender: formData.gender as GenderType,
+        birthdate: transformToDateUTC(formData.birthdate!),
+        email: formData.email,
+        mobile: formData.mobile,
+        officialDocumentType: formData.documentType as OfficialDocumentType,
+        officialDocumentID: formData.documentID,
+        officialDocumentExpiry: transformToDateUTC(formData.documentExpiry!),
+        departmentID: formData.departmentID || undefined,
+        position: formData.position || undefined,
+        joiningDate: formData.joiningDate ? transformToDateUTC(formData.joiningDate) : undefined,
+        address,
+      });
+
+      if (result.success) {
+        router.push(`/hr/employees/${result._id}`);
+      } else {
+        // TODO: handle error (show toast or notification)
+        console.error("Failed to create employee");
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -96,7 +194,7 @@ export default function NewEmployeePage() {
       <PageEditBar
         title={t("title")}
         subtitle={c.actions.new()}
-        isSaving={false}
+        isSaving={isSaving}
         onBack={() => router.back()}
         onSave={handleSave}
         onDiscard={() => router.push("/hr/employees")}
@@ -104,10 +202,14 @@ export default function NewEmployeePage() {
 
       <PageContent>
         <div className="mx-auto max-w-3xl p-4 md:p-6">
-          <Tabs defaultValue="personal" className="w-full gap-3">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full gap-3">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="personal">Personal</TabsTrigger>
-              <TabsTrigger value="work">Work</TabsTrigger>
+              <TabsTrigger value="personal" className={invalidFields.has("firstName") || invalidFields.has("displayName") || invalidFields.has("gender") || invalidFields.has("birthdate") || invalidFields.has("documentType") || invalidFields.has("documentID") || invalidFields.has("documentExpiry") || invalidFields.has("email") ? "data-[state=active]:text-destructive" : ""}>
+                Personal
+              </TabsTrigger>
+              <TabsTrigger value="work" className={invalidFields.has("joiningDate") ? "data-[state=active]:text-destructive" : ""}>
+                Work
+              </TabsTrigger>
             </TabsList>
 
             {/* ── Personal Tab ── */}
@@ -116,9 +218,10 @@ export default function NewEmployeePage() {
               <FormSection title="Personal Information">
                 {/* 2-col on md+, 1-col on mobile */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <FormField label="First Name" required>
+                  <FormField label="First Name" required invalid={invalidFields.has("firstName")}>
                     <Input
                       placeholder="First name"
+                      aria-invalid={invalidFields.has("firstName")}
                       value={formData.firstName}
                       onChange={(e) => handleInput("firstName", e.target.value)}
                     />
@@ -134,23 +237,24 @@ export default function NewEmployeePage() {
 
                   {/* Display Name spans full width */}
                   <div className="md:col-span-2">
-                    <FormField label="Display Name" required>
+                    <FormField label="Display Name" required invalid={invalidFields.has("displayName")}>
                       <Input
                         placeholder="Display name"
+                        aria-invalid={invalidFields.has("displayName")}
                         value={formData.displayName}
                         onChange={(e) => handleInput("displayName", e.target.value)}
                       />
                     </FormField>
                   </div>
 
-                  <FormField label="Gender">
+                  <FormField label="Gender" required invalid={invalidFields.has("gender")}>
                     <Select
                       value={formData.gender}
                       onValueChange={(v) => {
                         if (v) handleInput("gender", v);
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-invalid={invalidFields.has("gender")}>
                         <SelectValue placeholder="Select gender" />
                       </SelectTrigger>
                       <SelectContent>
@@ -161,19 +265,21 @@ export default function NewEmployeePage() {
                     </Select>
                   </FormField>
 
-                  <FormField label="Birthdate" required>
+                  <FormField label="Birthdate" required invalid={invalidFields.has("birthdate")}>
                     <DatePicker
                       date={formData.birthdate}
                       onChange={(d) => handleDate("birthdate", d)}
                       placeholder="Select birthday"
+                      invalid={invalidFields.has("birthdate")}
                       className="w-full md:w-36"
                     />
                   </FormField>
 
-                  <FormField label="Email" required>
+                  <FormField label="Email" required invalid={invalidFields.has("email")}>
                     <Input
                       type="email"
                       placeholder="Email address"
+                      aria-invalid={invalidFields.has("email")}
                       value={formData.email}
                       onChange={(e) => handleInput("email", e.target.value)}
                     />
@@ -192,7 +298,7 @@ export default function NewEmployeePage() {
 
               <FormSection title="Official Document">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <FormField label="Document Type" required>
+                  <FormField label="Document Type" required invalid={invalidFields.has("documentType")}>
                     <Select
                       value={formData.documentType}
                       onValueChange={(v) => {
@@ -200,7 +306,7 @@ export default function NewEmployeePage() {
                           handleInput("documentType", v)
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-invalid={invalidFields.has("documentType")}>
                         <SelectValue placeholder="Select document type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -210,19 +316,21 @@ export default function NewEmployeePage() {
                     </Select>
                   </FormField>
 
-                  <FormField label="Expiry Date" required>
+                  <FormField label="Expiry Date" required invalid={invalidFields.has("documentExpiry")}>
                     <DatePicker
                       date={formData.documentExpiry}
                       onChange={(d) => handleDate("documentExpiry", d)}
                       placeholder="Select expiry date"
+                      invalid={invalidFields.has("documentExpiry")}
                       className="w-full md:w-36"
                     />
                   </FormField>
 
                   <div className="md:col-span-2">
-                    <FormField label="Document ID" required>
+                    <FormField label="Document ID" required invalid={invalidFields.has("documentID")}>
                       <Input
                         placeholder="1-XXX-XXXX-XX-X"
+                        aria-invalid={invalidFields.has("documentID")}
                         value={formData.documentID}
                         onChange={(e) => handleInput("documentID", e.target.value)}
                       />
@@ -287,26 +395,38 @@ export default function NewEmployeePage() {
                     <Select
                       value={formData.departmentID}
                       onValueChange={(v) => {
-                        if (v)
-                          handleInput("departmentID", v)
+                        if (v === "__new__") {
+                          setShowCreateDepartment(true);
+                        } else if (v) {
+                          handleInput("departmentID", v);
+                        }
                       }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select department" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="dept-1">Administration</SelectItem>
-                        <SelectItem value="dept-2">Management</SelectItem>
-                        <SelectItem value="dept-3">Research &amp; Development</SelectItem>
+                        {departments.map((dept) => (
+                          <SelectItem key={dept._id} value={dept._id}>
+                            {dept.name}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="__new__" className="text-primary">
+                          <span className="flex items-center gap-1">
+                            <Plus className="size-3" />
+                            New
+                          </span>
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </FormField>
 
-                  <FormField label="Joining Date">
+                  <FormField label="Joining Date" required invalid={invalidFields.has("joiningDate")}>
                     <DatePicker
                       date={formData.joiningDate}
                       onChange={(d) => handleDate("joiningDate", d)}
                       placeholder="Pick joining date"
+                      invalid={invalidFields.has("joiningDate")}
                     />
                   </FormField>
 
@@ -326,6 +446,15 @@ export default function NewEmployeePage() {
           </Tabs>
         </div>
       </PageContent>
+
+      <NewDepartmentDialog
+        open={showCreateDepartment}
+        onOpenChange={setShowCreateDepartment}
+        onCreated={(newDept) => {
+          setDepartments((prev) => [...prev, newDept]);
+          handleInput("departmentID", newDept._id);
+        }}
+      />
     </PageContainer>
   );
 }

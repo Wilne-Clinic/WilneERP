@@ -11,9 +11,9 @@ export type MaritalStatus = typeof MARITAL_STATUS[number];
 export interface IPersonalProfile {
   _id: string;
 
-  firstname: string;
-  lastname: string | null;
   name: string;
+  firstname: string | null;
+  lastname: string | null;
   birthdate: Date | null;
   gender: GenderType | null;
   marital: MaritalStatus | null;

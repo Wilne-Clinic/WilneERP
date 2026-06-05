@@ -144,12 +144,12 @@ export default function NewEmployeePage() {
       // Build address object (undefined if all fields empty)
       const address = formData.street || formData.city || formData.state || formData.postal || formData.country
         ? {
-          street: formData.street,
-          city: formData.city,
-          state: formData.state,
-          postal: formData.postal,
-          country: formData.country,
-        }
+            street: formData.street,
+            city: formData.city,
+            state: formData.state,
+            postal: formData.postal,
+            country: formData.country,
+          }
         : undefined;
 
       const result = await createEmployeeAction({
@@ -210,27 +210,6 @@ export default function NewEmployeePage() {
             {/* ── Personal Tab ── */}
             <TabsContent value="personal" className="space-y-6 pt-4">
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label="Display Name" required invalid={invalidFields.has("displayName")}>
-                  <Input
-                    placeholder="Display name"
-                    aria-invalid={invalidFields.has("displayName")}
-                    value={formData.displayName}
-                    onChange={(e) => handleInput("displayName", e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Email" required invalid={invalidFields.has("email")}>
-                  <Input
-                    type="email"
-                    placeholder="Email address"
-                    aria-invalid={invalidFields.has("email")}
-                    value={formData.email}
-                    onChange={(e) => handleInput("email", e.target.value)}
-                  />
-                </FormField>
-              </div>
-
               <FormSection title="Personal Information">
                 {/* 2-col on md+, 1-col on mobile */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -250,6 +229,18 @@ export default function NewEmployeePage() {
                     />
                   </FormField>
 
+                  {/* Display Name spans full width */}
+                  <div className="md:col-span-2">
+                    <FormField label="Display Name" required invalid={invalidFields.has("displayName")}>
+                      <Input
+                        placeholder="Display name"
+                        aria-invalid={invalidFields.has("displayName")}
+                        value={formData.displayName}
+                        onChange={(e) => handleInput("displayName", e.target.value)}
+                      />
+                    </FormField>
+                  </div>
+
                   <FormField label="Gender">
                     <Select
                       value={formData.gender}
@@ -266,15 +257,6 @@ export default function NewEmployeePage() {
                         ))}
                       </SelectContent>
                     </Select>
-                  </FormField>
-
-                  <FormField label="Birthdate">
-                    <DatePicker
-                      date={formData.birthdate}
-                      onChange={(d) => handleDate("birthdate", d)}
-                      placeholder="Select birthday"
-                      className="w-full md:w-36"
-                    />
                   </FormField>
 
                   <FormField label="Marital Status">
@@ -295,10 +277,29 @@ export default function NewEmployeePage() {
                     </Select>
                   </FormField>
 
+                  <FormField label="Birthdate">
+                    <DatePicker
+                      date={formData.birthdate}
+                      onChange={(d) => handleDate("birthdate", d)}
+                      placeholder="Select birthday"
+                      className="w-full md:w-36"
+                    />
+                  </FormField>
+
+                  <FormField label="Email" required invalid={invalidFields.has("email")}>
+                    <Input
+                      type="email"
+                      placeholder="Email address"
+                      aria-invalid={invalidFields.has("email")}
+                      value={formData.email}
+                      onChange={(e) => handleInput("email", e.target.value)}
+                    />
+                  </FormField>
+
                   <FormField label="Mobile">
                     <Input
                       type="tel"
-                      placeholder="Mobile number"
+                      placeholder="0812345678"
                       value={formData.mobile}
                       onChange={(e) => handleInput("mobile", e.target.value)}
                     />
@@ -306,33 +307,33 @@ export default function NewEmployeePage() {
                 </div>
               </FormSection>
 
-              <FormSection title="Identification">
+              <FormSection title="Identity">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="md:col-span-2">
-                    <FormField label="Nationality">
-                      <Input
-                        placeholder="Nationality"
-                        value={formData.nationality}
-                        onChange={(e) => handleInput("nationality", e.target.value)}
-                      />
-                    </FormField>
-                  </div>
+                  <FormField label="Nationality">
+                    <Input
+                      placeholder="e.g. Thai"
+                      value={formData.nationality}
+                      onChange={(e) => handleInput("nationality", e.target.value)}
+                    />
+                  </FormField>
 
                   <FormField label="Citizen ID">
                     <Input
-                      placeholder="Citizen ID"
+                      placeholder="1-XXXX-XXXXX-XX-X"
                       value={formData.citizenID}
                       onChange={(e) => handleInput("citizenID", e.target.value)}
                     />
                   </FormField>
 
-                  <FormField label="Passport">
-                    <Input
-                      placeholder="Passport number"
-                      value={formData.passport}
-                      onChange={(e) => handleInput("passport", e.target.value)}
-                    />
-                  </FormField>
+                  <div className="md:col-span-2">
+                    <FormField label="Passport">
+                      <Input
+                        placeholder="Passport number"
+                        value={formData.passport}
+                        onChange={(e) => handleInput("passport", e.target.value)}
+                      />
+                    </FormField>
+                  </div>
                 </div>
               </FormSection>
 
@@ -388,23 +389,6 @@ export default function NewEmployeePage() {
 
               <FormSection title="Work Information">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <FormField label="Position">
-                    <Input
-                      placeholder="Position"
-                      value={formData.position}
-                      onChange={(e) => handleInput("position", e.target.value)}
-                    />
-                  </FormField>
-
-                  <FormField label="Joining Date">
-                    <DatePicker
-                      date={formData.joiningDate}
-                      onChange={(d) => handleDate("joiningDate", d)}
-                      placeholder="Select joining date"
-                      className="w-full md:w-36"
-                    />
-                  </FormField>
-
                   <FormField label="Department">
                     <Select
                       value={formData.departmentID}
@@ -435,6 +419,14 @@ export default function NewEmployeePage() {
                     </Select>
                   </FormField>
 
+                  <FormField label="Joining Date">
+                    <DatePicker
+                      date={formData.joiningDate}
+                      onChange={(d) => handleDate("joiningDate", d)}
+                      placeholder="Pick joining date"
+                    />
+                  </FormField>
+
                   <FormField label="Supervisor">
                     <EmployeeSelect
                       value={formData.supervisorID}
@@ -442,6 +434,16 @@ export default function NewEmployeePage() {
                       placeholder="Select supervisor"
                     />
                   </FormField>
+
+                  <div className="md:col-span-2">
+                    <FormField label="Position">
+                      <Input
+                        placeholder="e.g. Software Engineer"
+                        value={formData.position}
+                        onChange={(e) => handleInput("position", e.target.value)}
+                      />
+                    </FormField>
+                  </div>
                 </div>
               </FormSection>
 

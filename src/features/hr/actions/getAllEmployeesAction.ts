@@ -1,9 +1,10 @@
 "use server";
 
-import { listPersonalProfiles } from "@/services/HR/projections/PersonalProfiles/qr/listPersonalProfiles";
+import { listEmployees } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
+export type { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 
 export const getAllEmployeesAction = async () => {
-  const personals = await listPersonalProfiles();
+  const list = await listEmployees();
 
-  return personals;
+  return list;
 };

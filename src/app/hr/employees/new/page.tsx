@@ -20,12 +20,13 @@ import { PageContent } from "@/components/core/page-content";
 import { DatePicker } from "@/components/common/date-picker";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
-import { getAllDepartmentsAction, DepartmentOption } from "@/features/hr/actions/getAllDepartmentsAction";
+import { getAllDepartmentsAction } from "@/features/hr/actions/getAllDepartmentsAction";
 import { GenderType, MaritalStatus, GENDER_TYPES, MARITAL_STATUS } from "@/services/HR/projections/PersonalProfiles/schema";
 import { transformToDateUTC } from "@/lib/dt";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
-import { EmployeePicker } from "@/features/hr/components/EmployeePicker";
+import { EmployeeSelect} from "@/features/hr/components/EmployeeSelect";
 import { Plus } from "lucide-react";
+import { IDepartment } from "@/services/HR/projections/Departments/schema";
 
 interface EmployeeFormData {
   // Personal
@@ -85,7 +86,7 @@ export default function NewEmployeePage() {
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("personal");
   const [isSaving, setIsSaving] = useState(false);
-  const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+  const [departments, setDepartments] = useState<IDepartment[]>([]);
   const [showCreateDepartment, setShowCreateDepartment] = useState(false);
 
   // Load departments on mount
@@ -435,7 +436,7 @@ export default function NewEmployeePage() {
                   </FormField>
 
                   <FormField label="Supervisor">
-                    <EmployeePicker
+                    <EmployeeSelect
                       value={formData.supervisorID}
                       onChange={(id) => handleInput("supervisorID", id)}
                       placeholder="Select supervisor"

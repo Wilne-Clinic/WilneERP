@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FormField } from "@/components/common/form-field";
 import { Input } from "@/components/ui/input";
-import { EmployeePicker } from "@/features/hr/components/EmployeePicker";
+import { EmployeeSelect } from "@/features/hr/components/EmployeeSelect";
 import { createDepartmentAction, CreateDepartmentParams } from "@/features/hr/actions/createDepartmentAction";
 
 export interface DepartmentFormData {
@@ -30,7 +30,6 @@ export function NewDepartmentForm({
     name: "",
     headID: "",
   });
-
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
 
   const handleInput = (field: keyof DepartmentFormData, value: string) => {
@@ -109,7 +108,7 @@ export function NewDepartmentForm({
       </FormField>
 
       <FormField label="Head of Department">
-        <EmployeePicker
+        <EmployeeSelect
           value={formData.headID}
           onChange={(id) => handleInput("headID", id)}
           placeholder="Select head of department"

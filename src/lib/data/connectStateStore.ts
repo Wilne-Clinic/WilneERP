@@ -36,7 +36,7 @@ const StateStoreInitializers: Record<string, (col: Collection<any>) => Promise<v
   },
 };
 
-const connectStateStoreDB = async (): Promise<Db> => {
+export const connectStateStoreDB = async (): Promise<Db> => {
   const dbName = process.env.STATESTORE_NAME as string;
 
   if (!dbName) {

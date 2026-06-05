@@ -387,6 +387,23 @@ export default function NewEmployeePage() {
 
               <FormSection title="Work Information">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <FormField label="Position">
+                    <Input
+                      placeholder="Position"
+                      value={formData.position}
+                      onChange={(e) => handleInput("position", e.target.value)}
+                    />
+                  </FormField>
+
+                  <FormField label="Joining Date">
+                    <DatePicker
+                      date={formData.joiningDate}
+                      onChange={(d) => handleDate("joiningDate", d)}
+                      placeholder="Select joining date"
+                      className="w-full md:w-36"
+                    />
+                  </FormField>
+
                   <FormField label="Department">
                     <Select
                       value={formData.departmentID}
@@ -417,15 +434,6 @@ export default function NewEmployeePage() {
                     </Select>
                   </FormField>
 
-                  <FormField label="Joining Date">
-                    <DatePicker
-                      date={formData.joiningDate}
-                      onChange={(d) => handleDate("joiningDate", d)}
-                      placeholder="Select joining date"
-                      className="w-full md:w-36"
-                    />
-                  </FormField>
-
                   <FormField label="Supervisor">
                     <EmployeePicker
                       value={formData.supervisorID}
@@ -433,16 +441,6 @@ export default function NewEmployeePage() {
                       placeholder="Select supervisor"
                     />
                   </FormField>
-
-                  <div className="md:col-span-2">
-                    <FormField label="Position">
-                      <Input
-                        placeholder="Position"
-                        value={formData.position}
-                        onChange={(e) => handleInput("position", e.target.value)}
-                      />
-                    </FormField>
-                  </div>
                 </div>
               </FormSection>
 

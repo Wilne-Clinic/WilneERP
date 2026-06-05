@@ -32,7 +32,7 @@ export const PageEditBar = ({
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
-      <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
+      <div className="grid w-full grid-cols-6 items-center gap-2 px-3">
         <div className="col-span-3 flex items-center gap-1.5 min-w-0">
           <Button
             variant="ghost"
@@ -57,6 +57,16 @@ export const PageEditBar = ({
           {children}
           <div className="flex items-center gap-1">
             <Button
+              variant="outline"
+              size="lg"
+              disabled={isSaving}
+              className="shrink-0 min-w-15 px-2"
+              onClick={onDiscard}
+            >
+              {c.actions.discard()}
+            </Button>
+
+            <Button
               variant="default"
               size="lg"
               disabled={isSaving}
@@ -69,16 +79,6 @@ export const PageEditBar = ({
                   {c.actions.processing()}
                 </>
               ) : c.actions.save()}
-            </Button>
-
-            <Button
-              variant="outline"
-              size="lg"
-              disabled={isSaving}
-              className="shrink-0 min-w-15 px-2"
-              onClick={onDiscard}
-            >
-              {c.actions.discard()}
             </Button>
           </div>
         </div>

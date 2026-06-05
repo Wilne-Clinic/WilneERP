@@ -1,9 +1,13 @@
 "use server";
 
-import { listPersonalProfiles } from "@/services/HR/projections/PersonalProfiles/qr/listPersonalProfiles";
+import { getAllEmployees } from "@/services/HR/projections/PersonalProfiles/qr/getAllEmployees";
 
-export const getAllEmployeesAction = async () => {
-  const personals = await listPersonalProfiles();
+export type EmployeeOption = {
+  _id: string;
+  name: string;
+};
 
-  return personals;
+export const getAllEmployeesAction = async (): Promise<EmployeeOption[]> => {
+  const employees = await getAllEmployees();
+  return employees.map((e) => ({ _id: e._id, name: e.name }));
 };

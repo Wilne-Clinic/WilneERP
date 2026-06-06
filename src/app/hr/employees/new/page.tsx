@@ -207,7 +207,7 @@ export default function NewEmployeePage() {
             </TabsList>
 
             {/* ── Personal Tab ── */}
-            <TabsContent value="personal" className="space-y-6 pt-4">
+            <TabsContent value="personal" className="space-y-8 pt-4">
 
               <FormSection title="Personal Information">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -304,7 +304,7 @@ export default function NewEmployeePage() {
                 </div>
               </FormSection>
 
-              <FormSection title="Identity">
+              <FormSection title="Identification">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormField label="Nationality">
                     <Input
@@ -382,7 +382,7 @@ export default function NewEmployeePage() {
             </TabsContent>
 
             {/* ── Work Tab ── */}
-            <TabsContent value="work" className="space-y-6 pt-4">
+            <TabsContent value="work" className="space-y-8 pt-4">
 
               <FormSection title="Work Information">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

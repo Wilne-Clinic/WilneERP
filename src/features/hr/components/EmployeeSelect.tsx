@@ -29,9 +29,7 @@ export function EmployeeSelect({
     getAllEmployeesAction().then(setEmployees);
   }, []);
 
-  const options = excludeID
-    ? employees.filter((e) => excludeID.includes(e._id))
-    : employees;
+  const options = employees.filter((e) => !excludeID.includes(e._id));
 
   return (
     <Select

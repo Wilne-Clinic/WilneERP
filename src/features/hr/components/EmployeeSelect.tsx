@@ -8,30 +8,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getAllEmployeesAction, EmployeeOption } from "@/features/hr/actions/getAllEmployeesAction";
+import { getAllEmployeesAction, IEmployeesListItem } from "@/features/hr/actions/getAllEmployeesAction";
 
-export interface EmployeePickerProps {
+export interface EmployeeSelectProps {
   value: string;
   onChange: (employeeID: string) => void;
   placeholder?: string;
-  /** Optionally exclude an employee from the list (e.g. self) */
-  excludeID?: string;
+  excludeID?: string[];
 }
 
-export function EmployeePicker({
+export function EmployeeSelect({
   value,
   onChange,
   placeholder = "Select employee",
-  excludeID,
-}: EmployeePickerProps) {
-  const [employees, setEmployees] = useState<EmployeeOption[]>([]);
+  excludeID = [],
+}: EmployeeSelectProps) {
+  const [employees, setEmployees] = useState<IEmployeesListItem[]>([]);
 
   useEffect(() => {
     getAllEmployeesAction().then(setEmployees);
   }, []);
 
   const options = excludeID
-    ? employees.filter((e) => e._id !== excludeID)
+    ? employees.filter((e) => excludeID.includes(e._id))
     : employees;
 
   return (
@@ -45,9 +44,12 @@ export function EmployeePicker({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {options.map((emp) => (
-          <SelectItem key={emp._id} value={emp._id}>
-            {emp.name}
+        {options.map((each) => (
+          <SelectItem
+            key={each._id}
+            value={each._id}
+          >
+            {each.name}
           </SelectItem>
         ))}
       </SelectContent>

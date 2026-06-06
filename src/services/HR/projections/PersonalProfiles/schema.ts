@@ -5,7 +5,7 @@ export const StateType = "PersonalProfiles";
 export const GENDER_TYPES = ["Male", "Female", "Others"] as const;
 export type GenderType = typeof GENDER_TYPES[number];
 
-export const MARITAL_STATUS = ["Single", "Married", "Widower", "Divorced"] as const;
+export const MARITAL_STATUS = ["Single", "Married", "Widowed", "Divorced"] as const;
 export type MaritalStatus = typeof MARITAL_STATUS[number];
 
 export interface IPersonalProfile {

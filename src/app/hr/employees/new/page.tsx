@@ -24,7 +24,7 @@ import { getAllDepartmentsAction } from "@/features/hr/actions/getAllDepartments
 import { GenderType, MaritalStatus, GENDER_TYPES, MARITAL_STATUS } from "@/services/HR/projections/PersonalProfiles/schema";
 import { transformToDateUTC } from "@/lib/dt";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
-import { EmployeeSelect} from "@/features/hr/components/EmployeeSelect";
+import { EmployeeSelect } from "@/features/hr/components/EmployeeSelect";
 import { Plus } from "lucide-react";
 import { IDepartment } from "@/services/HR/projections/Departments/schema";
 
@@ -144,12 +144,12 @@ export default function NewEmployeePage() {
       // Build address object (undefined if all fields empty)
       const address = formData.street || formData.city || formData.state || formData.postal || formData.country
         ? {
-            street: formData.street,
-            city: formData.city,
-            state: formData.state,
-            postal: formData.postal,
-            country: formData.country,
-          }
+          street: formData.street,
+          city: formData.city,
+          state: formData.state,
+          postal: formData.postal,
+          country: formData.country,
+        }
         : undefined;
 
       const result = await createEmployeeAction({
@@ -194,7 +194,6 @@ export default function NewEmployeePage() {
         onSave={handleSave}
         onDiscard={() => router.push("/hr/employees")}
       />
-
       <PageContent>
         <div className="mx-auto max-w-3xl p-4 md:p-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full gap-3">
@@ -211,7 +210,6 @@ export default function NewEmployeePage() {
             <TabsContent value="personal" className="space-y-6 pt-4">
 
               <FormSection title="Personal Information">
-                {/* 2-col on md+, 1-col on mobile */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormField label="First Name">
                     <Input
@@ -229,7 +227,6 @@ export default function NewEmployeePage() {
                     />
                   </FormField>
 
-                  {/* Display Name spans full width */}
                   <div className="md:col-span-2">
                     <FormField label="Display Name" required invalid={invalidFields.has("displayName")}>
                       <Input
@@ -311,7 +308,7 @@ export default function NewEmployeePage() {
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormField label="Nationality">
                     <Input
-                      placeholder="e.g. Thai"
+                      placeholder="Nationality"
                       value={formData.nationality}
                       onChange={(e) => handleInput("nationality", e.target.value)}
                     />
@@ -319,7 +316,7 @@ export default function NewEmployeePage() {
 
                   <FormField label="Citizen ID">
                     <Input
-                      placeholder="1-XXXX-XXXXX-XX-X"
+                      placeholder="Citizen ID"
                       value={formData.citizenID}
                       onChange={(e) => handleInput("citizenID", e.target.value)}
                     />
@@ -389,6 +386,23 @@ export default function NewEmployeePage() {
 
               <FormSection title="Work Information">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <FormField label="Position">
+                    <Input
+                      value={formData.position}
+                      onChange={(e) => handleInput("position", e.target.value)}
+                      placeholder="Position"
+                    />
+                  </FormField>
+
+                  <FormField label="Joining Date">
+                    <DatePicker
+                      date={formData.joiningDate}
+                      onChange={(d) => handleDate("joiningDate", d)}
+                      placeholder="Select joining date"
+                      className="w-full md:w-36"
+                    />
+                  </FormField>
+
                   <FormField label="Department">
                     <Select
                       value={formData.departmentID}
@@ -419,14 +433,6 @@ export default function NewEmployeePage() {
                     </Select>
                   </FormField>
 
-                  <FormField label="Joining Date">
-                    <DatePicker
-                      date={formData.joiningDate}
-                      onChange={(d) => handleDate("joiningDate", d)}
-                      placeholder="Pick joining date"
-                    />
-                  </FormField>
-
                   <FormField label="Supervisor">
                     <EmployeeSelect
                       value={formData.supervisorID}
@@ -434,16 +440,6 @@ export default function NewEmployeePage() {
                       placeholder="Select supervisor"
                     />
                   </FormField>
-
-                  <div className="md:col-span-2">
-                    <FormField label="Position">
-                      <Input
-                        placeholder="e.g. Software Engineer"
-                        value={formData.position}
-                        onChange={(e) => handleInput("position", e.target.value)}
-                      />
-                    </FormField>
-                  </div>
                 </div>
               </FormSection>
 
@@ -456,7 +452,7 @@ export default function NewEmployeePage() {
         open={showCreateDepartment}
         onOpenChange={setShowCreateDepartment}
         onCreated={(newDept) => {
-          setDepartments((prev) => [...prev, newDept]);
+          // setDepartments((prev) => [...prev, newDept]);
           handleInput("departmentID", newDept._id);
         }}
       />

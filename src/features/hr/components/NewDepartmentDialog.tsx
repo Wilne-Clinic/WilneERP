@@ -11,11 +11,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { NewDepartmentForm } from "./NewDepartmentForm";
 import { toCommon } from "@/lib/i18n/toCommon";
+import { IDepartment } from "../actions/getAllDepartmentsAction";
 
 interface NewDepartmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreated?: (department: { _id: string; name: string }) => void;
+  onCreated?: (department: { _id: string; }) => void;
 }
 
 export function NewDepartmentDialog({
@@ -67,7 +68,7 @@ export function NewDepartmentDialog({
             {c.actions.discard()}
           </Button>
           <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? c.actions.saving() : c.actions.save()}
+            {isSaving ? c.actions.processing() : c.actions.save()}
           </Button>
         </DialogFooter>
       </DialogContent>

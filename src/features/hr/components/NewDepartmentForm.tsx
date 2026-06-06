@@ -33,7 +33,10 @@ export function NewDepartmentForm({
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
 
   const handleInput = (field: keyof DepartmentFormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value
+    }));
     if (value.trim()) {
       setInvalidFields((prev) => {
         const next = new Set(prev);

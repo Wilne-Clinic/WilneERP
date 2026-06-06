@@ -11,12 +11,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { NewDepartmentForm } from "./NewDepartmentForm";
 import { toCommon } from "@/lib/i18n/toCommon";
-import { IDepartment } from "../actions/getAllDepartmentsAction";
 
 interface NewDepartmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreated?: (department: { _id: string; }) => void;
+  onCreated?: (department: { _id: string; name: string; }) => void;
 }
 
 export function NewDepartmentDialog({

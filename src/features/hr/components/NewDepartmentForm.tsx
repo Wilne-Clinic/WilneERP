@@ -14,9 +14,9 @@ export interface DepartmentFormData {
 export interface NewDepartmentFormProps {
   onSaveStart?: () => void;
   onSaveEnd?: () => void;
-  onSuccess?: (result: { _id: string; name: string }) => void;
+  onSuccess?: (result: { _id: string; name: string; }) => void;
   onError?: () => void;
-  formRef?: React.MutableRefObject<{ save: () => Promise<boolean>; reset: () => void } | null>;
+  formRef?: React.RefObject<{ save: () => Promise<boolean>; reset: () => void; } | null>;
 }
 
 export function NewDepartmentForm({
@@ -102,9 +102,9 @@ export function NewDepartmentForm({
     <div className="flex flex-col gap-4">
       <FormField label="Name" required invalid={invalidFields.has("name")}>
         <Input
-          placeholder="Department name"
-          aria-invalid={invalidFields.has("name")}
           value={formData.name}
+          aria-invalid={invalidFields.has("name")}
+          placeholder="Department name"
           onChange={(e) => handleInput("name", e.target.value)}
           autoFocus
         />
@@ -113,8 +113,9 @@ export function NewDepartmentForm({
       <FormField label="Head of Department">
         <EmployeeSelect
           value={formData.headID}
-          onChange={(id) => handleInput("headID", id)}
           placeholder="Select head of department"
+          onChange={(id) => handleInput("headID", id)}
+          className="min-w-32"
         />
       </FormField>
     </div>

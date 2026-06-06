@@ -8,13 +8,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getAllEmployeesAction, IEmployeesListItem } from "@/features/hr/actions/getAllEmployeesAction";
+import { getAllEmployeesAction } from "@/features/hr/actions/getAllEmployeesAction";
 
 export interface EmployeeSelectProps {
   value: string;
   onChange: (employeeID: string) => void;
   placeholder?: string;
   excludeID?: string[];
+  className?: string;
 }
 
 export function EmployeeSelect({
@@ -22,24 +23,32 @@ export function EmployeeSelect({
   onChange,
   placeholder = "Select employee",
   excludeID = [],
+  className
 }: EmployeeSelectProps) {
-  const [employees, setEmployees] = useState<IEmployeesListItem[]>([]);
+  const [list, setList] = useState<{ _id: string; name: string; }[]>([]);
 
   useEffect(() => {
-    getAllEmployeesAction().then(setEmployees);
+    getAllEmployeesAction().then((vals) => {
+      setList(vals.map(({ _id, name }) => ({ _id, name })))
+    });
   }, []);
 
-  const options = employees.filter((e) => !excludeID.includes(e._id));
+  const options = list.filter((e) => !excludeID.includes(e._id));
+  const isEmpty = options.length === 0;
 
   return (
     <Select
       value={value}
+      disabled={isEmpty}
       onValueChange={(v) => {
         if (v) onChange(v);
       }}
     >
       <SelectTrigger>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue
+          className={className}
+          placeholder={isEmpty ? "None" : placeholder}
+        />
       </SelectTrigger>
       <SelectContent>
         {options.map((each) => (

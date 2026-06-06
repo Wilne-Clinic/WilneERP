@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { PageEditBar } from "@/components/core/page-edit-bar";
 import { FormSection } from "@/components/common/form-section";
@@ -25,8 +26,6 @@ import { GenderType, MaritalStatus, GENDER_TYPES, MARITAL_STATUS } from "@/servi
 import { transformToDateUTC } from "@/lib/dt";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "@/features/hr/components/EmployeeSelect";
-import { Plus } from "lucide-react";
-import { IDepartment } from "@/services/HR/projections/Departments/schema";
 
 interface EmployeeFormData {
   // Personal
@@ -86,7 +85,7 @@ export default function NewEmployeePage() {
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("personal");
   const [isSaving, setIsSaving] = useState(false);
-  const [departments, setDepartments] = useState<IDepartment[]>([]);
+  const [departments, setDepartments] = useState<{ _id: string; name: string; }[]>([]);
   const [showCreateDepartment, setShowCreateDepartment] = useState(false);
 
   // Load departments on mount
@@ -246,7 +245,7 @@ export default function NewEmployeePage() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select gender" />
+                        <SelectValue placeholder="Select gender" className={"min-w-36"} />
                       </SelectTrigger>
                       <SelectContent>
                         {GENDER_TYPES.map((g) => (
@@ -264,7 +263,7 @@ export default function NewEmployeePage() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select marital status" />
+                        <SelectValue placeholder="Select marital status" className={"min-w-36"} />
                       </SelectTrigger>
                       <SelectContent>
                         {MARITAL_STATUS.map((m) => (
@@ -364,7 +363,7 @@ export default function NewEmployeePage() {
 
                   <FormField label="Postal Code">
                     <Input
-                      placeholder="Postal Code"
+                      placeholder="Postal code"
                       value={formData.postal}
                       onChange={(e) => handleInput("postal", e.target.value)}
                     />
@@ -436,8 +435,9 @@ export default function NewEmployeePage() {
                   <FormField label="Supervisor">
                     <EmployeeSelect
                       value={formData.supervisorID}
-                      onChange={(id) => handleInput("supervisorID", id)}
                       placeholder="Select supervisor"
+                      onChange={(id) => handleInput("supervisorID", id)}
+                      className="min-w-32"
                     />
                   </FormField>
                 </div>
@@ -452,7 +452,7 @@ export default function NewEmployeePage() {
         open={showCreateDepartment}
         onOpenChange={setShowCreateDepartment}
         onCreated={(newDept) => {
-          // setDepartments((prev) => [...prev, newDept]);
+          setDepartments((prev) => [...prev, newDept]);
           handleInput("departmentID", newDept._id);
         }}
       />

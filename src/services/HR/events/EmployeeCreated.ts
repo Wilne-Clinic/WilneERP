@@ -28,5 +28,5 @@ export interface IEmployeeCreatedEvent extends IEvent<{
   departmentID: string | null;
   position: string | null;
   joiningDate: Date | null;
-  managerID: string | null;
+  supervisorID: string | null;
 }> { }

@@ -18,7 +18,7 @@ export const DepartmentCreatedProjection: IProjection<IDepartmentCreatedEvent> =
       {
         $set: {
           name: event.payloads.name,
-          managerID: event.payloads.managerID,
+          headID: event.payloads.headID,
 
           _version: event._version,
           _updatedAt: event._createdAt,

@@ -19,7 +19,7 @@ export const EmptyState = ({
 }: EmptyStateProps) => (
   <div
     className={cn(
-      "flex h-full w-full flex-col items-center justify-center gap-3",
+      "flex h-full w-full flex-col items-center justify-center gap-3 pb-24",
       className
     )}
   >
@@ -33,7 +33,11 @@ export const EmptyState = ({
       )}
     </div>
     {onNew && (
-      <Button size="sm" onClick={onNew} className="mt-1 h-8 gap-1.5 px-2">
+      <Button
+        size="sm"
+        className="mt-1.5 h-8 gap-1.5 px-2.5"
+        onClick={onNew}
+      >
         <Plus className="size-4" />
         {newLabel}
       </Button>

@@ -2,6 +2,9 @@
   "appName": "Wilne ERP",
   "tagline": "Driven Performance",
   "language": "Language",
+  "navs": {
+    "search": "Search.."
+  },
   "actions": {
     "processing": "Processing...",
     "new": "New",

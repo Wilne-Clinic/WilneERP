@@ -30,7 +30,6 @@ export default function EmployeesPage() {
           onClick: () => router.push("/hr/employees/new"),
         }}
         search={{
-          placeholder: t("search"),
           onSearch: handleSearch,
         }}
       >

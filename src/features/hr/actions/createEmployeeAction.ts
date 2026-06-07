@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
@@ -85,6 +86,9 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
   });
 
   const event = await service.dispatch(command);
+
+  // Refresh the employees list so the new hire appears on navigation back.
+  revalidatePath("/hr/employees");
 
   return {
     success: true,

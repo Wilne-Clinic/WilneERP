@@ -109,8 +109,11 @@ export default function NewEmployeePage() {
     setFormData((prev) => ({ ...prev, [field]: date }));
   };
 
-  // First name, name (displayName) and email are required.
-  const requiredFields = ["firstName", "displayName", "email"] as const;
+  // First name, name (displayName), email and mobile are required.
+  const requiredFields = ["firstName", "displayName", "email", "mobile"] as const;
+
+  // Mobile must contain digits only (e.g. 0888849991).
+  const MOBILE_PATTERN = /^\d+$/;
 
   const validate = (): boolean => {
     const invalid = new Set<string>();
@@ -122,9 +125,14 @@ export default function NewEmployeePage() {
       }
     });
 
+    // Mobile format check (only when present, to avoid duplicate messaging on empty).
+    if (formData.mobile.trim() && !MOBILE_PATTERN.test(formData.mobile.trim())) {
+      invalid.add("mobile");
+    }
+
     if (invalid.size > 0) {
       setInvalidFields(invalid);
-      // Both required fields live on the Personal tab.
+      // All required fields live on the Personal tab.
       setActiveTab("personal");
       return false;
     }
@@ -181,7 +189,7 @@ export default function NewEmployeePage() {
     }
   };
 
-  const personalHasError = invalidFields.has("firstName") || invalidFields.has("displayName") || invalidFields.has("email");
+  const personalHasError = invalidFields.has("firstName") || invalidFields.has("displayName") || invalidFields.has("email") || invalidFields.has("mobile");
 
   return (
     <PageContainer>
@@ -293,12 +301,14 @@ export default function NewEmployeePage() {
                     />
                   </FormField>
 
-                  <FormField label="Mobile">
+                  <FormField label="Mobile" required invalid={invalidFields.has("mobile")}>
                     <Input
                       type="tel"
-                      placeholder="0812345678"
+                      inputMode="numeric"
+                      placeholder="0888849991"
+                      aria-invalid={invalidFields.has("mobile")}
                       value={formData.mobile}
-                      onChange={(e) => handleInput("mobile", e.target.value)}
+                      onChange={(e) => handleInput("mobile", e.target.value.replace(/\D/g, ""))}
                     />
                   </FormField>
                 </div>

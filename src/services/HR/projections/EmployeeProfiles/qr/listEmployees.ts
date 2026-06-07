@@ -5,6 +5,7 @@ import { StateType } from "../schema";
 export interface IEmployeesListItem extends Omit<IEmployeeProfile, "compensation"> {
   name: string;
   mobile: string | null;
+  email: string | null;
 }
 
 export async function listEmployees() {

@@ -4,7 +4,6 @@ import { ReactNode, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
 
 interface IAddNewConfigs {
@@ -64,7 +63,6 @@ export function PageListBar({
   search,
   children,
 }: PageListBarProps) {
-  const c = toCommon();
   const [showSearch, setShowSearch] = useState(false);
   const handleSearch = (query: string) => search?.onSearch(query);
 
@@ -76,7 +74,7 @@ export function PageListBar({
             isAddNewConfigs(addNew) ? (
               <Button
                 size="sm"
-                className="min-w-12 shrink-0 h-8 px-2"
+                className="shrink-0 h-8 px-2"
                 onClick={addNew.onClick}
               >
                 {addNew.label || "New"}
@@ -93,7 +91,7 @@ export function PageListBar({
         {search && (
           <div className="col-span-2 hidden lg:flex">
             <SearchBox
-              placeholder={search.placeholder || c.navs.search()}
+              placeholder={search.placeholder}
               onChange={handleSearch}
               showIcon
             />

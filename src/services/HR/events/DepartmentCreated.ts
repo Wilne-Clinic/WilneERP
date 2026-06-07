@@ -4,5 +4,5 @@ import { IEvent } from "atomservices";
 
 export interface IDepartmentCreatedEvent extends IEvent<{
   name: string;
-  managerID: string | null;
+  headID: string | null;
 }> { }

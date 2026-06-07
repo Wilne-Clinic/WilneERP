@@ -5,7 +5,7 @@ export const StateType = "Departments";
 export interface IDepartment {
   _id: string;
   name: string;
-  managerID: string | null;
+  headID: string | null;
 
   _version: number;
   _createdAt: Date;

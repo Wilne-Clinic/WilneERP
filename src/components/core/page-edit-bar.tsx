@@ -11,7 +11,7 @@ interface PageEditBarProps {
   title: string;
   subtitle: string;
   isSaving: boolean;
-  onBack: () => void;
+  onBack: () => void | string;
   onSave: () => void;
   onDiscard: () => void;
   children?: ReactNode;
@@ -57,6 +57,16 @@ export const PageEditBar = ({
           {children}
           <div className="flex items-center gap-1">
             <Button
+              variant="outline"
+              size="lg"
+              disabled={isSaving}
+              className="shrink-0 min-w-15 px-2"
+              onClick={onDiscard}
+            >
+              {c.actions.discard()}
+            </Button>
+
+            <Button
               variant="default"
               size="lg"
               disabled={isSaving}
@@ -69,16 +79,6 @@ export const PageEditBar = ({
                   {c.actions.processing()}
                 </>
               ) : c.actions.save()}
-            </Button>
-
-            <Button
-              variant="outline"
-              size="lg"
-              disabled={isSaving}
-              className="shrink-0 min-w-15 px-2"
-              onClick={onDiscard}
-            >
-              {c.actions.discard()}
             </Button>
           </div>
         </div>

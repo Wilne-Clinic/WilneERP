@@ -33,7 +33,7 @@ export const EmptyState = ({
       )}
     </div>
     {onNew && (
-      <Button size="sm" onClick={onNew} className="mt-1 gap-1.5">
+      <Button size="sm" onClick={onNew} className="mt-1 h-8 gap-1.5 px-2">
         <Plus className="size-4" />
         {newLabel}
       </Button>

@@ -109,8 +109,8 @@ export default function NewEmployeePage() {
     setFormData((prev) => ({ ...prev, [field]: date }));
   };
 
-  // Only name (displayName) and email are required.
-  const requiredFields = ["displayName", "email"] as const;
+  // First name, name (displayName) and email are required.
+  const requiredFields = ["firstName", "displayName", "email"] as const;
 
   const validate = (): boolean => {
     const invalid = new Set<string>();
@@ -181,7 +181,7 @@ export default function NewEmployeePage() {
     }
   };
 
-  const personalHasError = invalidFields.has("displayName") || invalidFields.has("email");
+  const personalHasError = invalidFields.has("firstName") || invalidFields.has("displayName") || invalidFields.has("email");
 
   return (
     <PageContainer>
@@ -210,9 +210,10 @@ export default function NewEmployeePage() {
 
               <FormSection title="Personal Information">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <FormField label="First Name">
+                  <FormField label="First Name" required invalid={invalidFields.has("firstName")}>
                     <Input
                       placeholder="First name"
+                      aria-invalid={invalidFields.has("firstName")}
                       value={formData.firstName}
                       onChange={(e) => handleInput("firstName", e.target.value)}
                     />

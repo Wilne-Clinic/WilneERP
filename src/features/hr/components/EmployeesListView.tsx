@@ -29,7 +29,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
   const [mode, setMode] = useState<"list" | "card">("list");
 
   // Resolve supervisorID -> employee name from the same list.
-  const nameById = useMemo(() => {
+  const nameByID = useMemo(() => {
     const map = new Map<string, string>();
     employees.forEach((e) => map.set(e._id, e.name));
     return map;
@@ -77,7 +77,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
       header: t("columns.manager"),
       className: "flex-1",
       hideBelow: "md",
-      render: (e) => (e.supervisorID ? nameById.get(e.supervisorID) ?? EMPTY : EMPTY),
+      render: (e) => (e.supervisorID ? nameByID.get(e.supervisorID) ?? EMPTY : EMPTY),
     },
   ];
 

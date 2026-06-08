@@ -10,18 +10,25 @@ export type PayCyclesType = typeof PAY_CYCLES[number];
 
 export interface IEmployeeProfile {
   _id: string;
-  
+
+  name: string;
+  email: string;
+  mobile: string;
+
   departmentID: string | null;
   position: string | null;
-  joiningDate: Date | null;
   supervisorID: string | null;
   status: EmployeeStatus;
+  joiningDate: Date | null;
+
+  payroll: {
+    salary: number;
+    salaryCycle: PayCyclesType;
+  } | null;
 
   compensation: {
     annualLeaveAllowance: number;
     sickLeaveAllowance: number;
-    salary: number;
-    salaryCycle: PayCyclesType;
   } | null;
 
   _version: number;

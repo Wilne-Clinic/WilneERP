@@ -2,7 +2,7 @@ import { IEmployeeProfile } from "@/services/HR/projections/EmployeeProfiles/sch
 import { connectStateStoreDB } from "@/lib/data/connectStateStore";
 import { StateType } from "../schema";
 
-export interface IEmployeesListItem extends Omit<IEmployeeProfile, "compensation"> {
+export interface IEmployeesListItem extends Omit<IEmployeeProfile, "compensation" | "email" | "mobile"> {
   name: string;
   mobile: string | null;
   email: string | null;
@@ -30,7 +30,7 @@ export async function listEmployees() {
       position: 1,
       joiningDate: 1,
       status: 1,
-      supervisorID: 1,
+      managerID: 1,
       _version: 1,
       _updatedAt: 1,
 

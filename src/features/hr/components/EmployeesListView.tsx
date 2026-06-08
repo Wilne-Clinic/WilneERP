@@ -77,7 +77,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
       header: t("columns.manager"),
       className: "flex-1",
       hideBelow: "md",
-      render: (e) => (e.supervisorID ? nameByID.get(e.supervisorID) ?? EMPTY : EMPTY),
+      render: (e) => (e.managerID ? nameByID.get(e.managerID) ?? EMPTY : EMPTY),
     },
   ];
 

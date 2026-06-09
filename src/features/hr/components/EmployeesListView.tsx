@@ -132,6 +132,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
               items={filtered}
               columns={columns}
               rowKey={(e) => e._id}
+              onRowClick={(e) => router.push(`/hr/employees/${e._id}`)}
               mode={mode === "card" ? "card" : "auto"}
             />
           </div>

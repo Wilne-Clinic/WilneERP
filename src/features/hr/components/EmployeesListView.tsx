@@ -12,10 +12,10 @@ import { EmptyState } from "@/components/common/empty-state";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
-import type { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
+import type { IEmployee } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 
 interface EmployeesListViewProps {
-  employees: IEmployeesListItem[];
+  employees: IEmployee[];
 }
 
 const EMPTY = "—";
@@ -45,7 +45,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
     );
   }, [employees, query]);
 
-  const columns: DataViewColumn<IEmployeesListItem>[] = [
+  const columns: DataViewColumn<IEmployee>[] = [
     {
       key: "name",
       header: t("columns.name"),

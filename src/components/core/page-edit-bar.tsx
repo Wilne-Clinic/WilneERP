@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -11,7 +12,7 @@ interface PageEditBarProps {
   title: string;
   subtitle: string;
   isSaving: boolean;
-  onBack: () => void | string;
+  onBack: (() => void) | string;
   onSave: () => void;
   onDiscard: () => void;
   children?: ReactNode;
@@ -29,6 +30,9 @@ export const PageEditBar = ({
   className,
 }: PageEditBarProps) => {
   const c = toCommon();
+  const router = useRouter();
+  const handleBack = () =>
+    typeof onBack === "string" ? router.push(onBack) : onBack();
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
@@ -39,7 +43,7 @@ export const PageEditBar = ({
             size="icon"
             className="shrink-0 size-8"
             disabled={isSaving}
-            onClick={onBack}
+            onClick={handleBack}
           >
             <ChevronLeft className="size-4" />
           </Button>

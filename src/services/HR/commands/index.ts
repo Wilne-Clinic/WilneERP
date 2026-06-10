@@ -2,3 +2,4 @@
 
 export { DepartmentCreatedHandler } from "./CreateDepartment";
 export { EmployeeCreatedHandler } from "./CreateEmployee";
+export { EmployeeUpdatedHandler } from "./UpdateEmployee";

@@ -16,7 +16,7 @@ import { DatePicker } from "@/components/common/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmployeeSelect } from "./EmployeeSelect";
 
-const TABS = ["Work", "Personal", "Payroll"] as const;
+const TABS = ["Work", "Compensation", "Personal"] as const;
 
 interface EmployeesDetailProps {
   employee: IEmployeeProfile;

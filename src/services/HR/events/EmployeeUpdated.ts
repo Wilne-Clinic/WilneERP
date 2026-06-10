@@ -1,0 +1,47 @@
+// src/services/HR/events/EmployeeUpdated.ts
+
+import { IEvent } from "atomservices";
+import { GenderType, MaritalStatus } from "../projections/PersonalProfiles/schema";
+import { EmployeeStatus, PayCyclesType } from "../projections/EmployeeProfiles/schema";
+
+export interface IEmployeeUpdatedEvent extends IEvent<{
+  name: string;
+  email: string;
+  mobile: string;
+
+  status: EmployeeStatus;
+  position: string | null;
+  departmentID: string | null;
+  managerID: string | null;
+  joiningDate: Date | null;
+
+  compensation: {
+    rate: number;
+    cycle: PayCyclesType;
+  } | null;
+
+  leaveAllowances: {
+    annualLeaveAllowance: number;
+    sickLeaveAllowance: number;
+  } | null;
+
+  firstname: string | null;
+  lastname: string | null;
+  birthdate: Date | null;
+  gender: GenderType | null;
+  marital: MaritalStatus | null;
+
+  nationality: string | null;
+  citizenID: string | null;
+  passport: string | null;
+
+  personalEmail: string | null;
+  personalMobile: string | null;
+  address: {
+    street: string;
+    city: string;
+    state: string;
+    postal: string;
+    country: string;
+  } | null;
+}> { }

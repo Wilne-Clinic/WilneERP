@@ -12,10 +12,10 @@ import { EmptyState } from "@/components/common/empty-state";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
-import type { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
+import type { IEmployee } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 
 interface EmployeesListViewProps {
-  employees: IEmployeesListItem[];
+  employees: IEmployee[];
 }
 
 const EMPTY = "—";
@@ -29,7 +29,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
   const [mode, setMode] = useState<"list" | "card">("list");
 
   // Resolve supervisorID -> employee name from the same list.
-  const nameById = useMemo(() => {
+  const nameByID = useMemo(() => {
     const map = new Map<string, string>();
     employees.forEach((e) => map.set(e._id, e.name));
     return map;
@@ -45,7 +45,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
     );
   }, [employees, query]);
 
-  const columns: DataViewColumn<IEmployeesListItem>[] = [
+  const columns: DataViewColumn<IEmployee>[] = [
     {
       key: "name",
       header: t("columns.name"),
@@ -77,7 +77,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
       header: t("columns.manager"),
       className: "flex-1",
       hideBelow: "md",
-      render: (e) => (e.supervisorID ? nameById.get(e.supervisorID) ?? EMPTY : EMPTY),
+      render: (e) => (e.managerID ? nameByID.get(e.managerID) ?? EMPTY : EMPTY),
     },
   ];
 
@@ -132,6 +132,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
               items={filtered}
               columns={columns}
               rowKey={(e) => e._id}
+              onRowClick={(e) => router.push(`/hr/employees/${e._id}`)}
               mode={mode === "card" ? "card" : "auto"}
             />
           </div>

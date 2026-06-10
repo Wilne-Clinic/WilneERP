@@ -15,18 +15,18 @@ export interface IEmployeeProfile {
   email: string;
   mobile: string;
 
-  departmentID: string | null;
-  position: string | null;
-  managerID: string | null;
   status: EmployeeStatus;
+  position: string | null;
+  departmentID: string | null;
+  managerID: string | null;
   joiningDate: Date | null;
 
-  payroll: {
-    salary: number;
-    salaryCycle: PayCyclesType;
+  compensation: {
+    rate: number;
+    cycle: PayCyclesType;
   } | null;
 
-  compensation: {
+  leaveAllowances: {
     annualLeaveAllowance: number;
     sickLeaveAllowance: number;
   } | null;

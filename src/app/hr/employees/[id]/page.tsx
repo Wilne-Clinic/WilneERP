@@ -1,3 +1,8 @@
+import { notFound } from "next/navigation";
+import { getByID as getEmployeeByID } from "@/services/HR/projections/EmployeeProfiles/qr/getByID";
+import { getByID as getPersonalByID } from "@/services/HR/projections/PersonalProfiles/qr/getByID";
+import { EmployeesDetailContainer } from "@/features/hr/components/EmployeeDetailContainer";
+
 interface EmployeeDetailPageProps {
   params: Promise<{ id: string }>;
 }
@@ -5,12 +10,14 @@ interface EmployeeDetailPageProps {
 export default async function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
   const { id } = await params;
 
-  return (
-    <main className="p-6">
-      <h1 className="text-lg font-semibold text-foreground">Employee Detail</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Employee ID: <span className="font-mono text-foreground">{id}</span>
-      </p>
-    </main>
-  );
+  const [employee, personal] = await Promise.all([
+    getEmployeeByID({ _id: id }),
+    getPersonalByID({ _id: id }),
+  ]);
+
+  if (!employee || !personal) {
+    notFound();
+  }
+
+  return <EmployeesDetailContainer employee={employee} personal={personal} />;
 }

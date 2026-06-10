@@ -15,23 +15,22 @@ export interface IEmployeeProfile {
   email: string;
   mobile: string;
 
-  status: EmployeeStatus;
-  position: string | null;
   departmentID: string | null;
+  position: string | null;
   managerID: string | null;
+  status: EmployeeStatus;
   joiningDate: Date | null;
 
-  compensation: {
-    rate: number;
-    cycle: PayCyclesType;
+  payroll: {
+    salary: number;
+    salaryCycle: PayCyclesType;
   } | null;
 
-  leaveAllowances: {
+  compensation: {
     annualLeaveAllowance: number;
     sickLeaveAllowance: number;
   } | null;
 
-  // incentives: {} or [] We setup later.
   _version: number;
   _createdAt: Date;
   _updatedAt: Date;

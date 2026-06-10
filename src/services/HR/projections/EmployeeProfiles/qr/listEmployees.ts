@@ -2,7 +2,7 @@ import { IEmployeeProfile } from "@/services/HR/projections/EmployeeProfiles/sch
 import { connectStateStoreDB } from "@/lib/data/connectStateStore";
 import { StateType } from "../schema";
 
-export interface IEmployee extends Omit<IEmployeeProfile, "compensation" | "email" | "mobile"> {
+export interface IEmployeesListItem extends Omit<IEmployeeProfile, "compensation" | "email" | "mobile"> {
   name: string;
   mobile: string | null;
   email: string | null;
@@ -42,5 +42,5 @@ export async function listEmployees() {
     $sort: { name: 1 }
   }];
 
-  return db.collection(StateType).aggregate<IEmployee>(pipeline).toArray();
+  return db.collection(StateType).aggregate<IEmployeesListItem>(pipeline).toArray();
 }

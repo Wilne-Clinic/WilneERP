@@ -1,8 +1,7 @@
 // src/services/HR/events/EmployeeUpdated.ts
 
 import { IEvent } from "atomservices";
-import { GenderType, MaritalStatus } from "../projections/PersonalProfiles/schema";
-import { EmployeeStatus, PayCyclesType } from "../projections/EmployeeProfiles/schema";
+import { EmployeeStatus, PayCyclesType, GenderType, MaritalStatus } from "../projections/IEmployee";
 
 export interface IEmployeeUpdatedEvent extends IEvent<{
   name: string;

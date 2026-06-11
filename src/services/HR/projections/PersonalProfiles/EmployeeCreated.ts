@@ -17,6 +17,7 @@ export const PersonalProfileCreatedProjection: IProjection<IEmployeeCreatedEvent
       { _id: event.aggregateID },
       {
         $set: {
+          name: event.payloads.name,
           firstname: event.payloads.firstname,
           lastname: event.payloads.lastname,
           birthdate: event.payloads.birthdate,
@@ -27,8 +28,8 @@ export const PersonalProfileCreatedProjection: IProjection<IEmployeeCreatedEvent
           citizenID: event.payloads.citizenID,
           passport: event.payloads.passport,
 
-          personalEmail: event.payloads.personalEmail,
-          personalMobile: event.payloads.personalMobile,
+          email: event.payloads.email,
+          mobile: event.payloads.mobile,
           address: event.payloads.address,
 
           _version: event._version,

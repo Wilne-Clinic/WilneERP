@@ -21,8 +21,8 @@ export interface IPersonalProfile {
   citizenID: string | null;
   passport: string | null;
 
-  personalEmail: string | null;
-  personalMobile: string | null;
+  email: string | null;
+  mobile: string | null;
   address: {
     street: string;
     city: string;

@@ -2,9 +2,29 @@
 
 import { IEvent } from "atomservices";
 import { GenderType, MaritalStatus } from "../projections/PersonalProfiles/schema";
+import { EmployeeStatus, PayCyclesType } from "../projections/EmployeeProfiles/schema";
 
 export interface IEmployeeCreatedEvent extends IEvent<{
   name: string;
+  email: string;
+  mobile: string;
+  status: EmployeeStatus;
+
+  position: string | null;
+  departmentID: string | null;
+  managerID: string | null;
+  joiningDate: Date | null;
+
+  compensation: {
+    rate: number;
+    cycle: PayCyclesType;
+  } | null;
+
+  leaveAllowances: {
+    annualLeaveAllowance: number;
+    sickLeaveAllowance: number;
+  } | null;
+
   firstname: string | null;
   lastname: string | null;
   birthdate: Date | null;
@@ -15,8 +35,8 @@ export interface IEmployeeCreatedEvent extends IEvent<{
   citizenID: string | null;
   passport: string | null;
 
-  email: string;
-  mobile: string | null;
+  personalEmail: string | null;
+  personalMobile: string | null;
   address: {
     street: string;
     city: string;
@@ -24,9 +44,4 @@ export interface IEmployeeCreatedEvent extends IEvent<{
     postal: string;
     country: string;
   } | null;
-
-  departmentID: string | null;
-  position: string | null;
-  joiningDate: Date | null;
-  supervisorID: string | null;
 }> { }

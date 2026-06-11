@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { transformToDateUTC } from "@/lib/dt";
 import { updateEmployeeAction } from "@/features/hr/actions/updateEmployeeAction";
+import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
 import { getAllDepartmentsAction } from "@/features/hr/actions/getAllDepartmentsAction";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "./EmployeeSelect";
@@ -41,8 +42,9 @@ export interface EmployeeFormHandle {
 }
 
 interface EmployeesDetailProps {
-  employee: IEmployeeProfile;
-  personal: IPersonalProfile;
+  mode?: "create" | "edit";
+  employee?: IEmployeeProfile;
+  personal?: IPersonalProfile;
   onSaved?: () => void;
 }
 
@@ -82,42 +84,42 @@ interface EmployeeFormData {
 }
 
 const buildInitialData = (
-  employee: IEmployeeProfile,
-  personal: IPersonalProfile,
+  employee?: IEmployeeProfile,
+  personal?: IPersonalProfile,
 ): EmployeeFormData => ({
-  name: employee.name,
-  email: employee.email,
-  mobile: employee.mobile,
-  status: employee.status,
-  position: employee.position ?? "",
-  departmentID: employee.departmentID ?? "",
-  managerID: employee.managerID ?? "",
-  joiningDate: employee.joiningDate ? new Date(employee.joiningDate) : undefined,
-  rate: employee.compensation ? String(employee.compensation.rate) : "",
-  cycle: employee.compensation?.cycle ?? "",
-  annualLeaveAllowance: employee.leaveAllowances ? String(employee.leaveAllowances.annualLeaveAllowance) : "",
-  sickLeaveAllowance: employee.leaveAllowances ? String(employee.leaveAllowances.sickLeaveAllowance) : "",
-  firstname: personal.firstname ?? "",
-  lastname: personal.lastname ?? "",
-  birthdate: personal.birthdate ? new Date(personal.birthdate) : undefined,
-  gender: personal.gender ?? "",
-  marital: personal.marital ?? "",
-  nationality: personal.nationality ?? "",
-  citizenID: personal.citizenID ?? "",
-  passport: personal.passport ?? "",
-  personalEmail: personal.email ?? "",
-  personalMobile: personal.mobile ?? "",
-  street: personal.address?.street ?? "",
-  city: personal.address?.city ?? "",
-  state: personal.address?.state ?? "",
-  postal: personal.address?.postal ?? "",
-  country: personal.address?.country ?? "",
+  name: employee?.name ?? "",
+  email: employee?.email ?? "",
+  mobile: employee?.mobile ?? "",
+  status: employee?.status ?? "Draft",
+  position: employee?.position ?? "",
+  departmentID: employee?.departmentID ?? "",
+  managerID: employee?.managerID ?? "",
+  joiningDate: employee?.joiningDate ? new Date(employee.joiningDate) : undefined,
+  rate: employee?.compensation ? String(employee.compensation.rate) : "",
+  cycle: employee?.compensation?.cycle ?? "",
+  annualLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.annualLeaveAllowance) : "",
+  sickLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.sickLeaveAllowance) : "",
+  firstname: personal?.firstname ?? "",
+  lastname: personal?.lastname ?? "",
+  birthdate: personal?.birthdate ? new Date(personal.birthdate) : undefined,
+  gender: personal?.gender ?? "",
+  marital: personal?.marital ?? "",
+  nationality: personal?.nationality ?? "",
+  citizenID: personal?.citizenID ?? "",
+  passport: personal?.passport ?? "",
+  personalEmail: personal?.email ?? "",
+  personalMobile: personal?.mobile ?? "",
+  street: personal?.address?.street ?? "",
+  city: personal?.address?.city ?? "",
+  state: personal?.address?.state ?? "",
+  postal: personal?.address?.postal ?? "",
+  country: personal?.address?.country ?? "",
 });
 
 const MOBILE_PATTERN = /^\d+$/;
 
 export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProps>(
-  function EmployeesDetail({ employee, personal, onSaved }, ref) {
+  function EmployeesDetail({ mode = "edit", employee, personal, onSaved }, ref) {
     const [formData, setFormData] = useState<EmployeeFormData>(() => buildInitialData(employee, personal));
     const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
     const [activeTab, setActiveTab] = useState("work");
@@ -188,8 +190,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
             }
           : undefined;
 
-      const result = await updateEmployeeAction({
-        _id: employee._id,
+      const payload = {
         name: formData.name,
         email: formData.email,
         mobile: formData.mobile,
@@ -211,12 +212,17 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
         personalEmail: formData.personalEmail || undefined,
         personalMobile: formData.personalMobile || undefined,
         address,
-      });
+      };
+
+      const result =
+        mode === "create"
+          ? await createEmployeeAction(payload)
+          : await updateEmployeeAction({ _id: employee!._id, ...payload });
 
       if (result.success) {
         onSaved?.();
       } else {
-        console.error("[v0] Failed to update employee");
+        console.error(`[v0] Failed to ${mode} employee`);
       }
     };
 
@@ -321,7 +327,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
                   <EmployeeSelect
                     value={formData.managerID}
                     placeholder="Select manager"
-                    excludeID={[employee._id]}
+                    excludeID={employee ? [employee._id] : []}
                     onChange={(id) => handleInput("managerID", id)}
                     className="min-w-32"
                   />

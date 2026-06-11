@@ -12,11 +12,12 @@ import { IPersonalProfile } from "@/services/HR/projections/PersonalProfiles/sch
 import { EmployeesDetail, EmployeeFormHandle } from "./EmployeeDetail";
 
 interface EmployeesDetailContainerProps {
-  employee: IEmployeeProfile;
-  personal: IPersonalProfile;
+  mode?: "create" | "edit";
+  employee?: IEmployeeProfile;
+  personal?: IPersonalProfile;
 }
 
-export function EmployeesDetailContainer({ employee, personal }: EmployeesDetailContainerProps) {
+export function EmployeesDetailContainer({ mode = "edit", employee, personal }: EmployeesDetailContainerProps) {
   const t = toTranslations("hr").pages("employees");
   const c = toCommon();
   const router = useRouter();
@@ -32,11 +33,13 @@ export function EmployeesDetailContainer({ employee, personal }: EmployeesDetail
     }
   };
 
+  const subtitle = mode === "create" ? c.actions.new() : employee?.name ?? "";
+
   return (
     <PageContainer>
       <PageEditBar
         title={t("title")}
-        subtitle={employee.name}
+        subtitle={subtitle}
         isSaving={isSaving}
         onBack={"/hr/employees"}
         onDiscard={() => formRef.current?.reset()}
@@ -48,6 +51,7 @@ export function EmployeesDetailContainer({ employee, personal }: EmployeesDetail
         <div className="mx-auto max-w-4xl m-2 border rounded-lg py-4 md:py-8 bg-background">
           <EmployeesDetail
             ref={formRef}
+            mode={mode}
             employee={employee}
             personal={personal}
             onSaved={() => router.push("/hr/employees")}

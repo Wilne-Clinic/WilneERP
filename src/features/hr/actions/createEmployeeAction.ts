@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
+import { EmployeeStatus, PayCyclesType } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
 import { service } from "@/services/service";
 
@@ -14,10 +15,29 @@ type CreateEmployeeResult = {
 };
 
 export type CreateEmployeeParams = {
-  // Required
+  // Employee (required)
   name: string;
   email: string;
-  // Optional
+  mobile: string;
+
+  // Work
+  status: EmployeeStatus;
+  position?: string;
+  departmentID?: string;
+  managerID?: string;
+  joiningDate?: Date;
+
+  // Compensation
+  compensation?: {
+    rate: number;
+    cycle: PayCyclesType;
+  };
+  leaveAllowances?: {
+    annualLeaveAllowance: number;
+    sickLeaveAllowance: number;
+  };
+
+  // Personal
   firstname?: string;
   lastname?: string;
   birthdate?: Date;
@@ -26,7 +46,8 @@ export type CreateEmployeeParams = {
   nationality?: string;
   citizenID?: string;
   passport?: string;
-  mobile?: string;
+  personalEmail?: string;
+  personalMobile?: string;
   address?: {
     street: string;
     city: string;
@@ -34,16 +55,20 @@ export type CreateEmployeeParams = {
     postal: string;
     country: string;
   };
-  departmentID?: string;
-  position?: string;
-  joiningDate?: Date;
-  supervisorID?: string;
 };
 
 export const createEmployeeAction = async (params: CreateEmployeeParams): Promise<CreateEmployeeResult> => {
   const {
     name,
     email,
+    mobile,
+    status,
+    position,
+    departmentID,
+    managerID,
+    joiningDate,
+    compensation,
+    leaveAllowances,
     firstname,
     lastname,
     birthdate,
@@ -52,12 +77,9 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     nationality,
     citizenID,
     passport,
-    mobile,
+    personalEmail,
+    personalMobile,
     address,
-    departmentID,
-    position,
-    joiningDate,
-    supervisorID,
   } = params;
 
   const _createdBy = await resolveIdentityID();
@@ -66,6 +88,14 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     payloads: {
       name,
       email,
+      mobile,
+      status,
+      position: position ?? null,
+      departmentID: departmentID ?? null,
+      managerID: managerID ?? null,
+      joiningDate: joiningDate ?? null,
+      compensation: compensation ?? null,
+      leaveAllowances: leaveAllowances ?? null,
       firstname: firstname ?? null,
       lastname: lastname ?? null,
       birthdate: birthdate ?? null,
@@ -74,12 +104,9 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
       nationality: nationality ?? null,
       citizenID: citizenID ?? null,
       passport: passport ?? null,
-      mobile: mobile ?? null,
+      personalEmail: personalEmail ?? null,
+      personalMobile: personalMobile ?? null,
       address: address ?? null,
-      departmentID: departmentID ?? null,
-      position: position ?? null,
-      joiningDate: joiningDate ?? null,
-      supervisorID: supervisorID ?? null,
     },
     _createdBy,
     _version,

@@ -6,8 +6,8 @@ import { EmployeeStatus, PayCyclesType } from "../projections/EmployeeProfiles/s
 
 export interface IEmployeeCreatedEvent extends IEvent<{
   name: string;
-  email: string;
-  mobile: string;
+  email: string | null;
+  mobile: string | null;
   status: EmployeeStatus;
 
   position: string | null;

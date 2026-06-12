@@ -48,7 +48,7 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
       </PageEditBar>
 
       <PageContent className="bg-muted">
-        <div className="mx-auto max-w-4xl m-2 border rounded-lg py-4 md:py-8 bg-background">
+        <div className="mx-auto max-w-6xl m-2 border rounded-lg py-4 md:py-8 bg-background">
           <EmployeesDetail
             ref={formRef}
             mode={mode}

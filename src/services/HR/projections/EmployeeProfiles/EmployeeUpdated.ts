@@ -20,8 +20,8 @@ export const EmployeeProfileUpdatedProjection: IProjection<IEmployeeUpdatedEvent
           name: event.payloads.name,
           email: event.payloads.email,
           mobile: event.payloads.mobile,
-
           status: event.payloads.status,
+
           position: event.payloads.position,
           departmentID: event.payloads.departmentID,
           managerID: event.payloads.managerID,

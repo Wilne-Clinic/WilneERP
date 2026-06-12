@@ -238,7 +238,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
         <div className="flex flex-col gap-3 px-4 md:px-8 pb-2">
           <TextInput
             className="text-2xl font-semibold tracking-tight text-foreground text-balance w-90"
-            placeholder="Name"
+            placeholder="Display Name"
             aria-invalid={invalidFields.has("name")}
             value={formData.name}
             onChange={(e) => handleInput("name", e.target.value)}

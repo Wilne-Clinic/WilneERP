@@ -107,8 +107,8 @@ const buildInitialData = (
   nationality: personal?.nationality ?? "",
   citizenID: personal?.citizenID ?? "",
   passport: personal?.passport ?? "",
-  personalEmail: personal?.email ?? "",
-  personalMobile: personal?.mobile ?? "",
+  personalEmail: personal?.personalEmail ?? "",
+  personalMobile: personal?.personalMobile ?? "",
   street: personal?.address?.street ?? "",
   city: personal?.address?.city ?? "",
   state: personal?.address?.state ?? "",
@@ -147,10 +147,10 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
     const validate = (): boolean => {
       const invalid = new Set<string>();
-      // Required: display name, email, mobile.
+      // Required: display name only. Email and mobile are optional
+      // (temp staff may not need application access).
       if (!formData.name.trim()) invalid.add("name");
-      if (!formData.email.trim()) invalid.add("email");
-      if (!formData.mobile.trim()) invalid.add("mobile");
+      // Mobile is optional, but must be digits-only when provided.
       if (formData.mobile.trim() && !MOBILE_PATTERN.test(formData.mobile.trim())) {
         invalid.add("mobile");
       }

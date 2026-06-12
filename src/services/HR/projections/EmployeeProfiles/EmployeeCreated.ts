@@ -17,18 +17,24 @@ export const EmployeeProfileCreatedProjection: IProjection<IEmployeeCreatedEvent
       { _id: event.aggregateID },
       {
         $set: {
-          departmentID: event.payloads.departmentID,
+          name: event.payloads.name,
+          email: event.payloads.email,
+          mobile: event.payloads.mobile,
+          status: event.payloads.status,
+
           position: event.payloads.position,
+          departmentID: event.payloads.departmentID,
+          managerID: event.payloads.managerID,
           joiningDate: event.payloads.joiningDate,
-          supervisorID: event.payloads.supervisorID,
-          
+          compensation: event.payloads.compensation,
+          leaveAllowances: event.payloads.leaveAllowances,
+
           _version: event._version,
           _updatedAt: event._createdAt,
           _updatedBy: event._createdBy,
         },
         $setOnInsert: {
           _id: event.aggregateID,
-          status: "DRAFT",
           _createdAt: event._createdAt,
           _createdBy: event._createdBy,
         },

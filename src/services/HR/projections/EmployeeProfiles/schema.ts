@@ -12,10 +12,10 @@ export interface IEmployeeProfile {
   _id: string;
 
   name: string;
-  email: string;
-  mobile: string;
-
+  email: string | null;
+  mobile: string | null;
   status: EmployeeStatus;
+
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
@@ -31,7 +31,6 @@ export interface IEmployeeProfile {
     sickLeaveAllowance: number;
   } | null;
 
-  // incentives: {} or [] We setup later.
   _version: number;
   _createdAt: Date;
   _updatedAt: Date;

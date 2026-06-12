@@ -27,8 +27,8 @@ export const PersonalProfileUpdatedProjection: IProjection<IEmployeeUpdatedEvent
           citizenID: event.payloads.citizenID,
           passport: event.payloads.passport,
 
-          email: event.payloads.personalEmail,
-          mobile: event.payloads.personalMobile,
+          personalEmail: event.payloads.personalEmail,
+          personalMobile: event.payloads.personalMobile,
           address: event.payloads.address,
 
           _version: event._version,

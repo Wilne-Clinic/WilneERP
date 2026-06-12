@@ -12,10 +12,10 @@ import { EmptyState } from "@/components/common/empty-state";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
-import type { IEmployee } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
+import type { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 
 interface EmployeesListViewProps {
-  employees: IEmployee[];
+  employees: IEmployeesListItem[];
 }
 
 const EMPTY = "—";
@@ -28,7 +28,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"list" | "card">("list");
 
-  // Resolve supervisorID -> employee name from the same list.
+  // Resolve managerID -> employee name from the same list.
   const nameByID = useMemo(() => {
     const map = new Map<string, string>();
     employees.forEach((e) => map.set(e._id, e.name));
@@ -45,7 +45,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
     );
   }, [employees, query]);
 
-  const columns: DataViewColumn<IEmployee>[] = [
+  const columns: DataViewColumn<IEmployeesListItem>[] = [
     {
       key: "name",
       header: t("columns.name"),

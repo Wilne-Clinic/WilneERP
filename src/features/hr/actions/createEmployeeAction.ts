@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
-import { EmployeeStatus, PayCyclesType } from "@/services/HR/projections/EmployeeProfiles/schema";
+import { EmployeeStatus, PayCyclesType, EmploymentType } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
 import { service } from "@/services/service";
 
@@ -25,12 +25,14 @@ export type CreateEmployeeParams = {
   position?: string;
   departmentID?: string;
   managerID?: string;
-  joiningDate?: Date;
 
   // Compensation
   compensation?: {
+    type: EmploymentType;
     rate: number;
     cycle: PayCyclesType;
+    contractStart: Date;
+    contractEnd?: Date;
   };
   leaveAllowances?: {
     annualLeaveAllowance: number;
@@ -66,7 +68,6 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     position,
     departmentID,
     managerID,
-    joiningDate,
     compensation,
     leaveAllowances,
     firstname,
@@ -93,7 +94,6 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
       position: position ?? null,
       departmentID: departmentID ?? null,
       managerID: managerID ?? null,
-      joiningDate: joiningDate ?? null,
       compensation: compensation ?? null,
       leaveAllowances: leaveAllowances ?? null,
       firstname: firstname ?? null,

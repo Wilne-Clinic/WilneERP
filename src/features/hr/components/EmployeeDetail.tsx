@@ -26,6 +26,8 @@ import {
   EMPLOYEE_STATUSES,
   PayCyclesType,
   PAY_CYCLES,
+  EmploymentType,
+  EMPLOYMENT_TYPES,
   IEmployeeProfile,
 } from "@/services/HR/projections/EmployeeProfiles/schema";
 import {
@@ -58,10 +60,12 @@ interface EmployeeFormData {
   position: string;
   departmentID: string;
   managerID: string;
-  joiningDate: Date | undefined;
   // Compensation
+  employmentType: string;
   rate: string;
   cycle: string;
+  contractStart: Date | undefined;
+  contractEnd: Date | undefined;
   annualLeaveAllowance: string;
   sickLeaveAllowance: string;
   // Personal
@@ -94,9 +98,11 @@ const buildInitialData = (
   position: employee?.position ?? "",
   departmentID: employee?.departmentID ?? "",
   managerID: employee?.managerID ?? "",
-  joiningDate: employee?.joiningDate ? new Date(employee.joiningDate) : undefined,
+  employmentType: employee?.compensation?.type ?? "",
   rate: employee?.compensation ? String(employee.compensation.rate) : "",
   cycle: employee?.compensation?.cycle ?? "",
+  contractStart: employee?.compensation?.contractStart ? new Date(employee.compensation.contractStart) : undefined,
+  contractEnd: employee?.compensation?.contractEnd ? new Date(employee.compensation.contractEnd) : undefined,
   annualLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.annualLeaveAllowance) : "",
   sickLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.sickLeaveAllowance) : "",
   firstname: personal?.firstname ?? "",
@@ -176,8 +182,18 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
       const rate = Number(formData.rate);
       const compensation =
-        formData.rate.trim() && !Number.isNaN(rate) && formData.cycle
-          ? { rate, cycle: formData.cycle as PayCyclesType }
+        formData.rate.trim() &&
+        !Number.isNaN(rate) &&
+        formData.cycle &&
+        formData.employmentType &&
+        formData.contractStart
+          ? {
+              type: formData.employmentType as EmploymentType,
+              rate,
+              cycle: formData.cycle as PayCyclesType,
+              contractStart: transformToDateUTC(formData.contractStart),
+              contractEnd: formData.contractEnd ? transformToDateUTC(formData.contractEnd) : undefined,
+            }
           : undefined;
 
       const annual = Number(formData.annualLeaveAllowance);
@@ -198,7 +214,6 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
         position: formData.position || undefined,
         departmentID: formData.departmentID || undefined,
         managerID: formData.managerID || undefined,
-        joiningDate: formData.joiningDate ? transformToDateUTC(formData.joiningDate) : undefined,
         compensation,
         leaveAllowances,
         firstname: formData.firstname || undefined,
@@ -332,15 +347,6 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
                     className="min-w-32"
                   />
                 </FormField>
-
-                <FormField label="Joining Date">
-                  <DatePicker
-                    date={formData.joiningDate}
-                    onChange={(d) => handleDate("joiningDate", d)}
-                    placeholder="Select joining date"
-                    className="w-full md:w-36"
-                  />
-                </FormField>
               </div>
             </FormSection>
           </TabsContent>
@@ -349,6 +355,22 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
           <TabsContent value="compensation" className="space-y-8 px-6">
             <FormSection title="Compensation">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <FormField label="Employment Type">
+                  <Select
+                    value={formData.employmentType}
+                    onValueChange={(v) => v && handleInput("employmentType", v)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMPLOYMENT_TYPES.map((t) => (
+                        <SelectItem key={t} value={t}>{t}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormField>
+
                 <FormField label="Pay Rate">
                   <Input
                     type="number"
@@ -370,6 +392,24 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
                       ))}
                     </SelectContent>
                   </Select>
+                </FormField>
+
+                <FormField label="Contract">
+                  <div className="flex items-center gap-2">
+                    <DatePicker
+                      date={formData.contractStart}
+                      onChange={(d) => handleDate("contractStart", d)}
+                      placeholder="Start date"
+                      className="w-full md:w-36"
+                    />
+                    <span className="text-sm text-muted-foreground">to</span>
+                    <DatePicker
+                      date={formData.contractEnd}
+                      onChange={(d) => handleDate("contractEnd", d)}
+                      placeholder="Indefinite"
+                      className="w-full md:w-36"
+                    />
+                  </div>
                 </FormField>
               </div>
             </FormSection>

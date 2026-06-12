@@ -126,10 +126,12 @@ export default function SampleEmployeeDetailPage() {
 
                     <OrgConnector />
 
-                    {/* Direct reports */}
-                    <div className="flex w-full flex-wrap justify-center gap-3">
+                    {/* Direct reports — grid wraps cleanly for many reports */}
+                    <div className="grid w-full grid-cols-2 gap-3">
                       <OrgBox name="Emma Granger" role="Consultant" />
                       <OrgBox name="Simon Jones" role="Experienced Developer" />
+                      <OrgBox name="Olivia Brown" role="UX Designer" />
+                      <OrgBox name="Liam Smith" role="QA Engineer" />
                     </div>
                   </div>
                 </div>
@@ -209,7 +211,7 @@ function OrgBox({
   return (
     <div
       className={cn(
-        "flex min-w-40 max-w-56 flex-col items-center rounded-md border px-4 py-2 text-center",
+        "flex w-full min-w-0 flex-col items-center rounded-md border px-4 py-2 text-center",
         current
           ? "border-primary bg-accent/40"
           : empty

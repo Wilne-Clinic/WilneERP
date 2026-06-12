@@ -47,8 +47,8 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
       >
       </PageEditBar>
 
-      <PageContent className="bg-muted p-2">
-        <div className="mx-auto max-w-5xl border rounded-lg py-4 md:py-8 bg-background">
+      <PageContent className="bg-muted">
+        <div className="mx-auto max-w-4xl m-2 border rounded-lg py-4 md:py-8 bg-background">
           <EmployeesDetail
             ref={formRef}
             mode={mode}
@@ -57,6 +57,7 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
             onSaved={() => router.push("/hr/employees")}
           />
         </div>
+
       </PageContent>
     </PageContainer>
   );

@@ -394,22 +394,22 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
                   </Select>
                 </FormField>
 
-                <FormField label="Contract">
-                  <div className="flex items-center gap-2">
-                    <DatePicker
-                      date={formData.contractStart}
-                      onChange={(d) => handleDate("contractStart", d)}
-                      placeholder="Start date"
-                      className="w-full md:w-36"
-                    />
-                    <span className="text-sm text-muted-foreground">to</span>
-                    <DatePicker
-                      date={formData.contractEnd}
-                      onChange={(d) => handleDate("contractEnd", d)}
-                      placeholder="Indefinite"
-                      className="w-full md:w-36"
-                    />
-                  </div>
+                <FormField label="Contract Start">
+                  <DatePicker
+                    date={formData.contractStart}
+                    onChange={(d) => handleDate("contractStart", d)}
+                    placeholder="Start date"
+                    className="w-full"
+                  />
+                </FormField>
+
+                <FormField label="Contract End">
+                  <DatePicker
+                    date={formData.contractEnd}
+                    onChange={(d) => handleDate("contractEnd", d)}
+                    placeholder="Indefinite"
+                    className="w-full"
+                  />
                 </FormField>
               </div>
             </FormSection>

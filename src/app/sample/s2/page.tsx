@@ -115,10 +115,22 @@ export default function SampleEmployeeDetailPage() {
                     </span>
                   </div>
 
-                  <OrgNode name="Michael Williams" role="Chief Executive Officer" count={2} root />
-                  <div className="ml-4 border-l border-border pl-4">
-                    <OrgNode name="Emma Granger" role="Consultant" />
-                    <OrgNode name="Simon Jones" role="Experienced Developer" />
+                  <div className="flex flex-col items-center gap-0">
+                    {/* Manager on top — blank placeholder when none */}
+                    <OrgBox name={null} role="Manager" />
+
+                    <OrgConnector />
+
+                    {/* Current employee */}
+                    <OrgBox name="Michael Williams" role="Chief Executive Officer" current />
+
+                    <OrgConnector />
+
+                    {/* Direct reports */}
+                    <div className="flex w-full flex-wrap justify-center gap-3">
+                      <OrgBox name="Emma Granger" role="Consultant" />
+                      <OrgBox name="Simon Jones" role="Experienced Developer" />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -180,34 +192,45 @@ function DetailRow({
   );
 }
 
-function OrgNode({
+function OrgConnector() {
+  return <div className="h-5 w-px bg-border" aria-hidden="true" />;
+}
+
+function OrgBox({
   name,
   role,
-  count,
-  root,
+  current,
 }: {
-  name: string;
+  name: string | null;
   role: string;
-  count?: number;
-  root?: boolean;
+  current?: boolean;
 }) {
+  const empty = !name;
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-2 py-2",
-        root && "rounded-md border border-primary/40 bg-accent/40 px-3"
+        "flex min-w-40 max-w-56 flex-col items-center rounded-md border px-4 py-2 text-center",
+        current
+          ? "border-primary bg-accent/40"
+          : empty
+            ? "border-dashed border-border bg-transparent"
+            : "border-border bg-card"
       )}
     >
-      <div className="min-w-0">
-        <p className={cn("truncate text-sm font-semibold", root ? "text-foreground" : "text-primary")}>
-          {name}
-        </p>
-        <p className="truncate text-xs text-muted-foreground">{role}</p>
-      </div>
-      {typeof count === "number" && (
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
-          {count}
-        </span>
+      {empty ? (
+        <p className="text-sm font-medium text-muted-foreground">{role}</p>
+      ) : (
+        <>
+          <p
+            className={cn(
+              "truncate text-sm font-semibold",
+              current ? "text-foreground" : "text-primary"
+            )}
+          >
+            {name}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">{role}</p>
+        </>
       )}
     </div>
   );

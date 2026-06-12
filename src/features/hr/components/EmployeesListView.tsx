@@ -28,7 +28,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"list" | "card">("list");
 
-  // Resolve supervisorID -> employee name from the same list.
+  // Resolve managerID -> employee name from the same list.
   const nameByID = useMemo(() => {
     const map = new Map<string, string>();
     employees.forEach((e) => map.set(e._id, e.name));

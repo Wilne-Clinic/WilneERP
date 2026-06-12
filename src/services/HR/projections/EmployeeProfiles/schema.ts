@@ -12,8 +12,8 @@ export interface IEmployeeProfile {
   _id: string;
 
   name: string;
-  email: string;
-  mobile: string;
+  email: string | null;
+  mobile: string | null;
   status: EmployeeStatus;
 
   position: string | null;

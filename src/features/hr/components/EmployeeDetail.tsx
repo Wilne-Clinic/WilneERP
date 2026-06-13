@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { transformToDateUTC } from "@/lib/dt";
+import { transformToUTCDate } from "@/lib/dt";
 import { updateEmployeeAction } from "@/features/hr/actions/updateEmployeeAction";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
 import { getAllDepartmentsAction } from "@/features/hr/actions/getAllDepartmentsAction";
@@ -49,38 +49,34 @@ interface EmployeesDetailProps {
   employee?: IEmployeeProfile;
   personal?: IPersonalProfile;
   onSaved?: () => void;
+  onFormDataChange?: (data: EmployeeFormData) => void;
 }
 
 interface EmployeeFormData {
-  // Header / employee
   name: string;
   email: string;
   mobile: string;
   status: EmployeeStatus;
-  // Work
   position: string;
   departmentID: string;
   managerID: string;
-  // Compensation
-  employmentType: string;
+  employmentType: EmploymentType | "";
   rate: string;
-  cycle: string;
+  cycle: PayCyclesType | "";
   contractStart: Date | undefined;
   contractEnd: Date | undefined;
   annualLeaveAllowance: string;
   sickLeaveAllowance: string;
-  // Personal
   firstname: string;
   lastname: string;
   birthdate: Date | undefined;
-  gender: string;
-  marital: string;
+  gender: GenderType | "";
+  marital: MaritalStatus | "";
   nationality: string;
   citizenID: string;
   passport: string;
   personalEmail: string;
   personalMobile: string;
-  // Address
   street: string;
   city: string;
   state: string;
@@ -88,7 +84,7 @@ interface EmployeeFormData {
   country: string;
 }
 
-const buildInitialData = (
+export const buildInitialData = (
   employee?: IEmployeeProfile,
   personal?: IPersonalProfile,
 ): EmployeeFormData => ({
@@ -125,7 +121,7 @@ const buildInitialData = (
 
 const MOBILE_PATTERN = /^\d+$/;
 
-export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved }, ref) => {
+export const EmployeeDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved, onFormDataChange }, ref) => {
   const [formData, setFormData] = useState<EmployeeFormData>(() => buildInitialData(employee, personal));
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("work");
@@ -134,11 +130,14 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
   useEffect(() => {
     getAllDepartmentsAction().then(setDepartments);
-  }, [employee, personal]);
+  }, []);
 
   const handleInput = (field: keyof EmployeeFormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (value && value.trim()) {
+    const updated = { ...formData, [field]: value };
+    setFormData(updated);
+    onFormDataChange?.(updated);
+
+    if (typeof value === "string" && value.trim()) {
       setInvalidFields((prev) => {
         const next = new Set(prev);
         next.delete(field);
@@ -148,7 +147,9 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
   };
 
   const handleDate = (field: keyof EmployeeFormData, date: Date | undefined) => {
-    setFormData((prev) => ({ ...prev, [field]: date }));
+    const updated = { ...formData, [field]: date };
+    setFormData(updated);
+    onFormDataChange?.(updated);
   };
 
   const validate = (): boolean => {
@@ -187,8 +188,8 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
           type: formData.employmentType as EmploymentType,
           rate,
           cycle: formData.cycle as PayCyclesType,
-          contractStart: transformToDateUTC(formData.contractStart),
-          contractEnd: formData.contractEnd ? transformToDateUTC(formData.contractEnd) : undefined,
+          contractStart: transformToUTCDate(formData.contractStart),
+          contractEnd: formData.contractEnd ? transformToUTCDate(formData.contractEnd) : undefined,
         }
         : undefined;
 
@@ -214,7 +215,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
       leaveAllowances,
       firstname: formData.firstname || undefined,
       lastname: formData.lastname || undefined,
-      birthdate: formData.birthdate ? transformToDateUTC(formData.birthdate) : undefined,
+      birthdate: formData.birthdate ? transformToUTCDate(formData.birthdate) : undefined,
       gender: (formData.gender as GenderType) || undefined,
       marital: (formData.marital as MaritalStatus) || undefined,
       nationality: formData.nationality || undefined,
@@ -238,14 +239,24 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
   };
 
   const reset = () => {
-    setFormData(buildInitialData(employee, personal));
+    const baseline = buildInitialData(employee, personal);
+    setFormData(baseline);
+    onFormDataChange?.(baseline);
     setInvalidFields(new Set());
+    setActiveTab("work");
   };
 
   useImperativeHandle(ref, () => ({ save, reset }));
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      save();
+    }
+  };
+
   return (
-    <div>
+    <div onKeyDown={handleKeyDown}>
       <div className="flex flex-col gap-3.5 px-4 md:px-8 pb-2">
         <TextInput
           name="name"
@@ -359,7 +370,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
               </div>
             </FormSection>
 
-            {/* Organization chart — manager on top, reports below */}
+            {/* Organization chart */}
             <OrganizationChart
               employeeID={employee?._id}
               name={formData.name}
@@ -412,9 +423,10 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Pay Rate">
                 <Input
+                  name="rate"
                   type="number"
                   inputMode="decimal"
-                  placeholder="0"
+                  placeholder="0.00"
                   value={formData.rate}
                   onChange={(e) => handleInput("rate", e.target.value)}
                 />
@@ -444,6 +456,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormField label="Annual Leave">
                 <Input
+                  name="annualLeaveAllowance"
                   type="number"
                   inputMode="numeric"
                   placeholder="0"
@@ -454,6 +467,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Sick Leave">
                 <Input
+                  name="sickLeaveAllowance"
                   type="number"
                   inputMode="numeric"
                   placeholder="0"
@@ -471,6 +485,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormField label="First Name">
                 <Input
+                  name="firstname"
                   placeholder="First name"
                   value={formData.firstname}
                   onChange={(e) => handleInput("firstname", e.target.value)}
@@ -479,6 +494,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Last Name">
                 <Input
+                  name="lastname"
                   placeholder="Last name"
                   value={formData.lastname}
                   onChange={(e) => handleInput("lastname", e.target.value)}
@@ -522,6 +538,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Personal Email">
                 <Input
+                  name="personalEmail"
                   type="email"
                   placeholder="Personal email"
                   value={formData.personalEmail}
@@ -531,6 +548,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Personal Mobile">
                 <Input
+                  name="personalMobile"
                   type="tel"
                   inputMode="numeric"
                   placeholder="Personal mobile"
@@ -545,6 +563,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormField label="Nationality">
                 <Input
+                  name="nationality"
                   placeholder="Nationality"
                   value={formData.nationality}
                   onChange={(e) => handleInput("nationality", e.target.value)}
@@ -553,6 +572,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Citizen ID">
                 <Input
+                  name="citizenID"
                   placeholder="Citizen ID"
                   value={formData.citizenID}
                   onChange={(e) => handleInput("citizenID", e.target.value)}
@@ -561,6 +581,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Passport">
                 <Input
+                  name="passport"
                   placeholder="Passport number"
                   value={formData.passport}
                   onChange={(e) => handleInput("passport", e.target.value)}
@@ -574,6 +595,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
               <div className="md:col-span-2">
                 <FormField label="Street">
                   <Input
+                    name="street"
                     placeholder="Street address"
                     value={formData.street}
                     onChange={(e) => handleInput("street", e.target.value)}
@@ -583,6 +605,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="City">
                 <Input
+                  name="city"
                   placeholder="City"
                   value={formData.city}
                   onChange={(e) => handleInput("city", e.target.value)}
@@ -591,6 +614,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="State / Province">
                 <Input
+                  name="state"
                   placeholder="State"
                   value={formData.state}
                   onChange={(e) => handleInput("state", e.target.value)}
@@ -599,6 +623,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Postal Code">
                 <Input
+                  name="postal"
                   placeholder="Postal code"
                   value={formData.postal}
                   onChange={(e) => handleInput("postal", e.target.value)}
@@ -607,6 +632,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Country">
                 <Input
+                  name="country"
                   placeholder="Country"
                   value={formData.country}
                   onChange={(e) => handleInput("country", e.target.value)}
@@ -627,5 +653,6 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
       />
     </div>
   );
-},
-);
+});
+
+EmployeeDetail.displayName = "EmployeeDetail";

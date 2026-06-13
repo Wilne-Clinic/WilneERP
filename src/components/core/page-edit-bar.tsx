@@ -1,17 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
+import { AddNewButton, IAddNewConfigs } from "../add-new-button";
 
 interface PageEditBarProps {
   title: string;
   subtitle: string;
-  isSaving: boolean;
+  isProcessing?: boolean;
+  isChanging?: boolean;
+  addNew?: IAddNewConfigs | ReactNode;
   onBack: (() => void) | string;
   onSave: () => void;
   onDiscard: () => void;
@@ -22,7 +24,9 @@ interface PageEditBarProps {
 export const PageEditBar = ({
   title,
   subtitle,
-  isSaving,
+  isProcessing = false,
+  isChanging = false,
+  addNew,
   onBack,
   onSave,
   onDiscard,
@@ -30,9 +34,13 @@ export const PageEditBar = ({
   className,
 }: PageEditBarProps) => {
   const c = toCommon();
-  const router = useRouter();
-  const handleBack = () =>
-    typeof onBack === "string" ? router.push(onBack) : onBack();
+  const handleBack = () => {
+    if (typeof onBack === "string") {
+      window.location.href = onBack;
+    } else {
+      onBack();
+    }
+  };
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
@@ -42,11 +50,15 @@ export const PageEditBar = ({
             variant="ghost"
             size="icon"
             className="shrink-0 size-8"
-            disabled={isSaving}
+            disabled={isProcessing}
             onClick={handleBack}
           >
             <ChevronLeft className="size-4" />
           </Button>
+          <AddNewButton
+            addNew={addNew}
+            disabled={isProcessing || isChanging}
+          />
           <div className="flex flex-col gap-0">
             <h1 className="text-sm font-semibold text-foreground truncate select-none">
               {title}
@@ -63,7 +75,7 @@ export const PageEditBar = ({
             <Button
               variant="outline"
               size="lg"
-              disabled={isSaving}
+              disabled={isProcessing || !isChanging}
               className="shrink-0 min-w-15 px-2"
               onClick={onDiscard}
             >
@@ -73,11 +85,11 @@ export const PageEditBar = ({
             <Button
               variant="default"
               size="lg"
-              disabled={isSaving}
+              disabled={isProcessing || !isChanging}
               className="shrink-0 min-w-15 px-2"
               onClick={onSave}
             >
-              {isSaving ? (
+              {isProcessing ? (
                 <>
                   <Spinner data-icon="inline-start" />
                   {c.actions.processing()}

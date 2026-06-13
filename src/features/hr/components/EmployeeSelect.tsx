@@ -1,6 +1,7 @@
+// src/features/hr/components/EmployeeSelect.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Select,
   SelectContent,
@@ -26,31 +27,46 @@ export function EmployeeSelect({
   className
 }: EmployeeSelectProps) {
   const [list, setList] = useState<{ _id: string; name: string; }[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    getAllEmployeesAction().then((vals) => {
-      setList(vals.map(({ _id, name }) => ({ _id, name })))
-    });
+    getAllEmployeesAction()
+      .then((vals) => {
+        setList(vals.map(({ _id, name }) => ({ _id, name })))
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, []);
 
-  const options = list.filter((e) => !excludeID.includes(e._id));
+  const options = useMemo(() => list.filter((e) => !excludeID.includes(e._id)), [list, excludeID]);
   const isEmpty = options.length === 0;
+  const selectValue = value === "" ? "none" : value;
+  const selected = options.find((emp) => emp._id === value);
 
   return (
     <Select
-      value={value}
-      disabled={isEmpty}
+      value={selectValue}
+      disabled={isLoading || isEmpty}
       onValueChange={(v) => {
-        if (v) onChange(v);
+        if (v === "none") {
+          onChange("");
+        } else if (v) {
+          onChange(v);
+        }
       }}
     >
-      <SelectTrigger>
-        <SelectValue
-          className={className}
-          placeholder={isEmpty ? "None" : placeholder}
-        />
+      <SelectTrigger className={className}>
+        <SelectValue placeholder={isLoading ? "Loading.." : placeholder}>
+          {value && selected ? selected.name : undefined}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
+        {!isLoading && !isEmpty && (
+          <SelectItem value="none" className="text-muted-foreground italic">
+            None
+          </SelectItem>
+        )}
         {options.map((each) => (
           <SelectItem
             key={each._id}

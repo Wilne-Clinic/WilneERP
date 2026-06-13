@@ -87,7 +87,7 @@ export function EmployeesListView({ employees }: EmployeesListViewProps) {
         title={t("title")}
         addNew={{
           label: c.actions.new(),
-          onClick: () => router.push("/hr/employees/new"),
+          onClick: "/hr/employees/new",
         }}
         search={{
           placeholder: t("search"),

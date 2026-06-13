@@ -57,7 +57,6 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
             onSaved={() => router.push("/hr/employees")}
           />
         </div>
-
       </PageContent>
     </PageContainer>
   );

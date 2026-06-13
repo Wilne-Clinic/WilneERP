@@ -9,16 +9,18 @@ import { service } from "@/services/service";
 
 type CreateEmployeeResult = {
   success: true;
-  _id: string;
+  data: {
+    _id: string;
+  };
 } | {
   success: false;
 };
 
 export type CreateEmployeeParams = {
-  // Employee (required)
+  // General
   name: string;
-  email: string;
-  mobile: string;
+  email?: string;
+  mobile?: string;
 
   // Work
   status: EmployeeStatus;
@@ -88,8 +90,8 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
   const command = createEmployee({
     payloads: {
       name,
-      email,
-      mobile,
+      email: email ?? null,
+      mobile: mobile ?? null,
       status,
       position: position ?? null,
       departmentID: departmentID ?? null,
@@ -119,6 +121,8 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
 
   return {
     success: true,
-    _id: event.aggregateID,
+    data: {
+      _id: event.aggregateID,
+    },
   };
 };

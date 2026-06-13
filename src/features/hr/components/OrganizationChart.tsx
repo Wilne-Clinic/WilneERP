@@ -19,7 +19,7 @@ interface OrgChartProps {
   managerID?: string;
 }
 
-export function OrgChart({ employeeID, name, position, managerID }: OrgChartProps) {
+export function OrganizationChart({ employeeID, name, position, managerID }: OrgChartProps) {
   const [employees, setEmployees] = useState<IEmployeesListItem[]>([]);
 
   useEffect(() => {

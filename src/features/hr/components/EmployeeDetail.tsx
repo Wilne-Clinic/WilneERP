@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useImperativeHandle, useState, useEffect } from "react";
-import { MailIcon, Plus, SmartphoneIcon } from "lucide-react";
+import { MailIcon, PlusIcon, SmartphoneIcon } from "lucide-react";
 import { TextInput } from "@/components/ui/text-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FormSection } from "@/components/common/form-section";
@@ -21,7 +21,7 @@ import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction
 import { getAllDepartmentsAction } from "@/features/hr/actions/getAllDepartmentsAction";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "./EmployeeSelect";
-import { OrgChart } from "./OrgChart";
+import { OrganizationChart } from "./OrganizationChart";
 import {
   EmployeeStatus,
   EMPLOYEE_STATUSES,
@@ -125,254 +125,265 @@ const buildInitialData = (
 
 const MOBILE_PATTERN = /^\d+$/;
 
-export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProps>(
-  function EmployeesDetail({ mode = "edit", employee, personal, onSaved }, ref) {
-    const [formData, setFormData] = useState<EmployeeFormData>(() => buildInitialData(employee, personal));
-    const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
-    const [activeTab, setActiveTab] = useState("work");
-    const [departments, setDepartments] = useState<{ _id: string; name: string }[]>([]);
-    const [showCreateDepartment, setShowCreateDepartment] = useState(false);
+export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved }, ref) => {
+  const [formData, setFormData] = useState<EmployeeFormData>(() => buildInitialData(employee, personal));
+  const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
+  const [activeTab, setActiveTab] = useState("work");
+  const [departments, setDepartments] = useState<{ _id: string; name: string }[]>([]);
+  const [showCreateDepartment, setShowCreateDepartment] = useState(false);
 
-    useEffect(() => {
-      getAllDepartmentsAction().then(setDepartments);
-    }, []);
+  useEffect(() => {
+    getAllDepartmentsAction().then(setDepartments);
+  }, [employee, personal]);
 
-    const handleInput = (field: keyof EmployeeFormData, value: string) => {
-      setFormData((prev) => ({ ...prev, [field]: value }));
-      if (value && value.trim()) {
-        setInvalidFields((prev) => {
-          const next = new Set(prev);
-          next.delete(field);
-          return next;
-        });
-      }
-    };
+  const handleInput = (field: keyof EmployeeFormData, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (value && value.trim()) {
+      setInvalidFields((prev) => {
+        const next = new Set(prev);
+        next.delete(field);
+        return next;
+      });
+    }
+  };
 
-    const handleDate = (field: keyof EmployeeFormData, date: Date | undefined) => {
-      setFormData((prev) => ({ ...prev, [field]: date }));
-    };
+  const handleDate = (field: keyof EmployeeFormData, date: Date | undefined) => {
+    setFormData((prev) => ({ ...prev, [field]: date }));
+  };
 
-    const validate = (): boolean => {
-      const invalid = new Set<string>();
-      // Required: display name only. Email and mobile are optional
-      // (temp staff may not need application access).
-      if (!formData.name.trim()) invalid.add("name");
-      // Mobile is optional, but must be digits-only when provided.
-      if (formData.mobile.trim() && !MOBILE_PATTERN.test(formData.mobile.trim())) {
-        invalid.add("mobile");
-      }
-      setInvalidFields(invalid);
-      return invalid.size === 0;
-    };
+  const validate = (): boolean => {
+    const invalid = new Set<string>();
+    if (!formData.name.trim()) invalid.add("name");
+    if (formData.mobile.trim() && !MOBILE_PATTERN.test(formData.mobile.trim())) invalid.add("mobile");
 
-    const save = async () => {
-      if (!validate()) {
-        return;
-      }
+    setInvalidFields(invalid);
+    return invalid.size === 0;
+  };
 
-      const address =
-        formData.street || formData.city || formData.state || formData.postal || formData.country
-          ? {
-              street: formData.street,
-              city: formData.city,
-              state: formData.state,
-              postal: formData.postal,
-              country: formData.country,
-            }
-          : undefined;
+  const save = async () => {
+    if (!validate()) {
+      return;
+    }
 
-      const rate = Number(formData.rate);
-      const compensation =
-        formData.rate.trim() &&
+    const address =
+      formData.street || formData.city || formData.state || formData.postal || formData.country
+        ? {
+          street: formData.street,
+          city: formData.city,
+          state: formData.state,
+          postal: formData.postal,
+          country: formData.country,
+        }
+        : undefined;
+
+    const rate = Number(formData.rate);
+    const compensation =
+      formData.rate.trim() &&
         !Number.isNaN(rate) &&
         formData.cycle &&
         formData.employmentType &&
         formData.contractStart
-          ? {
-              type: formData.employmentType as EmploymentType,
-              rate,
-              cycle: formData.cycle as PayCyclesType,
-              contractStart: transformToDateUTC(formData.contractStart),
-              contractEnd: formData.contractEnd ? transformToDateUTC(formData.contractEnd) : undefined,
-            }
-          : undefined;
+        ? {
+          type: formData.employmentType as EmploymentType,
+          rate,
+          cycle: formData.cycle as PayCyclesType,
+          contractStart: transformToDateUTC(formData.contractStart),
+          contractEnd: formData.contractEnd ? transformToDateUTC(formData.contractEnd) : undefined,
+        }
+        : undefined;
 
-      const annual = Number(formData.annualLeaveAllowance);
-      const sick = Number(formData.sickLeaveAllowance);
-      const leaveAllowances =
-        formData.annualLeaveAllowance.trim() || formData.sickLeaveAllowance.trim()
-          ? {
-              annualLeaveAllowance: Number.isNaN(annual) ? 0 : annual,
-              sickLeaveAllowance: Number.isNaN(sick) ? 0 : sick,
-            }
-          : undefined;
+    const annual = Number(formData.annualLeaveAllowance);
+    const sick = Number(formData.sickLeaveAllowance);
+    const leaveAllowances =
+      formData.annualLeaveAllowance.trim() || formData.sickLeaveAllowance.trim()
+        ? {
+          annualLeaveAllowance: Number.isNaN(annual) ? 0 : annual,
+          sickLeaveAllowance: Number.isNaN(sick) ? 0 : sick,
+        }
+        : undefined;
 
-      const payload = {
-        name: formData.name,
-        email: formData.email,
-        mobile: formData.mobile,
-        status: formData.status,
-        position: formData.position || undefined,
-        departmentID: formData.departmentID || undefined,
-        managerID: formData.managerID || undefined,
-        compensation,
-        leaveAllowances,
-        firstname: formData.firstname || undefined,
-        lastname: formData.lastname || undefined,
-        birthdate: formData.birthdate ? transformToDateUTC(formData.birthdate) : undefined,
-        gender: (formData.gender as GenderType) || undefined,
-        marital: (formData.marital as MaritalStatus) || undefined,
-        nationality: formData.nationality || undefined,
-        citizenID: formData.citizenID || undefined,
-        passport: formData.passport || undefined,
-        personalEmail: formData.personalEmail || undefined,
-        personalMobile: formData.personalMobile || undefined,
-        address,
-      };
-
-      const result =
-        mode === "create"
-          ? await createEmployeeAction(payload)
-          : await updateEmployeeAction({ _id: employee!._id, ...payload });
-
-      if (result.success) {
-        onSaved?.();
-      } else {
-        console.error(`[v0] Failed to ${mode} employee`);
-      }
+    const params = {
+      name: formData.name,
+      email: formData.email || undefined,
+      mobile: formData.mobile || undefined,
+      status: formData.status,
+      position: formData.position || undefined,
+      departmentID: formData.departmentID || undefined,
+      managerID: formData.managerID || undefined,
+      compensation,
+      leaveAllowances,
+      firstname: formData.firstname || undefined,
+      lastname: formData.lastname || undefined,
+      birthdate: formData.birthdate ? transformToDateUTC(formData.birthdate) : undefined,
+      gender: (formData.gender as GenderType) || undefined,
+      marital: (formData.marital as MaritalStatus) || undefined,
+      nationality: formData.nationality || undefined,
+      citizenID: formData.citizenID || undefined,
+      passport: formData.passport || undefined,
+      personalEmail: formData.personalEmail || undefined,
+      personalMobile: formData.personalMobile || undefined,
+      address,
     };
 
-    const reset = () => {
-      setFormData(buildInitialData(employee, personal));
-      setInvalidFields(new Set());
-    };
+    const result =
+      mode === "create"
+        ? await createEmployeeAction(params)
+        : await updateEmployeeAction({ _id: employee!._id, ...params });
 
-    useImperativeHandle(ref, () => ({ save, reset }));
+    if (result.success) {
+      onSaved?.();
+    } else {
+      console.error(`[v0] Failed to ${mode} employee`);
+    }
+  };
 
-    return (
-      <div>
-        <div className="flex flex-col gap-3 px-4 md:px-8 pb-2">
+  const reset = () => {
+    setFormData(buildInitialData(employee, personal));
+    setInvalidFields(new Set());
+  };
+
+  useImperativeHandle(ref, () => ({ save, reset }));
+
+  return (
+    <div>
+      <div className="flex flex-col gap-3.5 px-4 md:px-8 pb-2">
+        <TextInput
+          name="name"
+          className="text-2xl font-semibold tracking-tight text-foreground text-balance w-full md:w-124"
+          placeholder="Name"
+          aria-invalid={invalidFields.has("name")}
+          value={formData.name}
+          onChange={(e) => handleInput("name", e.target.value)}
+        />
+        <div className="flex flex-col gap-2 text-sm">
           <TextInput
-            className="text-2xl font-semibold tracking-tight text-foreground text-balance w-90"
-            placeholder="Name"
-            aria-invalid={invalidFields.has("name")}
-            value={formData.name}
-            onChange={(e) => handleInput("name", e.target.value)}
+            icon={<MailIcon className="size-4" />}
+            type="email"
+            name="email"
+            className="w-80 md:w-100"
+            placeholder="Email Address"
+            aria-invalid={invalidFields.has("email")}
+            value={formData.email}
+            onChange={(e) => handleInput("email", e.target.value)}
           />
-          <div className="flex flex-col gap-1.5 text-sm">
-            <TextInput
-              icon={<MailIcon className="size-4" />}
-              placeholder="Email Address"
-              type="email"
-              aria-invalid={invalidFields.has("email")}
-              value={formData.email}
-              onChange={(e) => handleInput("email", e.target.value)}
-            />
-            <TextInput
-              icon={<SmartphoneIcon className="size-4" />}
-              placeholder="Mobile Number"
-              inputMode="numeric"
-              aria-invalid={invalidFields.has("mobile")}
-              value={formData.mobile}
-              onChange={(e) => handleInput("mobile", e.target.value.replace(/\D/g, ""))}
+          <TextInput
+            icon={<SmartphoneIcon className="size-4" />}
+            inputMode="numeric"
+            name="mobile"
+            className="w-80 md:w-100"
+            placeholder="Mobile Number"
+            aria-invalid={invalidFields.has("mobile")}
+            value={formData.mobile}
+            onChange={(e) => handleInput("mobile", e.target.value.replace(/\D/g, ""))}
+          />
+        </div>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4 w-full gap-6">
+        <TabsList variant="line" className="w-full justify-start border-b border-border">
+          <TabsTrigger value="work">Work</TabsTrigger>
+          <TabsTrigger value="compensation">Compensation</TabsTrigger>
+          <TabsTrigger value="personal">Personal</TabsTrigger>
+        </TabsList>
+
+        {/* ── Work Tab ── */}
+        <TabsContent value="work" className="px-6">
+          <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2">
+            <FormSection title="Work Information">
+              <div className="grid grid-cols-1 gap-4">
+                <FormField label="Position">
+                  <Input
+                    name="position"
+                    placeholder="Position"
+                    value={formData.position}
+                    onChange={(e) => handleInput("position", e.target.value)}
+                  />
+                </FormField>
+
+                <FormField label="Status">
+                  <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
+                    <SelectTrigger>
+                      <SelectValue
+                        className="w-32"
+                        placeholder="Select status"
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMPLOYEE_STATUSES.map((s) => (
+                        <SelectItem key={s} value={s}>{s}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormField>
+
+                <FormField label="Department">
+                  <Select
+                    value={formData.departmentID}
+                    onValueChange={(v) => {
+                      if (v === "__new__") {
+                        setShowCreateDepartment(true);
+                      } else if (v) {
+                        handleInput("departmentID", v);
+                      }
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        className="min-w-36"
+                        placeholder="Select department"
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {departments.map((dept) => (
+                        <SelectItem key={dept._id} value={dept._id}>{dept.name}</SelectItem>
+                      ))}
+                      <SelectItem value="__new__" className="text-primary">
+                        <span className="flex items-center gap-1">
+                          <PlusIcon className="size-3" />
+                          New
+                        </span>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormField>
+
+                <FormField label="Manager">
+                  <EmployeeSelect
+                    value={formData.managerID}
+                    placeholder="Select manager"
+                    excludeID={employee ? [employee._id] : []}
+                    onChange={(id) => handleInput("managerID", id)}
+                    className="min-w-36"
+                  />
+                </FormField>
+              </div>
+            </FormSection>
+
+            {/* Organization chart — manager on top, reports below */}
+            <OrganizationChart
+              employeeID={employee?._id}
+              name={formData.name}
+              position={formData.position}
+              managerID={formData.managerID}
             />
           </div>
-        </div>
+        </TabsContent>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4 w-full gap-6">
-          <TabsList variant="line" className="w-full justify-start border-b border-border">
-            <TabsTrigger value="work">Work</TabsTrigger>
-            <TabsTrigger value="compensation">Compensation</TabsTrigger>
-            <TabsTrigger value="personal">Personal</TabsTrigger>
-          </TabsList>
-
-          {/* ── Work Tab ── */}
-          <TabsContent value="work" className="px-6">
-            <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2">
-              <FormSection title="Work Information">
-                <div className="grid grid-cols-1 gap-4">
-                  <FormField label="Status">
-                    <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {EMPLOYEE_STATUSES.map((s) => (
-                          <SelectItem key={s} value={s}>{s}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </FormField>
-
-                  <FormField label="Position">
-                    <Input
-                      placeholder="Position"
-                      value={formData.position}
-                      onChange={(e) => handleInput("position", e.target.value)}
-                    />
-                  </FormField>
-
-                  <FormField label="Department">
-                    <Select
-                      value={formData.departmentID}
-                      onValueChange={(v) => {
-                        if (v === "__new__") {
-                          setShowCreateDepartment(true);
-                        } else if (v) {
-                          handleInput("departmentID", v);
-                        }
-                      }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select department" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {departments.map((dept) => (
-                          <SelectItem key={dept._id} value={dept._id}>{dept.name}</SelectItem>
-                        ))}
-                        <SelectItem value="__new__" className="text-primary">
-                          <span className="flex items-center gap-1">
-                            <Plus className="size-3" />
-                            New
-                          </span>
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormField>
-
-                  <FormField label="Manager">
-                    <EmployeeSelect
-                      value={formData.managerID}
-                      placeholder="Select manager"
-                      excludeID={employee ? [employee._id] : []}
-                      onChange={(id) => handleInput("managerID", id)}
-                      className="min-w-32"
-                    />
-                  </FormField>
-                </div>
-              </FormSection>
-
-              {/* Organization chart — manager on top, reports below */}
-              <OrgChart
-                employeeID={employee?._id}
-                name={formData.name}
-                position={formData.position}
-                managerID={formData.managerID}
-              />
-            </div>
-          </TabsContent>
-
-          {/* ── Compensation Tab ── */}
-          <TabsContent value="compensation" className="space-y-8 px-6">
-            <FormSection title="Compensation">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* ── Compensation Tab ── */}
+        <TabsContent value="compensation" className="space-y-8 px-6">
+          <FormSection title="Compensation">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="md:col-span-2">
                 <FormField label="Employment Type">
                   <Select
                     value={formData.employmentType}
                     onValueChange={(v) => v && handleInput("employmentType", v)}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
+                      <SelectValue
+                        className="min-w-36"
+                        placeholder="Select type"
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {EMPLOYMENT_TYPES.map((t) => (
@@ -381,236 +392,240 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
                     </SelectContent>
                   </Select>
                 </FormField>
-
-                <FormField label="Pay Rate">
-                  <Input
-                    type="number"
-                    inputMode="decimal"
-                    placeholder="0"
-                    value={formData.rate}
-                    onChange={(e) => handleInput("rate", e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Pay Cycle">
-                  <Select value={formData.cycle} onValueChange={(v) => v && handleInput("cycle", v)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select cycle" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PAY_CYCLES.map((cyc) => (
-                        <SelectItem key={cyc} value={cyc}>{cyc}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormField>
-
-                <FormField label="Contract Start">
-                  <DatePicker
-                    date={formData.contractStart}
-                    onChange={(d) => handleDate("contractStart", d)}
-                    placeholder="Start date"
-                    className="w-full"
-                  />
-                </FormField>
-
-                <FormField label="Contract End">
-                  <DatePicker
-                    date={formData.contractEnd}
-                    onChange={(d) => handleDate("contractEnd", d)}
-                    placeholder="Indefinite"
-                    className="w-full"
-                  />
-                </FormField>
               </div>
-            </FormSection>
 
-            <FormSection title="Leave Allowances">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label="Annual Leave">
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    placeholder="0"
-                    value={formData.annualLeaveAllowance}
-                    onChange={(e) => handleInput("annualLeaveAllowance", e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Sick Leave">
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    placeholder="0"
-                    value={formData.sickLeaveAllowance}
-                    onChange={(e) => handleInput("sickLeaveAllowance", e.target.value)}
-                  />
-                </FormField>
-              </div>
-            </FormSection>
-          </TabsContent>
-
-          {/* ── Personal Tab ── */}
-          <TabsContent value="personal" className="space-y-8 px-6">
-            <FormSection title="Personal Information">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label="First Name">
-                  <Input
-                    placeholder="First name"
-                    value={formData.firstname}
-                    onChange={(e) => handleInput("firstname", e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Last Name">
-                  <Input
-                    placeholder="Last name"
-                    value={formData.lastname}
-                    onChange={(e) => handleInput("lastname", e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Gender">
-                  <Select value={formData.gender} onValueChange={(v) => v && handleInput("gender", v)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select gender" className="min-w-36" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {GENDER_TYPES.map((g) => (
-                        <SelectItem key={g} value={g}>{g}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormField>
-
-                <FormField label="Marital Status">
-                  <Select value={formData.marital} onValueChange={(v) => v && handleInput("marital", v)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select marital status" className="min-w-36" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {MARITAL_STATUS.map((m) => (
-                        <SelectItem key={m} value={m}>{m}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormField>
-
-                <FormField label="Birthdate">
-                  <DatePicker
-                    date={formData.birthdate}
-                    onChange={(d) => handleDate("birthdate", d)}
-                    placeholder="Select birthday"
-                    className="w-full md:w-36"
-                  />
-                </FormField>
-
-                <FormField label="Personal Email">
-                  <Input
-                    type="email"
-                    placeholder="Personal email"
-                    value={formData.personalEmail}
-                    onChange={(e) => handleInput("personalEmail", e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Personal Mobile">
-                  <Input
-                    type="tel"
-                    inputMode="numeric"
-                    placeholder="Personal mobile"
-                    value={formData.personalMobile}
-                    onChange={(e) => handleInput("personalMobile", e.target.value.replace(/\D/g, ""))}
-                  />
-                </FormField>
-              </div>
-            </FormSection>
-
-            <FormSection title="Identification">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label="Nationality">
-                  <Input
-                    placeholder="Nationality"
-                    value={formData.nationality}
-                    onChange={(e) => handleInput("nationality", e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Citizen ID">
-                  <Input
-                    placeholder="Citizen ID"
-                    value={formData.citizenID}
-                    onChange={(e) => handleInput("citizenID", e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Passport">
-                  <Input
-                    placeholder="Passport number"
-                    value={formData.passport}
-                    onChange={(e) => handleInput("passport", e.target.value)}
-                  />
-                </FormField>
-              </div>
-            </FormSection>
-
-            <FormSection title="Address">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="md:col-span-2">
-                  <FormField label="Street">
-                    <Input
-                      placeholder="Street address"
-                      value={formData.street}
-                      onChange={(e) => handleInput("street", e.target.value)}
+              <FormField label="Pay Cycle">
+                <Select value={formData.cycle} onValueChange={(v) => v && handleInput("cycle", v)}>
+                  <SelectTrigger>
+                    <SelectValue
+                      className="min-w-36"
+                      placeholder="Select cycle"
                     />
-                  </FormField>
-                </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAY_CYCLES.map((cyc) => (
+                      <SelectItem key={cyc} value={cyc}>{cyc}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
 
-                <FormField label="City">
-                  <Input
-                    placeholder="City"
-                    value={formData.city}
-                    onChange={(e) => handleInput("city", e.target.value)}
-                  />
-                </FormField>
+              <FormField label="Pay Rate">
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={formData.rate}
+                  onChange={(e) => handleInput("rate", e.target.value)}
+                />
+              </FormField>
 
-                <FormField label="State / Province">
-                  <Input
-                    placeholder="State"
-                    value={formData.state}
-                    onChange={(e) => handleInput("state", e.target.value)}
-                  />
-                </FormField>
+              <FormField label="Contract Start">
+                <DatePicker
+                  date={formData.contractStart}
+                  onChange={(d) => handleDate("contractStart", d)}
+                  placeholder="Start date"
+                  className="w-full"
+                />
+              </FormField>
 
-                <FormField label="Postal Code">
-                  <Input
-                    placeholder="Postal code"
-                    value={formData.postal}
-                    onChange={(e) => handleInput("postal", e.target.value)}
-                  />
-                </FormField>
+              <FormField label="Contract End">
+                <DatePicker
+                  date={formData.contractEnd}
+                  onChange={(d) => handleDate("contractEnd", d)}
+                  placeholder="Indefinite"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </FormSection>
 
-                <FormField label="Country">
+          <FormSection title="Leave Allowances">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FormField label="Annual Leave">
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={formData.annualLeaveAllowance}
+                  onChange={(e) => handleInput("annualLeaveAllowance", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Sick Leave">
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={formData.sickLeaveAllowance}
+                  onChange={(e) => handleInput("sickLeaveAllowance", e.target.value)}
+                />
+              </FormField>
+            </div>
+          </FormSection>
+        </TabsContent>
+
+        {/* ── Personal Tab ── */}
+        <TabsContent value="personal" className="space-y-8 px-6">
+          <FormSection title="Personal Information">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FormField label="First Name">
+                <Input
+                  placeholder="First name"
+                  value={formData.firstname}
+                  onChange={(e) => handleInput("firstname", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Last Name">
+                <Input
+                  placeholder="Last name"
+                  value={formData.lastname}
+                  onChange={(e) => handleInput("lastname", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Gender">
+                <Select value={formData.gender} onValueChange={(v) => v && handleInput("gender", v)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select gender" className="min-w-36" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GENDER_TYPES.map((g) => (
+                      <SelectItem key={g} value={g}>{g}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+
+              <FormField label="Marital Status">
+                <Select value={formData.marital} onValueChange={(v) => v && handleInput("marital", v)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select marital status" className="min-w-36" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MARITAL_STATUS.map((m) => (
+                      <SelectItem key={m} value={m}>{m}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+
+              <FormField label="Birthdate">
+                <DatePicker
+                  date={formData.birthdate}
+                  onChange={(d) => handleDate("birthdate", d)}
+                  placeholder="Select birthday"
+                  className="w-full md:w-36"
+                />
+              </FormField>
+
+              <FormField label="Personal Email">
+                <Input
+                  type="email"
+                  placeholder="Personal email"
+                  value={formData.personalEmail}
+                  onChange={(e) => handleInput("personalEmail", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Personal Mobile">
+                <Input
+                  type="tel"
+                  inputMode="numeric"
+                  placeholder="Personal mobile"
+                  value={formData.personalMobile}
+                  onChange={(e) => handleInput("personalMobile", e.target.value.replace(/\D/g, ""))}
+                />
+              </FormField>
+            </div>
+          </FormSection>
+
+          <FormSection title="Identification">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FormField label="Nationality">
+                <Input
+                  placeholder="Nationality"
+                  value={formData.nationality}
+                  onChange={(e) => handleInput("nationality", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Citizen ID">
+                <Input
+                  placeholder="Citizen ID"
+                  value={formData.citizenID}
+                  onChange={(e) => handleInput("citizenID", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Passport">
+                <Input
+                  placeholder="Passport number"
+                  value={formData.passport}
+                  onChange={(e) => handleInput("passport", e.target.value)}
+                />
+              </FormField>
+            </div>
+          </FormSection>
+
+          <FormSection title="Address">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="md:col-span-2">
+                <FormField label="Street">
                   <Input
-                    placeholder="Country"
-                    value={formData.country}
-                    onChange={(e) => handleInput("country", e.target.value)}
+                    placeholder="Street address"
+                    value={formData.street}
+                    onChange={(e) => handleInput("street", e.target.value)}
                   />
                 </FormField>
               </div>
-            </FormSection>
-          </TabsContent>
-        </Tabs>
 
-        <NewDepartmentDialog
-          open={showCreateDepartment}
-          onOpenChange={setShowCreateDepartment}
-          onCreated={(newDept) => {
-            setDepartments((prev) => [...prev, newDept]);
-            handleInput("departmentID", newDept._id);
-          }}
-        />
-      </div>
-    );
-  },
+              <FormField label="City">
+                <Input
+                  placeholder="City"
+                  value={formData.city}
+                  onChange={(e) => handleInput("city", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="State / Province">
+                <Input
+                  placeholder="State"
+                  value={formData.state}
+                  onChange={(e) => handleInput("state", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Postal Code">
+                <Input
+                  placeholder="Postal code"
+                  value={formData.postal}
+                  onChange={(e) => handleInput("postal", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Country">
+                <Input
+                  placeholder="Country"
+                  value={formData.country}
+                  onChange={(e) => handleInput("country", e.target.value)}
+                />
+              </FormField>
+            </div>
+          </FormSection>
+        </TabsContent>
+      </Tabs>
+
+      <NewDepartmentDialog
+        open={showCreateDepartment}
+        onOpenChange={setShowCreateDepartment}
+        onCreated={(newDept) => {
+          setDepartments((prev) => [...prev, newDept]);
+          handleInput("departmentID", newDept._id);
+        }}
+      />
+    </div>
+  );
+},
 );

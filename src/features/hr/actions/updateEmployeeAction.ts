@@ -9,19 +9,18 @@ import { service } from "@/services/service";
 
 type UpdateEmployeeResult = {
   success: true;
-  _id: string;
+  data: {
+    _id: string;
+  };
 } | {
   success: false;
 };
 
 export type UpdateEmployeeParams = {
-  // Target aggregate
   _id: string;
-
-  // Employee (required)
   name: string;
-  email: string;
-  mobile: string;
+  email?: string;
+  mobile?: string;
 
   // Work
   status: EmployeeStatus;
@@ -96,8 +95,8 @@ export const updateEmployeeAction = async (params: UpdateEmployeeParams): Promis
     aggregateID: _id,
     payloads: {
       name,
-      email,
-      mobile,
+      email: email ?? null,
+      mobile: mobile ?? null,
       status,
       position: position ?? null,
       departmentID: departmentID ?? null,
@@ -128,6 +127,8 @@ export const updateEmployeeAction = async (params: UpdateEmployeeParams): Promis
 
   return {
     success: true,
-    _id: event.aggregateID,
+    data: {
+      _id: event.aggregateID,
+    },
   };
 };

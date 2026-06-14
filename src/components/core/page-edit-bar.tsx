@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
 import { AddNewButton, IAddNewConfigs } from "../add-new-button";
+import { BackButton } from "../back-button";
 
 interface PageEditBarProps {
   title: string;
@@ -35,28 +36,14 @@ export const PageEditBar = ({
   className,
 }: PageEditBarProps) => {
   const c = toCommon();
-  const router = useRouter();
-  const handleBack = () => {
-    if (typeof onBack === "string") {
-      router.push(onBack);
-    } else {
-      onBack();
-    }
-  };
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
       <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
         <div className="col-span-3 flex items-center gap-1.5 min-w-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="shrink-0 size-8"
-            disabled={isProcessing}
-            onClick={handleBack}
-          >
-            <ChevronLeft className="size-4" />
-          </Button>
+          <BackButton
+            disabled={isProcessing || isChanging}
+          />
           <AddNewButton
             addNew={addNew}
             disabled={isProcessing || isChanging}

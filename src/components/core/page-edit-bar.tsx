@@ -1,8 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toCommon } from "@/lib/i18n/toCommon";
@@ -32,8 +30,8 @@ export const PageEditBar = ({
   onBack,
   onSave,
   onDiscard,
-  children,
   className,
+  children,
 }: PageEditBarProps) => {
   const c = toCommon();
 
@@ -43,6 +41,12 @@ export const PageEditBar = ({
         <div className="col-span-3 flex items-center gap-1.5 min-w-0">
           <BackButton
             disabled={isProcessing || isChanging}
+            href={typeof onBack === "string" ? onBack : undefined}
+            onClick={typeof onBack === "function"
+              ? (e) => {
+                e.preventDefault();
+                onBack();
+              } : undefined}
           />
           <AddNewButton
             addNew={addNew}

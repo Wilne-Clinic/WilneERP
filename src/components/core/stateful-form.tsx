@@ -1,35 +1,25 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { toUTCDateString } from "@/lib/dt";
+import { IEmployeeFormData, serializeEmployeeData } from "@/features/hr/components/EmployeeDetail";
 
 interface IStatefulFormProps {
   initialData: Record<string, any>;
-  currentData: Record<string, any>;
+  getCurrentData: () => IEmployeeFormData
+  updateTick: number;
   onChanged: (isChanging: boolean) => void;
   children: React.ReactNode;
 }
 
-export function StatefulForm({ initialData, currentData, onChanged, children }: IStatefulFormProps) {
+export function StatefulForm({ initialData, getCurrentData, updateTick, onChanged, children }: IStatefulFormProps) {
 
   useEffect(() => {
     const initialStringified = JSON.stringify(initialData);
-    const dynamicComparison: Record<string, any> = {};
-
-    Object.keys(initialData).forEach((key) => {
-      const liveValue = currentData[key];
-
-      if (typeof initialData[key] === "number") {
-        dynamicComparison[key] = Number(liveValue) || 0;
-      } else if (liveValue instanceof Date) {
-        dynamicComparison[key] = toUTCDateString(liveValue);
-      } else {
-        dynamicComparison[key] = liveValue ?? "";
-      }
-    });
-    const isChanging = JSON.stringify(dynamicComparison) !== initialStringified;
+    const currentLiveValues = getCurrentData();
+    const liveSerialized = serializeEmployeeData(currentLiveValues);
+    const isChanging = JSON.stringify(liveSerialized) !== initialStringified;
     onChanged(isChanging);
-  }, [initialData, currentData, onChanged]);
+  }, [initialData, getCurrentData, updateTick, onChanged]);
 
   return (
     <div className="w-full h-auto space-y-0">

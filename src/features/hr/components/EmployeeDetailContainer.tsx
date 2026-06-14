@@ -9,7 +9,7 @@ import { toCommon } from "@/lib/i18n/toCommon";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeeProfile } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { IPersonalProfile } from "@/services/HR/projections/PersonalProfiles/schema";
-import { EmployeeDetail, EmployeeFormHandle, buildInitialData } from "./EmployeeDetail";
+import { EmployeeDetail, IEmployeeFormHandle, buildInitialData, serializeEmployeeData } from "./EmployeeDetail";
 import { StatefulForm } from "@/components/core/stateful-form";
 import { toUTCDateString } from "@/lib/dt";
 
@@ -23,43 +23,12 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
   const t = toTranslations("hr").pages("employees");
   const c = toCommon();
   const router = useRouter();
-  const formRef = useRef<EmployeeFormHandle>(null);
+  const formRef = useRef<IEmployeeFormHandle>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isChanging, setIsChanging] = useState(false);
-
-  const [currentFormData, setCurrentFormData] = useState(() => buildInitialData(employee, personal));
-
-  const serializedBaseline = useMemo(() => ({
-    name: employee?.name ?? "",
-    email: employee?.email ?? "",
-    mobile: employee?.mobile ?? "",
-    status: employee?.status ?? "Draft",
-    position: employee?.position ?? "",
-    departmentID: employee?.departmentID ?? "",
-    managerID: employee?.managerID ?? "",
-    employmentType: employee?.compensation?.type ?? "",
-    rate: employee?.compensation ? String(employee.compensation.rate) : "",
-    cycle: employee?.compensation?.cycle ?? "",
-    contractStart: employee?.compensation?.contractStart ? toUTCDateString(new Date(employee.compensation.contractStart)) : "",
-    contractEnd: employee?.compensation?.contractEnd ? toUTCDateString(new Date(employee.compensation.contractEnd)) : "",
-    annualLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.annualLeaveAllowance) : "",
-    sickLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.sickLeaveAllowance) : "",
-    firstname: personal?.firstname ?? "",
-    lastname: personal?.lastname ?? "",
-    birthdate: personal?.birthdate ? toUTCDateString(new Date(personal.birthdate)) : "",
-    gender: personal?.gender ?? "",
-    marital: personal?.marital ?? "",
-    nationality: personal?.nationality ?? "",
-    citizenID: personal?.citizenID ?? "",
-    passport: personal?.passport ?? "",
-    personalEmail: personal?.personalEmail ?? "",
-    personalMobile: personal?.personalMobile ?? "",
-    street: personal?.address?.street ?? "",
-    city: personal?.address?.city ?? "",
-    state: personal?.address?.state ?? "",
-    postal: personal?.address?.postal ?? "",
-    country: personal?.address?.country ?? "",
-  }), [employee, personal]);
+  const [tick, setTick] = useState(0);
+  const triggerReevaluation = () => setTick((t) => t + 1);
+  const serializedBaseline = useMemo(() => serializeEmployeeData(buildInitialData(employee, personal)), [employee, personal]);
 
   const handleSave = async () => {
     setIsProcessing(true);
@@ -72,7 +41,6 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
 
   const handleDiscard = () => {
     formRef.current?.reset();
-    setCurrentFormData(buildInitialData(employee, personal));
     setIsChanging(false);
   };
 
@@ -87,8 +55,8 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
           label: c.actions.new(),
           onClick: "/hr/employees/new"
         }}
-        isProcessing={isProcessing}
         isChanging={isChanging}
+        isProcessing={isProcessing}
         onBack={"/hr/employees"}
         onDiscard={handleDiscard}
         onSave={handleSave}
@@ -99,7 +67,8 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
         <div className="mx-auto max-w-6xl m-2 border rounded-lg py-4 md:py-8 bg-background">
           <StatefulForm
             initialData={serializedBaseline}
-            currentData={currentFormData}
+            getCurrentData={() => formRef.current?.getData() ?? buildInitialData(employee, personal)}
+            updateTick={tick}
             onChanged={setIsChanging}
           >
             <EmployeeDetail
@@ -107,7 +76,7 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
               mode={mode}
               employee={employee}
               personal={personal}
-              onFormDataChange={setCurrentFormData}
+              onChanged={triggerReevaluation}
               onSaved={() => router.push("/hr/employees")}
             />
           </StatefulForm>

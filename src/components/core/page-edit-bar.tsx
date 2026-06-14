@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -34,9 +35,10 @@ export const PageEditBar = ({
   className,
 }: PageEditBarProps) => {
   const c = toCommon();
+  const router = useRouter();
   const handleBack = () => {
     if (typeof onBack === "string") {
-      window.location.href = onBack;
+      router.push(onBack);
     } else {
       onBack();
     }

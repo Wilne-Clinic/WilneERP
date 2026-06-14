@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { transformToUTCDate } from "@/lib/dt";
+import { toUTCDateString, transformToUTCDate } from "@/lib/dt";
 import { updateEmployeeAction } from "@/features/hr/actions/updateEmployeeAction";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
 import { getAllDepartmentsAction } from "@/features/hr/actions/getAllDepartmentsAction";
@@ -39,20 +39,21 @@ import {
   IPersonalProfile,
 } from "@/services/HR/projections/PersonalProfiles/schema";
 
-export interface EmployeeFormHandle {
+export interface IEmployeeFormHandle {
   save: () => Promise<void>;
   reset: () => void;
+  getData: () => IEmployeeFormData;
 }
 
-interface EmployeesDetailProps {
+interface IEmployeesDetailProps {
   mode?: "create" | "edit";
   employee?: IEmployeeProfile;
   personal?: IPersonalProfile;
   onSaved?: () => void;
-  onFormDataChange?: (data: EmployeeFormData) => void;
+  onChanged?: () => void;
 }
 
-interface EmployeeFormData {
+export interface IEmployeeFormData {
   name: string;
   email: string;
   mobile: string;
@@ -87,7 +88,7 @@ interface EmployeeFormData {
 export const buildInitialData = (
   employee?: IEmployeeProfile,
   personal?: IPersonalProfile,
-): EmployeeFormData => ({
+): IEmployeeFormData => ({
   name: employee?.name ?? "",
   email: employee?.email ?? "",
   mobile: employee?.mobile ?? "",
@@ -119,10 +120,29 @@ export const buildInitialData = (
   country: personal?.address?.country ?? "",
 });
 
+export type SerializedEmployeeData = Record<keyof IEmployeeFormData, string | number>;
+
+export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData => {
+  const serialized = {} as SerializedEmployeeData;
+
+  Object.keys(data).forEach((key) => {
+    const field = key as keyof IEmployeeFormData;
+    const value = data[field];
+
+    if (value instanceof Date) {
+      serialized[field] = toUTCDateString(value);
+    } else {
+      serialized[field] = value ?? "";
+    }
+  });
+
+  return serialized;
+};
+
 const MOBILE_PATTERN = /^\d+$/;
 
-export const EmployeeDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved, onFormDataChange }, ref) => {
-  const [formData, setFormData] = useState<EmployeeFormData>(() => buildInitialData(employee, personal));
+export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved, onChanged }, ref) => {
+  const [formData, setFormData] = useState<IEmployeeFormData>(() => buildInitialData(employee, personal));
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("work");
   const [departments, setDepartments] = useState<{ _id: string; name: string }[]>([]);
@@ -132,10 +152,12 @@ export const EmployeeDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProp
     getAllDepartmentsAction().then(setDepartments);
   }, []);
 
-  const handleInput = (field: keyof EmployeeFormData, value: string) => {
-    const updated = { ...formData, [field]: value };
-    setFormData(updated);
-    onFormDataChange?.(updated);
+  const handleInput = (field: keyof IEmployeeFormData, value: string) => {
+    setFormData((prev) => {
+      const next = { ...prev, [field]: value };
+      return next;
+    });
+    onChanged?.();
 
     if (typeof value === "string" && value.trim()) {
       setInvalidFields((prev) => {
@@ -146,10 +168,12 @@ export const EmployeeDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProp
     }
   };
 
-  const handleDate = (field: keyof EmployeeFormData, date: Date | undefined) => {
-    const updated = { ...formData, [field]: date };
-    setFormData(updated);
-    onFormDataChange?.(updated);
+  const handleDate = (field: keyof IEmployeeFormData, date: Date | undefined) => {
+    setFormData((prev) => {
+      const next = { ...prev, [field]: date };
+      return next;
+    });
+    onChanged?.();
   };
 
   const validate = (): boolean => {
@@ -241,12 +265,16 @@ export const EmployeeDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProp
   const reset = () => {
     const baseline = buildInitialData(employee, personal);
     setFormData(baseline);
-    onFormDataChange?.(baseline);
+    onChanged?.();
     setInvalidFields(new Set());
     setActiveTab("work");
   };
 
-  useImperativeHandle(ref, () => ({ save, reset }));
+  useImperativeHandle(ref, () => ({
+    save,
+    reset,
+    getData: () => formData,
+  }), [formData]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -437,7 +465,7 @@ export const EmployeeDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProp
                   date={formData.contractStart}
                   onChange={(d) => handleDate("contractStart", d)}
                   placeholder="Start date"
-                  className="w-full"
+                  className="w-36"
                 />
               </FormField>
 
@@ -446,7 +474,7 @@ export const EmployeeDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProp
                   date={formData.contractEnd}
                   onChange={(d) => handleDate("contractEnd", d)}
                   placeholder="Indefinite"
-                  className="w-full"
+                  className="w-36"
                 />
               </FormField>
             </div>

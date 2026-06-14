@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useState, useEffect } from "react";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import { MailIcon, PlusIcon, SmartphoneIcon } from "lucide-react";
 import { TextInput } from "@/components/ui/text-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,7 +18,8 @@ import {
 import { toUTCDateString, transformToUTCDate } from "@/lib/dt";
 import { updateEmployeeAction } from "@/features/hr/actions/updateEmployeeAction";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
-import { getAllDepartmentsAction } from "@/features/hr/actions/getAllDepartmentsAction";
+import { type IDepartment } from "@/features/hr/actions/getAllDepartmentsAction";
+import { useDepartments } from "@/features/hr/hooks/useHrData";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "./EmployeeSelect";
 import { OrganizationChart } from "./OrganizationChart";
@@ -145,12 +146,8 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
   const [formData, setFormData] = useState<IEmployeeFormData>(() => buildInitialData(employee, personal));
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("work");
-  const [departments, setDepartments] = useState<{ _id: string; name: string }[]>([]);
   const [showCreateDepartment, setShowCreateDepartment] = useState(false);
-
-  useEffect(() => {
-    getAllDepartmentsAction().then(setDepartments);
-  }, []);
+  const { departments, mutate: mutateDepartments } = useDepartments();
 
   const handleInput = (field: keyof IEmployeeFormData, value: string) => {
     setFormData((prev) => {
@@ -159,7 +156,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
     });
     onChanged?.();
 
-    if (typeof value === "string" && value.trim()) {
+    if (value.trim()) {
       setInvalidFields((prev) => {
         const next = new Set(prev);
         next.delete(field);
@@ -674,10 +671,13 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
       <NewDepartmentDialog
         open={showCreateDepartment}
         onOpenChange={setShowCreateDepartment}
-        onCreated={(newDept) => {
-          setDepartments((prev) => [...prev, newDept]);
-          handleInput("departmentID", newDept._id);
-        }}
+              onCreated={(newDept) => {
+                mutateDepartments(
+                  (prev) => [...(prev ?? []), newDept as IDepartment],
+                  { revalidate: false },
+                );
+                handleInput("departmentID", newDept._id);
+              }}
       />
     </div>
   );

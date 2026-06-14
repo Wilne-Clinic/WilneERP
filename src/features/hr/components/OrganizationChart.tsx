@@ -1,12 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Network } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  getAllEmployeesAction,
-  type IEmployeesListItem,
-} from "@/features/hr/actions/getAllEmployeesAction";
+import { useEmployees } from "@/features/hr/hooks/useHrData";
 
 interface OrgChartProps {
   /** The current employee's id (omit in create mode). */
@@ -20,11 +16,7 @@ interface OrgChartProps {
 }
 
 export function OrganizationChart({ employeeID, name, position, managerID }: OrgChartProps) {
-  const [employees, setEmployees] = useState<IEmployeesListItem[]>([]);
-
-  useEffect(() => {
-    getAllEmployeesAction().then(setEmployees);
-  }, []);
+  const { employees } = useEmployees();
 
   const manager = managerID ? employees.find((e) => e._id === managerID) : undefined;
   const reports = employeeID

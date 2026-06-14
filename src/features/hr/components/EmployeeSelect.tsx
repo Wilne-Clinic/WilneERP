@@ -1,7 +1,7 @@
 // src/features/hr/components/EmployeeSelect.tsx
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import {
   Select,
   SelectContent,
@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getAllEmployeesAction } from "@/features/hr/actions/getAllEmployeesAction";
+import { useEmployees } from "@/features/hr/hooks/useHrData";
 
 export interface EmployeeSelectProps {
   value: string;
@@ -26,20 +26,12 @@ export function EmployeeSelect({
   excludeID = [],
   className
 }: EmployeeSelectProps) {
-  const [list, setList] = useState<{ _id: string; name: string; }[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { employees, isLoading } = useEmployees();
 
-  useEffect(() => {
-    getAllEmployeesAction()
-      .then((vals) => {
-        setList(vals.map(({ _id, name }) => ({ _id, name })))
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, []);
-
-  const options = useMemo(() => list.filter((e) => !excludeID.includes(e._id)), [list, excludeID]);
+  const options = useMemo(
+    () => employees.filter((e) => !excludeID.includes(e._id)),
+    [employees, excludeID],
+  );
   const isEmpty = options.length === 0;
   const selectValue = value === "" ? "none" : value;
   const selected = options.find((emp) => emp._id === value);

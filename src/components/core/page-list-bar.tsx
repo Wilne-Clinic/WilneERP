@@ -7,20 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
-
-interface IAddNewConfigs {
-  label: string;
-  onClick: (() => void) | string;
-}
-
-function isAddNewConfigs(obj: any): obj is IAddNewConfigs {
-  return (
-    obj &&
-    typeof obj === "object" &&
-    "label" in obj &&
-    "onClick" in obj
-  );
-}
+import { AddNewButton, IAddNewConfigs } from "../add-new-button";
 
 const SearchBox = ({
   placeholder = "Search...",
@@ -66,29 +53,14 @@ export function PageListBar({
   children,
 }: PageListBarProps) {
   const c = toCommon();
-  const router = useRouter();
   const [showSearch, setShowSearch] = useState(false);
   const handleSearch = (query: string) => search?.onSearch(query);
-  const handleAddNew = (onClick: IAddNewConfigs["onClick"]) =>
-    typeof onClick === "string" ? router.push(onClick) : onClick();
 
   return (
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
       <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
         <div className="col-span-3 lg:col-span-2 flex items-center justify-start gap-2 min-w-0">
-          {addNew && (
-            isAddNewConfigs(addNew) ? (
-              <Button
-                size="sm"
-                className="min-w-12 shrink-0 h-8 px-2"
-                onClick={() => handleAddNew(addNew.onClick)}
-              >
-                {addNew.label || "New"}
-              </Button>
-            ) : (
-              addNew
-            )
-          )}
+          <AddNewButton addNew={addNew} />
           <h1 className="text-sm font-semibold text-foreground truncate select-none">
             {title}
           </h1>

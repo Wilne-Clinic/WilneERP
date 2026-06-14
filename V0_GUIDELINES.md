@@ -58,7 +58,7 @@ const validate = (): boolean => {
 
 ### Date Handling
 - Use `Date | undefined`, NOT `Date | null`
-- Apply `transformToDateUTC()` before passing dates to server actions (prevents timezone bugs)
+- Apply `transformToUTCDate()` before passing dates to server actions (prevents timezone bugs)
 
 ```typescript
 // Good
@@ -67,7 +67,7 @@ const handleDate = (field: string, date: Date | undefined) => {
 };
 
 // Before server action
-birthdate: transformToDateUTC(formData.birthdate!)
+birthdate: transformToUTCDate(formData.birthdate!)
 ```
 
 ### Reusable Form Components

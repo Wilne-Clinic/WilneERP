@@ -15,7 +15,8 @@ export default function NewDepartmentPage() {
   const t = toTranslations("hr").pages("departments");
   const c = toCommon();
 
-  const [isSaving, setIsSaving] = useState(false);
+  const [isChanging, setIsChanging] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const formRef = useRef<{ save: () => Promise<boolean>; reset: () => void } | null>(null);
 
   const handleSave = async () => {
@@ -27,7 +28,8 @@ export default function NewDepartmentPage() {
       <PageEditBar
         title={t("title")}
         subtitle={c.actions.new()}
-        isSaving={isSaving}
+        isChanging={isChanging}
+        isProcessing={isProcessing}
         onBack={() => router.back()}
         onSave={handleSave}
         onDiscard={() => router.push("/hr/departments")}
@@ -38,8 +40,6 @@ export default function NewDepartmentPage() {
           <FormSection title="Department Information">
             <NewDepartmentForm
               formRef={formRef}
-              onSaveStart={() => setIsSaving(true)}
-              onSaveEnd={() => setIsSaving(false)}
               onSuccess={(result) => {
                 router.push(`/hr/departments/${result._id}`);
               }}

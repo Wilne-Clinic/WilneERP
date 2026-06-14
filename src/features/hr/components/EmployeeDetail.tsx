@@ -126,7 +126,8 @@ export type SerializedEmployeeData = Record<keyof IEmployeeFormData, string | nu
 export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData => {
   const serialized = {} as SerializedEmployeeData;
 
-  (Object.keys(data) as (keyof IEmployeeFormData)[]).forEach((field) => {
+  Object.keys(data).forEach((key) => {
+    const field = key as keyof IEmployeeFormData;
     const value = data[field];
 
     if (value instanceof Date) {

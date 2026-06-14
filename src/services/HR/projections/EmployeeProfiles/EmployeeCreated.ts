@@ -25,7 +25,6 @@ export const EmployeeProfileCreatedProjection: IProjection<IEmployeeCreatedEvent
           position: event.payloads.position,
           departmentID: event.payloads.departmentID,
           managerID: event.payloads.managerID,
-          joiningDate: event.payloads.joiningDate,
           compensation: event.payloads.compensation,
           leaveAllowances: event.payloads.leaveAllowances,
 

@@ -8,22 +8,27 @@ export type EmployeeStatus = typeof EMPLOYEE_STATUSES[number];
 export const PAY_CYCLES = ["Monthly", "Weekly", "Daily", "Hourly"] as const;
 export type PayCyclesType = typeof PAY_CYCLES[number];
 
+export const EMPLOYMENT_TYPES = ["FullTime", "Contract", "Internship"] as const;
+export type EmploymentType = typeof EMPLOYMENT_TYPES[number];
+
 export interface IEmployeeProfile {
   _id: string;
 
   name: string;
-  email: string | null;
-  mobile: string | null;
+  email: string;
+  mobile: string;
   status: EmployeeStatus;
 
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
-  joiningDate: Date | null;
 
   compensation: {
+    type: EmploymentType;
     rate: number;
     cycle: PayCyclesType;
+    contractStart: Date;
+    contractEnd?: Date;
   } | null;
 
   leaveAllowances: {

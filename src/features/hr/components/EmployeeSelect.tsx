@@ -1,6 +1,7 @@
+// src/features/hr/components/EmployeeSelect.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import {
   Select,
   SelectContent,
@@ -8,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getAllEmployeesAction } from "@/features/hr/actions/getAllEmployeesAction";
+import { useEmployees } from "@/features/hr/hooks/useHrData";
 
 export interface EmployeeSelectProps {
   value: string;
@@ -25,32 +26,39 @@ export function EmployeeSelect({
   excludeID = [],
   className
 }: EmployeeSelectProps) {
-  const [list, setList] = useState<{ _id: string; name: string; }[]>([]);
+  const { employees, isLoading } = useEmployees();
 
-  useEffect(() => {
-    getAllEmployeesAction().then((vals) => {
-      setList(vals.map(({ _id, name }) => ({ _id, name })))
-    });
-  }, []);
-
-  const options = list.filter((e) => !excludeID.includes(e._id));
+  const options = useMemo(
+    () => employees.filter((e) => !excludeID.includes(e._id)),
+    [employees, excludeID],
+  );
   const isEmpty = options.length === 0;
+  const selectValue = value === "" ? "none" : value;
+  const selected = options.find((emp) => emp._id === value);
 
   return (
     <Select
-      value={value}
-      disabled={isEmpty}
+      value={selectValue}
+      disabled={isLoading || isEmpty}
       onValueChange={(v) => {
-        if (v) onChange(v);
+        if (v === "none") {
+          onChange("");
+        } else if (v) {
+          onChange(v);
+        }
       }}
     >
-      <SelectTrigger>
-        <SelectValue
-          className={className}
-          placeholder={isEmpty ? "None" : placeholder}
-        />
+      <SelectTrigger className={className}>
+        <SelectValue placeholder={isLoading ? "Loading.." : placeholder}>
+          {value && selected ? selected.name : undefined}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
+        {!isLoading && !isEmpty && (
+          <SelectItem value="none" className="text-muted-foreground italic">
+            None
+          </SelectItem>
+        )}
         {options.map((each) => (
           <SelectItem
             key={each._id}

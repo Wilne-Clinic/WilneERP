@@ -2,22 +2,24 @@
 
 import { IEvent } from "atomservices";
 import { GenderType, MaritalStatus } from "../projections/PersonalProfiles/schema";
-import { EmployeeStatus, PayCyclesType } from "../projections/EmployeeProfiles/schema";
+import { EmployeeStatus, EmploymentType, PayCyclesType } from "../projections/EmployeeProfiles/schema";
 
 export interface IEmployeeUpdatedEvent extends IEvent<{
   name: string;
-  email: string;
-  mobile: string;
+  email: string | null;
+  mobile: string | null;
   status: EmployeeStatus;
 
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
-  joiningDate: Date | null;
 
   compensation: {
+    type: EmploymentType;
     rate: number;
     cycle: PayCyclesType;
+    contractStart: Date;
+    contractEnd?: Date;
   } | null;
 
   leaveAllowances: {

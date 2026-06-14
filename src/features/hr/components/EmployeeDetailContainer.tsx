@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageContainer } from "@/components/core/page-container";
 import { PageContent } from "@/components/core/page-content";
@@ -9,7 +9,9 @@ import { toCommon } from "@/lib/i18n/toCommon";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeeProfile } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { IPersonalProfile } from "@/services/HR/projections/PersonalProfiles/schema";
-import { EmployeesDetail, EmployeeFormHandle } from "./EmployeeDetail";
+import { EmployeeDetail, IEmployeeFormHandle, buildInitialData, serializeEmployeeData } from "./EmployeeDetail";
+import { StatefulForm } from "@/components/core/stateful-form";
+import { toUTCDateString } from "@/lib/dt";
 
 interface EmployeesDetailContainerProps {
   mode?: "create" | "edit";
@@ -21,16 +23,25 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
   const t = toTranslations("hr").pages("employees");
   const c = toCommon();
   const router = useRouter();
-  const formRef = useRef<EmployeeFormHandle>(null);
-  const [isSaving, setIsSaving] = useState(false);
+  const formRef = useRef<IEmployeeFormHandle>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isChanging, setIsChanging] = useState(false);
+  const [tick, setTick] = useState(0);
+  const triggerReevaluation = () => setTick((t) => t + 1);
+  const serializedBaseline = useMemo(() => serializeEmployeeData(buildInitialData(employee, personal)), [employee, personal]);
 
   const handleSave = async () => {
-    setIsSaving(true);
+    setIsProcessing(true);
     try {
       await formRef.current?.save();
     } finally {
-      setIsSaving(false);
+      setIsProcessing(false);
     }
+  };
+
+  const handleDiscard = () => {
+    formRef.current?.reset();
+    setIsChanging(false);
   };
 
   const subtitle = mode === "create" ? c.actions.new() : employee?.name ?? "";
@@ -40,22 +51,35 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
       <PageEditBar
         title={t("title")}
         subtitle={subtitle}
-        isSaving={isSaving}
+        addNew={{
+          label: c.actions.new(),
+          onClick: "/hr/employees/new"
+        }}
+        isChanging={isChanging}
+        isProcessing={isProcessing}
         onBack={"/hr/employees"}
-        onDiscard={() => formRef.current?.reset()}
+        onDiscard={handleDiscard}
         onSave={handleSave}
       >
       </PageEditBar>
 
-      <PageContent className="bg-muted p-2">
-        <div className="mx-auto max-w-5xl border rounded-lg py-4 md:py-8 bg-background">
-          <EmployeesDetail
-            ref={formRef}
-            mode={mode}
-            employee={employee}
-            personal={personal}
-            onSaved={() => router.push("/hr/employees")}
-          />
+      <PageContent className="bg-muted">
+        <div className="mx-auto max-w-6xl m-2 border rounded-lg py-4 md:py-8 bg-background">
+          <StatefulForm
+            initialData={serializedBaseline}
+            getCurrentData={() => formRef.current?.getData() ?? buildInitialData(employee, personal)}
+            updateTick={tick}
+            onChanged={setIsChanging}
+          >
+            <EmployeeDetail
+              ref={formRef}
+              mode={mode}
+              employee={employee}
+              personal={personal}
+              onChanged={triggerReevaluation}
+              onSaved={() => router.push("/hr/employees")}
+            />
+          </StatefulForm>
         </div>
       </PageContent>
     </PageContainer>

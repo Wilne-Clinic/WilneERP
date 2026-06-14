@@ -1,7 +1,7 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useState, useEffect } from "react";
-import { MailIcon, Plus, SmartphoneIcon } from "lucide-react";
+import { forwardRef, useImperativeHandle, useState } from "react";
+import { MailIcon, PlusIcon, SmartphoneIcon } from "lucide-react";
 import { TextInput } from "@/components/ui/text-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FormSection } from "@/components/common/form-section";
@@ -15,17 +15,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { transformToDateUTC } from "@/lib/dt";
-import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
+import { toUTCDateString, transformToUTCDate } from "@/lib/dt";
 import { updateEmployeeAction } from "@/features/hr/actions/updateEmployeeAction";
-import { getAllDepartmentsAction } from "@/features/hr/actions/getAllDepartmentsAction";
+import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
+import { type IDepartment } from "@/features/hr/actions/getAllDepartmentsAction";
+import { useDepartments } from "@/features/hr/hooks/useHrData";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "./EmployeeSelect";
+import { OrganizationChart } from "./OrganizationChart";
 import {
   EmployeeStatus,
   EMPLOYEE_STATUSES,
   PayCyclesType,
   PAY_CYCLES,
+  EmploymentType,
+  EMPLOYMENT_TYPES,
   IEmployeeProfile,
 } from "@/services/HR/projections/EmployeeProfiles/schema";
 import {
@@ -36,46 +40,45 @@ import {
   IPersonalProfile,
 } from "@/services/HR/projections/PersonalProfiles/schema";
 
-export interface EmployeeFormHandle {
+export interface IEmployeeFormHandle {
   save: () => Promise<void>;
   reset: () => void;
+  getData: () => IEmployeeFormData;
 }
 
-interface EmployeesDetailProps {
+interface IEmployeesDetailProps {
   mode?: "create" | "edit";
   employee?: IEmployeeProfile;
   personal?: IPersonalProfile;
   onSaved?: () => void;
+  onChanged?: () => void;
 }
 
-interface EmployeeFormData {
-  // Header / employee
+export interface IEmployeeFormData {
   name: string;
   email: string;
   mobile: string;
   status: EmployeeStatus;
-  // Work
   position: string;
   departmentID: string;
   managerID: string;
-  joiningDate: Date | undefined;
-  // Compensation
+  employmentType: EmploymentType | "";
   rate: string;
-  cycle: string;
+  cycle: PayCyclesType | "";
+  contractStart: Date | undefined;
+  contractEnd: Date | undefined;
   annualLeaveAllowance: string;
   sickLeaveAllowance: string;
-  // Personal
   firstname: string;
   lastname: string;
   birthdate: Date | undefined;
-  gender: string;
-  marital: string;
+  gender: GenderType | "";
+  marital: MaritalStatus | "";
   nationality: string;
   citizenID: string;
   passport: string;
   personalEmail: string;
   personalMobile: string;
-  // Address
   street: string;
   city: string;
   state: string;
@@ -83,20 +86,22 @@ interface EmployeeFormData {
   country: string;
 }
 
-const buildInitialData = (
+export const buildInitialData = (
   employee?: IEmployeeProfile,
   personal?: IPersonalProfile,
-): EmployeeFormData => ({
+): IEmployeeFormData => ({
   name: employee?.name ?? "",
   email: employee?.email ?? "",
   mobile: employee?.mobile ?? "",
-  position: employee?.position ?? "",
   status: employee?.status ?? "Draft",
+  position: employee?.position ?? "",
   departmentID: employee?.departmentID ?? "",
   managerID: employee?.managerID ?? "",
-  joiningDate: employee?.joiningDate ? new Date(employee.joiningDate) : undefined,
+  employmentType: employee?.compensation?.type ?? "",
   rate: employee?.compensation ? String(employee.compensation.rate) : "",
   cycle: employee?.compensation?.cycle ?? "",
+  contractStart: employee?.compensation?.contractStart ? new Date(employee.compensation.contractStart) : undefined,
+  contractEnd: employee?.compensation?.contractEnd ? new Date(employee.compensation.contractEnd) : undefined,
   annualLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.annualLeaveAllowance) : "",
   sickLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.sickLeaveAllowance) : "",
   firstname: personal?.firstname ?? "",
@@ -107,8 +112,8 @@ const buildInitialData = (
   nationality: personal?.nationality ?? "",
   citizenID: personal?.citizenID ?? "",
   passport: personal?.passport ?? "",
-  personalEmail: personal?.email ?? "",
-  personalMobile: personal?.mobile ?? "",
+  personalEmail: personal?.personalEmail ?? "",
+  personalMobile: personal?.personalMobile ?? "",
   street: personal?.address?.street ?? "",
   city: personal?.address?.city ?? "",
   state: personal?.address?.state ?? "",
@@ -116,22 +121,42 @@ const buildInitialData = (
   country: personal?.address?.country ?? "",
 });
 
+export type SerializedEmployeeData = Record<keyof IEmployeeFormData, string | number>;
+
+export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData => {
+  const serialized = {} as SerializedEmployeeData;
+
+  Object.keys(data).forEach((key) => {
+    const field = key as keyof IEmployeeFormData;
+    const value = data[field];
+
+    if (value instanceof Date) {
+      serialized[field] = toUTCDateString(value);
+    } else {
+      serialized[field] = value ?? "";
+    }
+  });
+
+  return serialized;
+};
+
 const MOBILE_PATTERN = /^\d+$/;
 
-export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved }, ref) => {
-  const [formData, setFormData] = useState<EmployeeFormData>(() => buildInitialData(employee, personal));
+export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved, onChanged }, ref) => {
+  const [formData, setFormData] = useState<IEmployeeFormData>(() => buildInitialData(employee, personal));
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("work");
-  const [departments, setDepartments] = useState<{ _id: string; name: string }[]>([]);
   const [showCreateDepartment, setShowCreateDepartment] = useState(false);
+  const { departments, mutate: mutateDepartments } = useDepartments();
 
-  useEffect(() => {
-    getAllDepartmentsAction().then(setDepartments);
-  }, [employee, personal]);
+  const handleInput = (field: keyof IEmployeeFormData, value: string) => {
+    setFormData((prev) => {
+      const next = { ...prev, [field]: value };
+      return next;
+    });
+    onChanged?.();
 
-  const handleInput = (field: keyof EmployeeFormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (value && value.trim()) {
+    if (value.trim()) {
       setInvalidFields((prev) => {
         const next = new Set(prev);
         next.delete(field);
@@ -140,17 +165,19 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
     }
   };
 
-  const handleDate = (field: keyof EmployeeFormData, date: Date | undefined) => {
-    setFormData((prev) => ({ ...prev, [field]: date }));
+  const handleDate = (field: keyof IEmployeeFormData, date: Date | undefined) => {
+    setFormData((prev) => {
+      const next = { ...prev, [field]: date };
+      return next;
+    });
+    onChanged?.();
   };
 
   const validate = (): boolean => {
     const invalid = new Set<string>();
-    // Required: name, email, mobile.
     if (!formData.name.trim()) invalid.add("name");
-    if (!formData.email.trim()) invalid.add("email");
-    if (!formData.mobile.trim()) invalid.add("mobile");
     if (formData.mobile.trim() && !MOBILE_PATTERN.test(formData.mobile.trim())) invalid.add("mobile");
+
     setInvalidFields(invalid);
     return invalid.size === 0;
   };
@@ -173,8 +200,18 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
     const rate = Number(formData.rate);
     const compensation =
-      formData.rate.trim() && !Number.isNaN(rate) && formData.cycle
-        ? { rate, cycle: formData.cycle as PayCyclesType }
+      formData.rate.trim() &&
+        !Number.isNaN(rate) &&
+        formData.cycle &&
+        formData.employmentType &&
+        formData.contractStart
+        ? {
+          type: formData.employmentType as EmploymentType,
+          rate,
+          cycle: formData.cycle as PayCyclesType,
+          contractStart: transformToUTCDate(formData.contractStart),
+          contractEnd: formData.contractEnd ? transformToUTCDate(formData.contractEnd) : undefined,
+        }
         : undefined;
 
     const annual = Number(formData.annualLeaveAllowance);
@@ -188,19 +225,18 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
         : undefined;
 
     const params = {
-      name: formData.name.trim(),
-      email: formData.email,
-      mobile: formData.mobile,
+      name: formData.name,
+      email: formData.email || undefined,
+      mobile: formData.mobile || undefined,
       status: formData.status,
       position: formData.position || undefined,
       departmentID: formData.departmentID || undefined,
       managerID: formData.managerID || undefined,
-      joiningDate: formData.joiningDate ? transformToDateUTC(formData.joiningDate) : undefined,
       compensation,
       leaveAllowances,
       firstname: formData.firstname || undefined,
       lastname: formData.lastname || undefined,
-      birthdate: formData.birthdate ? transformToDateUTC(formData.birthdate) : undefined,
+      birthdate: formData.birthdate ? transformToUTCDate(formData.birthdate) : undefined,
       gender: (formData.gender as GenderType) || undefined,
       marital: (formData.marital as MaritalStatus) || undefined,
       nationality: formData.nationality || undefined,
@@ -224,17 +260,32 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
   };
 
   const reset = () => {
-    setFormData(buildInitialData(employee, personal));
+    const baseline = buildInitialData(employee, personal);
+    setFormData(baseline);
+    onChanged?.();
     setInvalidFields(new Set());
+    setActiveTab("work");
   };
 
-  useImperativeHandle(ref, () => ({ save, reset }));
+  useImperativeHandle(ref, () => ({
+    save,
+    reset,
+    getData: () => formData,
+  }), [formData]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      save();
+    }
+  };
 
   return (
-    <div>
-      <div className="flex flex-col gap-3 px-4 md:px-8 pb-1">
+    <div onKeyDown={handleKeyDown}>
+      <div className="flex flex-col gap-3.5 px-4 md:px-8 pb-2">
         <TextInput
-          className="text-2xl font-semibold tracking-tight text-foreground text-balance w-full md:w-90"
+          name="name"
+          className="text-2xl font-semibold tracking-tight text-foreground text-balance w-full md:w-124"
           placeholder="Name"
           aria-invalid={invalidFields.has("name")}
           value={formData.name}
@@ -243,26 +294,28 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
         <div className="flex flex-col gap-2 text-sm">
           <TextInput
             icon={<MailIcon className="size-4" />}
-            placeholder="Email Address"
             type="email"
+            name="email"
+            className="w-80 md:w-100"
+            placeholder="Email Address"
             aria-invalid={invalidFields.has("email")}
-            className="w-90"
             value={formData.email}
             onChange={(e) => handleInput("email", e.target.value)}
           />
           <TextInput
             icon={<SmartphoneIcon className="size-4" />}
-            placeholder="Mobile Number"
             inputMode="numeric"
+            name="mobile"
+            className="w-80 md:w-100"
+            placeholder="Mobile Number"
             aria-invalid={invalidFields.has("mobile")}
-            className="w-90"
             value={formData.mobile}
             onChange={(e) => handleInput("mobile", e.target.value.replace(/\D/g, ""))}
           />
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-3 w-full gap-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4 w-full gap-6">
         <TabsList variant="line" className="w-full justify-start border-b border-border">
           <TabsTrigger value="work">Work</TabsTrigger>
           <TabsTrigger value="compensation">Compensation</TabsTrigger>
@@ -270,101 +323,120 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
         </TabsList>
 
         {/* ── Work Tab ── */}
-        <TabsContent value="work" className="space-y-8 px-6">
-          <FormSection title="Work Information">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <FormField label="Position">
-                <Input
-                  placeholder="Position"
-                  value={formData.position}
-                  onChange={(e) => handleInput("position", e.target.value)}
-                />
-              </FormField>
+        <TabsContent value="work" className="px-6">
+          <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2">
+            <FormSection title="Work Information">
+              <div className="grid grid-cols-1 gap-4">
+                <FormField label="Position">
+                  <Input
+                    name="position"
+                    placeholder="Position"
+                    value={formData.position}
+                    onChange={(e) => handleInput("position", e.target.value)}
+                  />
+                </FormField>
 
-              <FormField label="Status">
-                <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
-                  <SelectTrigger>
-                    <SelectValue
-                      className={"min-w-32"}
-                      placeholder="Select status"
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {EMPLOYEE_STATUSES.map((s) => (
-                      <SelectItem key={s} value={s}>{s}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormField>
+                <FormField label="Status">
+                  <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
+                    <SelectTrigger>
+                      <SelectValue
+                        className="w-32"
+                        placeholder="Select status"
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMPLOYEE_STATUSES.map((s) => (
+                        <SelectItem key={s} value={s}>{s}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormField>
 
-              <FormField label="Department">
-                <Select
-                  value={formData.departmentID}
-                  onValueChange={(v) => {
-                    if (v === "__new__") {
-                      setShowCreateDepartment(true);
-                    } else if (v) {
-                      handleInput("departmentID", v);
-                    }
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select department" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {departments.map((dept) => (
-                      <SelectItem key={dept._id} value={dept._id}>{dept.name}</SelectItem>
-                    ))}
-                    <SelectItem value="__new__" className="text-primary">
-                      <span className="flex items-center gap-1">
-                        <Plus className="size-3" />
-                        New
-                      </span>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </FormField>
+                <FormField label="Department">
+                  <Select
+                    value={formData.departmentID}
+                    onValueChange={(v) => {
+                      if (v === "__new__") {
+                        setShowCreateDepartment(true);
+                      } else if (v) {
+                        handleInput("departmentID", v);
+                      }
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        className="min-w-36"
+                        placeholder="Select department"
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {departments.map((dept) => (
+                        <SelectItem key={dept._id} value={dept._id}>{dept.name}</SelectItem>
+                      ))}
+                      <SelectItem value="__new__" className="text-primary">
+                        <span className="flex items-center gap-1">
+                          <PlusIcon className="size-3" />
+                          New
+                        </span>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormField>
 
-              <FormField label="Manager">
-                <EmployeeSelect
-                  value={formData.managerID}
-                  placeholder="Select manager"
-                  excludeID={employee ? [employee._id] : []}
-                  onChange={(id) => handleInput("managerID", id)}
-                  className="min-w-32"
-                />
-              </FormField>
+                <FormField label="Manager">
+                  <EmployeeSelect
+                    value={formData.managerID}
+                    placeholder="Select manager"
+                    excludeID={employee ? [employee._id] : []}
+                    onChange={(id) => handleInput("managerID", id)}
+                    className="min-w-36"
+                  />
+                </FormField>
+              </div>
+            </FormSection>
 
-              <FormField label="Joining Date">
-                <DatePicker
-                  date={formData.joiningDate}
-                  onChange={(d) => handleDate("joiningDate", d)}
-                  placeholder="Select joining date"
-                  className="w-full md:w-36"
-                />
-              </FormField>
-            </div>
-          </FormSection>
+            {/* Organization chart */}
+            <OrganizationChart
+              employeeID={employee?._id}
+              name={formData.name}
+              position={formData.position}
+              managerID={formData.managerID}
+            />
+          </div>
         </TabsContent>
 
         {/* ── Compensation Tab ── */}
         <TabsContent value="compensation" className="space-y-8 px-6">
           <FormSection title="Compensation">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <FormField label="Pay Rate">
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  placeholder="0"
-                  value={formData.rate}
-                  onChange={(e) => handleInput("rate", e.target.value)}
-                />
-              </FormField>
+              <div className="md:col-span-2">
+                <FormField label="Employment Type">
+                  <Select
+                    value={formData.employmentType}
+                    onValueChange={(v) => v && handleInput("employmentType", v)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        className="min-w-36"
+                        placeholder="Select type"
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMPLOYMENT_TYPES.map((t) => (
+                        <SelectItem key={t} value={t}>{t}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormField>
+              </div>
 
               <FormField label="Pay Cycle">
                 <Select value={formData.cycle} onValueChange={(v) => v && handleInput("cycle", v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select cycle" />
+                    <SelectValue
+                      className="min-w-36"
+                      placeholder="Select cycle"
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {PAY_CYCLES.map((cyc) => (
@@ -373,6 +445,35 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
                   </SelectContent>
                 </Select>
               </FormField>
+
+              <FormField label="Pay Rate">
+                <Input
+                  name="rate"
+                  type="number"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  value={formData.rate}
+                  onChange={(e) => handleInput("rate", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Contract Start">
+                <DatePicker
+                  date={formData.contractStart}
+                  onChange={(d) => handleDate("contractStart", d)}
+                  placeholder="Start date"
+                  className="w-36"
+                />
+              </FormField>
+
+              <FormField label="Contract End">
+                <DatePicker
+                  date={formData.contractEnd}
+                  onChange={(d) => handleDate("contractEnd", d)}
+                  placeholder="Indefinite"
+                  className="w-36"
+                />
+              </FormField>
             </div>
           </FormSection>
 
@@ -380,6 +481,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormField label="Annual Leave">
                 <Input
+                  name="annualLeaveAllowance"
                   type="number"
                   inputMode="numeric"
                   placeholder="0"
@@ -390,6 +492,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Sick Leave">
                 <Input
+                  name="sickLeaveAllowance"
                   type="number"
                   inputMode="numeric"
                   placeholder="0"
@@ -407,6 +510,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormField label="First Name">
                 <Input
+                  name="firstname"
                   placeholder="First name"
                   value={formData.firstname}
                   onChange={(e) => handleInput("firstname", e.target.value)}
@@ -415,6 +519,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Last Name">
                 <Input
+                  name="lastname"
                   placeholder="Last name"
                   value={formData.lastname}
                   onChange={(e) => handleInput("lastname", e.target.value)}
@@ -458,6 +563,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Personal Email">
                 <Input
+                  name="personalEmail"
                   type="email"
                   placeholder="Personal email"
                   value={formData.personalEmail}
@@ -467,6 +573,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Personal Mobile">
                 <Input
+                  name="personalMobile"
                   type="tel"
                   inputMode="numeric"
                   placeholder="Personal mobile"
@@ -481,6 +588,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormField label="Nationality">
                 <Input
+                  name="nationality"
                   placeholder="Nationality"
                   value={formData.nationality}
                   onChange={(e) => handleInput("nationality", e.target.value)}
@@ -489,6 +597,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Citizen ID">
                 <Input
+                  name="citizenID"
                   placeholder="Citizen ID"
                   value={formData.citizenID}
                   onChange={(e) => handleInput("citizenID", e.target.value)}
@@ -497,6 +606,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Passport">
                 <Input
+                  name="passport"
                   placeholder="Passport number"
                   value={formData.passport}
                   onChange={(e) => handleInput("passport", e.target.value)}
@@ -510,6 +620,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
               <div className="md:col-span-2">
                 <FormField label="Street">
                   <Input
+                    name="street"
                     placeholder="Street address"
                     value={formData.street}
                     onChange={(e) => handleInput("street", e.target.value)}
@@ -519,6 +630,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="City">
                 <Input
+                  name="city"
                   placeholder="City"
                   value={formData.city}
                   onChange={(e) => handleInput("city", e.target.value)}
@@ -527,6 +639,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="State / Province">
                 <Input
+                  name="state"
                   placeholder="State"
                   value={formData.state}
                   onChange={(e) => handleInput("state", e.target.value)}
@@ -535,6 +648,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Postal Code">
                 <Input
+                  name="postal"
                   placeholder="Postal code"
                   value={formData.postal}
                   onChange={(e) => handleInput("postal", e.target.value)}
@@ -543,6 +657,7 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
 
               <FormField label="Country">
                 <Input
+                  name="country"
                   placeholder="Country"
                   value={formData.country}
                   onChange={(e) => handleInput("country", e.target.value)}
@@ -556,13 +671,16 @@ export const EmployeesDetail = forwardRef<EmployeeFormHandle, EmployeesDetailPro
       <NewDepartmentDialog
         open={showCreateDepartment}
         onOpenChange={setShowCreateDepartment}
-        onCreated={(newDept) => {
-          setDepartments((prev) => [...prev, newDept]);
-          handleInput("departmentID", newDept._id);
-        }}
+              onCreated={(newDept) => {
+                mutateDepartments(
+                  (prev) => [...(prev ?? []), newDept as IDepartment],
+                  { revalidate: false },
+                );
+                handleInput("departmentID", newDept._id);
+              }}
       />
     </div>
   );
 });
 
-EmployeesDetail.displayName = "EmployeesDetail";
+EmployeeDetail.displayName = "EmployeeDetail";

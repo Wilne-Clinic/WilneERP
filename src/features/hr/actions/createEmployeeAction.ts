@@ -3,34 +3,38 @@
 import { revalidatePath } from "next/cache";
 import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
-import { EmployeeStatus, PayCyclesType } from "@/services/HR/projections/EmployeeProfiles/schema";
+import { EmployeeStatus, PayCyclesType, EmploymentType } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
 import { service } from "@/services/service";
 
 type CreateEmployeeResult = {
   success: true;
-  _id: string;
+  data: {
+    _id: string;
+  };
 } | {
   success: false;
 };
 
 export type CreateEmployeeParams = {
-  // Employee (required)
+  // General
   name: string;
-  email: string;
-  mobile: string;
+  email?: string;
+  mobile?: string;
 
   // Work
   status: EmployeeStatus;
   position?: string;
   departmentID?: string;
   managerID?: string;
-  joiningDate?: Date;
 
   // Compensation
   compensation?: {
+    type: EmploymentType;
     rate: number;
     cycle: PayCyclesType;
+    contractStart: Date;
+    contractEnd?: Date;
   };
   leaveAllowances?: {
     annualLeaveAllowance: number;
@@ -66,7 +70,6 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     position,
     departmentID,
     managerID,
-    joiningDate,
     compensation,
     leaveAllowances,
     firstname,
@@ -87,13 +90,12 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
   const command = createEmployee({
     payloads: {
       name,
-      email,
-      mobile,
+      email: email ?? null,
+      mobile: mobile ?? null,
       status,
       position: position ?? null,
       departmentID: departmentID ?? null,
       managerID: managerID ?? null,
-      joiningDate: joiningDate ?? null,
       compensation: compensation ?? null,
       leaveAllowances: leaveAllowances ?? null,
       firstname: firstname ?? null,
@@ -119,6 +121,8 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
 
   return {
     success: true,
-    _id: event.aggregateID,
+    data: {
+      _id: event.aggregateID,
+    },
   };
 };

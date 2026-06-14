@@ -18,8 +18,6 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
   const c = toCommon();
   const router = useRouter();
 
-  console.log(employees);
-
   const columns: IDataListColumn<IEmployee>[] = [
     {
       key: "name",

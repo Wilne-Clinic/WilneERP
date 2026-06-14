@@ -1,3 +1,4 @@
+// src/features/hr/components/EmployeeDetailContainer.tsx
 "use client";
 
 import { useMemo, useRef, useState } from "react";
@@ -9,9 +10,8 @@ import { toCommon } from "@/lib/i18n/toCommon";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeeProfile } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { IPersonalProfile } from "@/services/HR/projections/PersonalProfiles/schema";
-import { EmployeeDetail, IEmployeeFormHandle, buildInitialData, serializeEmployeeData } from "./EmployeeDetail";
 import { StatefulForm } from "@/components/core/stateful-form";
-import { toUTCDateString } from "@/lib/dt";
+import { EmployeeDetail, IEmployeeFormHandle, buildInitialData, serializeEmployeeData } from "./EmployeeDetail";
 
 interface EmployeesDetailContainerProps {
   mode?: "create" | "edit";
@@ -26,8 +26,8 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
   const formRef = useRef<IEmployeeFormHandle>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isChanging, setIsChanging] = useState(false);
-  const [tick, setTick] = useState(0);
-  const triggerReevaluation = () => setTick((t) => t + 1);
+  const [revision, setRevision] = useState(0);
+  const revisionate = () => setRevision((t) => t + 1);
   const serializedBaseline = useMemo(() => serializeEmployeeData(buildInitialData(employee, personal)), [employee, personal]);
 
   const handleSave = async () => {
@@ -42,6 +42,7 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
   const handleDiscard = () => {
     formRef.current?.reset();
     setIsChanging(false);
+    revisionate();
   };
 
   const subtitle = mode === "create" ? c.actions.new() : employee?.name ?? "";
@@ -68,7 +69,8 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
           <StatefulForm
             initialData={serializedBaseline}
             getCurrentData={() => formRef.current?.getData() ?? buildInitialData(employee, personal)}
-            updateTick={tick}
+            serializeData={serializeEmployeeData}
+            revision={revision}
             onChanged={setIsChanging}
           >
             <EmployeeDetail
@@ -76,7 +78,7 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
               mode={mode}
               employee={employee}
               personal={personal}
-              onChanged={triggerReevaluation}
+              onChanged={revisionate}
               onSaved={() => router.push("/hr/employees")}
             />
           </StatefulForm>

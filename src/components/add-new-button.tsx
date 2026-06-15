@@ -1,51 +1,42 @@
 "use client";
 
-import { ReactNode } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
+import { BaseUIEvent } from "@base-ui/react";
 import { Button } from "@/components/ui/button";
+import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
 
-export interface IAddNewConfigs {
-  label: string;
-  onClick: (() => void) | string;
+export interface IAddNewButtonProps extends React.ComponentPropsWithoutRef<typeof Button> {
+  href: string;
+  label?: string;
 }
 
-export const isAddNewConfigs = (obj: any): obj is IAddNewConfigs => (
-  obj &&
-  typeof obj === "object" &&
-  "label" in obj &&
-  "onClick" in obj
-);
-
-export interface IAddNewButtonProps extends React.ComponentProps<typeof Button> {
-  addNew?: IAddNewConfigs | ReactNode;
-}
-
-export const AddNewButton = ({ addNew, className, ...props }: IAddNewButtonProps) => {
+export const AddNewButton = ({
+  label,
+  href,
+  className,
+  onClick,
+  ...props
+}: IAddNewButtonProps) => {
+  const c = toCommon();
   const router = useRouter();
 
-  if (!addNew) return null;
+  const handleNavigation = (e: BaseUIEvent<React.MouseEvent<HTMLButtonElement, MouseEvent>>) => {
+    onClick?.(e);
+    if (e.defaultPrevented) return;
 
-  if (!isAddNewConfigs(addNew)) {
-    return <>{addNew}</>;
-  }
-
-  const handleAddNew = () => {
-    if (typeof addNew.onClick === "string") {
-      router.push(addNew.onClick);
-    } else {
-      addNew.onClick();
-    }
+    router.push(href);
   };
 
   return (
     <Button
       size="sm"
       className={cn("min-w-12 shrink-0 h-8 px-2", className)}
-      onClick={handleAddNew}
+      onClick={handleNavigation}
       {...props}
     >
-      {addNew.label || "New"}
+      {label || c.actions.new()}
     </Button>
   );
 };

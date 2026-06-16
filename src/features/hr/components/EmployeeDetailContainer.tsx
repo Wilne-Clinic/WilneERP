@@ -44,20 +44,19 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
     setIsChanging(false);
   };
 
-  const subtitle = mode === "create" ? c.actions.new() : employee?.name ?? "";
-
   return (
     <PageContainer>
       <PageEditBar
-        title={t("title")}
-        subtitle={subtitle}
-        addNew={{
-          label: c.actions.new(),
-          onClick: "/hr/employees/new"
+        header={{
+          title: t("title"),
+          subtitle: mode === "create" ? c.actions.new() : employee?.name ?? "",
+          href: "/hr/employees"
+        }}
+        NewButtonProps={{
+          href: "/hr/employees/new"
         }}
         isChanging={isChanging}
         isProcessing={isProcessing}
-        onBack={"/hr/employees"}
         onDiscard={handleDiscard}
         onSave={handleSave}
       >

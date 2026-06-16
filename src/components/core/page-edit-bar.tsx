@@ -2,71 +2,71 @@
 
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toCommon } from "@/lib/i18n/toCommon";
-import { cn } from "@/lib/utils";
-import { AddNewButton, IAddNewConfigs } from "../add-new-button";
+import { AddNewButton, IAddNewButtonProps } from "../add-new-button";
+import { CoreBackButton, IBackButtonProps } from "../back-button";
 
 interface PageEditBarProps {
-  title: string;
-  subtitle: string;
-  isProcessing?: boolean;
-  isChanging?: boolean;
-  addNew?: IAddNewConfigs | ReactNode;
-  onBack: (() => void) | string;
+  header: {
+    title: string;
+    subtitle: string;
+    href?: string;
+  };
+  isChanging: boolean;
+  isProcessing: boolean;
+  NewButton?: React.ComponentType<IAddNewButtonProps>;
+  NewButtonProps: IAddNewButtonProps;
+  BackButton?: React.ComponentType<IBackButtonProps>;
+  BackButtonProps?: IBackButtonProps;
   onSave: () => void;
   onDiscard: () => void;
   children?: ReactNode;
-  className?: string;
 }
 
 export const PageEditBar = ({
-  title,
-  subtitle,
-  isProcessing = false,
-  isChanging = false,
-  addNew,
-  onBack,
+  header,
+  isChanging,
+  isProcessing,
+  NewButton,
+  NewButtonProps,
+  BackButton,
+  BackButtonProps,
   onSave,
   onDiscard,
   children,
-  className,
 }: PageEditBarProps) => {
   const c = toCommon();
   const router = useRouter();
-  const handleBack = () => {
-    if (typeof onBack === "string") {
-      router.push(onBack);
-    } else {
-      onBack();
-    }
+  const NewButtonComponent = NewButton ?? AddNewButton;
+  const BackButtonComponent = BackButton ?? CoreBackButton;
+
+  const handleTitleClick = () => {
+    if (header.href) router.push(header.href);
   };
 
   return (
-    <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
+    <div className="flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5">
       <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
         <div className="col-span-3 flex items-center gap-1.5 min-w-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="shrink-0 size-8"
-            disabled={isProcessing}
-            onClick={handleBack}
-          >
-            <ChevronLeft className="size-4" />
-          </Button>
-          <AddNewButton
-            addNew={addNew}
-            disabled={isProcessing || isChanging}
+          <BackButtonComponent
+            {...BackButtonProps}
+            disabled={isProcessing || isChanging || BackButtonProps?.disabled}
+          />
+          <NewButtonComponent
+            {...NewButtonProps}
+            disabled={isProcessing || isChanging || NewButtonProps.disabled}
           />
           <div className="flex flex-col gap-0">
-            <h1 className="text-sm font-semibold text-foreground truncate select-none">
-              {title}
+            <h1
+              className="text-sm font-semibold text-foreground truncate cursor-pointer select-none"
+              onClick={handleTitleClick}
+            >
+              {header.title}
             </h1>
-            <span className="text-xs text-muted-foreground select-none leading-tight">
-              {subtitle}
+            <span className="text-xs text-muted-foreground leading-tight select-none">
+              {header.subtitle}
             </span>
           </div>
         </div>

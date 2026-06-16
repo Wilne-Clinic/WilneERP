@@ -5,7 +5,6 @@ import { PageContainer } from "@/components/core/page-container";
 import { PageContent } from "@/components/core/page-content";
 import { PageListBar } from "@/components/core/page-list-bar";
 import { DataList, IDataListColumn } from "@/components/data-list";
-import { toCommon } from "@/lib/i18n/toCommon";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 
@@ -21,10 +20,12 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
     key: "name",
     label: t("columns.name"),
     render: (i) => i.name,
+    select: true,
   }, {
     key: "email",
     label: t("columns.email"),
     render: (i) => i.email,
+    select: true,
   }, {
     key: "mobile",
     label: t("columns.mobile"),

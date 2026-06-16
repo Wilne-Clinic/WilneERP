@@ -1,13 +1,12 @@
 "use client";
 
 import { ReactNode, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
-import { AddNewButton, IAddNewConfigs } from "../add-new-button";
+import { AddNewButton, IAddNewButtonProps } from "../add-new-button";
 
 const SearchBox = ({
   placeholder = "Search...",
@@ -36,7 +35,7 @@ const SearchBox = ({
 
 interface PageListBarProps {
   title: string;
-  addNew?: IAddNewConfigs | ReactNode;
+  NewButtonProps: IAddNewButtonProps;
   search?: {
     placeholder?: string;
     onSearch: (query: string) => void;
@@ -48,7 +47,7 @@ interface PageListBarProps {
 export function PageListBar({
   title,
   className,
-  addNew,
+  NewButtonProps,
   search,
   children,
 }: PageListBarProps) {
@@ -60,7 +59,9 @@ export function PageListBar({
     <div className={cn("flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5", className)}>
       <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
         <div className="col-span-3 lg:col-span-2 flex items-center justify-start gap-2 min-w-0">
-          <AddNewButton addNew={addNew} />
+          <AddNewButton
+            {...NewButtonProps}
+          />
           <h1 className="text-sm font-semibold text-foreground truncate select-none">
             {title}
           </h1>

@@ -11,7 +11,7 @@ export interface IBackButtonProps extends React.ComponentPropsWithoutRef<typeof 
   href?: string;
 }
 
-export const BackButton = ({
+export const CoreBackButton = ({
   variant = "ghost",
   size = "icon",
   href,
@@ -22,9 +22,8 @@ export const BackButton = ({
 }: IBackButtonProps) => {
   const router = useRouter();
 
-  const handleBack = (e: BaseUIEvent<React.MouseEvent<HTMLButtonElement, MouseEvent>>) => {
+  const handleNavigation = (e: BaseUIEvent<React.MouseEvent<HTMLButtonElement, MouseEvent>>) => {
     onClick?.(e);
-
     if (e.defaultPrevented) return;
 
     if (href) {
@@ -39,7 +38,7 @@ export const BackButton = ({
       variant={variant}
       size={size}
       className={cn("shrink-0 size-8", className)}
-      onClick={handleBack}
+      onClick={handleNavigation}
       {...props}
     >
       {children ?? (<ChevronLeftIcon className="size-4" />)}

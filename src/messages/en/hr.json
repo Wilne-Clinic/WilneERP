@@ -13,15 +13,12 @@
   "pages": {
     "employees": {
       "title": "Employees",
-      "employeeProfile": "Employee Profile",
-      "search": "Search employees...",
       "emptyTitle": "No Employees",
       "emptySubtitle": "Get started by creating a new employee.",
       "columns": {
         "name": "Name",
-        "phone": "Phone",
         "email": "Email",
-        "job": "Job",
+        "mobile": "Mobile",
         "manager": "Manager"
       }
     },

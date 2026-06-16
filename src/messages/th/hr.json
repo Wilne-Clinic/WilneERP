@@ -3,7 +3,7 @@
   "title": "ทรัพยากรบุคคล",
   "navigations": {
     "employees": "พนักงาน",
-    "bu": "แผนก",
+    "departments": "แผนก",
     "reports": {
       "key": "การรายงาน",
       "attendants": "การลงเวลา"
@@ -12,17 +12,12 @@
   "pages": {
     "employees": {
       "title": "พนักงาน",
-      "new": "สร้าง",
-      "search": "ค้นหา...",
-      "employeeProfile": "ข้อมูลพนักงาน",
-      "newEmployee": "พนักงานใหม่",
       "emptyTitle": "ไม่มีพนักงาน",
       "emptySubtitle": "เริ่มต้นด้วยการสร้างพนักงานใหม่",
       "columns": {
         "name": "ชื่อ",
         "phone": "เบอร์โทร",
         "email": "อีเมล",
-        "job": "ตำแหน่ง",
         "manager": "ผู้บังคับบัญชา"
       }
     },

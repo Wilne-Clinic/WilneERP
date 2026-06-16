@@ -33,8 +33,8 @@ export function DataList<T>({
           <div
             key={column.key}
             className={cn(
-              "flex min-w-0 items-center text-xs font-semibold text-muted-foreground",
-
+              "flex flex-1 min-w-0 items-center text-xs font-semibold text-muted-foreground",
+              column.className
             )}
           >
             <span className="truncate">{column.label}</span>

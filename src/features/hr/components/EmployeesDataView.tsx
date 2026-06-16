@@ -7,36 +7,38 @@ import { PageListBar } from "@/components/core/page-list-bar";
 import { DataList, IDataListColumn } from "@/components/data-list";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { toTranslations } from "@/lib/i18n/toTranslations";
-import { IEmployee } from "@/services/HR/projections/IEmployee";
+import { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 
 interface EmployeesDataViewProps {
-  employees: IEmployee[];
+  employees: IEmployeesListItem[];
 }
 
 export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
   const t = toTranslations("hr").pages("employees");
-  const c = toCommon();
   const router = useRouter();
 
-  const columns: IDataListColumn<IEmployee>[] = [
-    {
-      key: "name",
-      label: t("columns.name"),
-      className: "flex-1 font-medium",
-      render: (e) => e.name,
-    },
-  ];
+  const columns: IDataListColumn<IEmployeesListItem>[] = [{
+    key: "name",
+    label: t("columns.name"),
+    render: (i) => i.name,
+  }, {
+    key: "email",
+    label: t("columns.email"),
+    render: (i) => i.email,
+  }, {
+    key: "mobile",
+    label: t("columns.mobile"),
+    render: (i) => i.mobile
+  }];
 
   return (
     <PageContainer>
       <PageListBar
         title={t("title")}
-        addNew={{
-          label: c.actions.new(),
-          onClick: "/hr/employees/new"
+        NewButtonProps={{
+          href: "/hr/employees/new"
         }}
-      >
-      </PageListBar>
+      />
 
       <PageContent>
         <DataList

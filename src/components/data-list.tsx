@@ -24,68 +24,108 @@ interface IDataListProps<T> {
 
 const EMPTY = "—";
 
-export const DataList = <T,>({
+export const DataList = <T extends { _id: string; }>({
   list,
   columns,
   onItemClick,
+
   className,
 }: IDataListProps<T>) => {
   const [selected, setSelected] = useState<Record<string, boolean>>(() =>
-    columns.reduce<Record<string, boolean>>((result, column) => {
-      result[column.key] = column.select ?? false;
+    columns.reduce<Record<string, boolean>>((result, column, index) => {
+      result[column.key] = index === 0 ? true : (column.select ?? false);
       return result;
     }, {})
   );
+  const [activeIDs, setActiveIDs] = useState<string[]>([]);
 
   const visibleColumns = useMemo(
     () => columns.filter((column) => selected[column.key]),
     [columns, selected]
   );
 
+  const handleToggleRow = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+
+    const nextIDs = activeIDs.includes(id)
+      ? activeIDs.filter((each) => each !== id)
+      : [...activeIDs, id];
+
+    setActiveIDs(nextIDs);
+  };
+
+  const alignClass = (align?: IDataListColumn<T>["align"]) =>
+    align === "right"
+      ? "justify-end text-right"
+      : align === "center"
+        ? "justify-center text-center"
+        : "justify-start text-left";
+
   return (
     <div className={className}>
-      <div className="flex items-center h-8 border-b border-border px-3 py-1 bg-muted">
+      <div className="flex items-center gap-1.5 h-8 border-b border-border px-2 py-1 bg-muted">
+        <div className="flex w-8 shrink-0 px-1">
+          <ColumnsConfigs
+            columns={columns.slice(1)}
+            selected={selected}
+            onToggle={(key) => setSelected((prev) => ({ ...prev, [key]: !prev[key] }))}
+          />
+        </div>
         {visibleColumns.map((column) => (
           <div
             key={column.key}
             className={cn(
               "flex flex-1 min-w-0 items-center text-xs font-semibold text-muted-foreground",
+              alignClass(column.align),
               column.className
             )}
           >
             <span className="truncate">{column.label}</span>
           </div>
         ))}
-        <div className="flex ml-auto shrink-0 pl-2">
-          <ColumnsConfigs
-            columns={columns}
-            selected={selected}
-            onToggle={(key) => setSelected((prev) => ({ ...prev, [key]: !prev[key] }))}
-          />
-        </div>
       </div>
       <div className="flex flex-col">
-        {list.map((item, i) => (
-          <div
-            key={i}
-            onClick={onItemClick ? () => onItemClick(item) : undefined}
-            className={cn(
-              "flex items-center border-b border-border px-3 py-2.5 text-sm text-foreground",
-              onItemClick && "cursor-pointer hover:bg-muted/50"
-            )}
-          >
-            {visibleColumns.map((column) => (
+        {list.map((item) => {
+          const isIncluded = activeIDs.includes(item._id);
+          return (
+            <div
+              key={item._id}
+              onClick={onItemClick ? () => onItemClick(item) : undefined}
+              className={cn(
+                "flex items-center gap-1.5 border-b border-border px-2 py-2 bg-background",
+                onItemClick && "cursor-pointer hover:bg-muted/50"
+              )}
+            >
               <div
-                key={column.key}
-                className={cn(
-                  "flex flex-1 min-w-0 items-center"
-                )}
+                className="flex w-8 shrink-0 items-center justify-center h-full py-1"
+                onClick={(e) => handleToggleRow(item._id, e)}
               >
-                <span className="truncate">{column.render(item) || EMPTY}</span>
+                <span
+                  className={cn(
+                    "flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
+                    isIncluded
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input"
+                  )}
+                >
+                  {isIncluded && (<CheckIcon className="size-3" strokeWidth={3} />)}
+                </span>
               </div>
-            ))}
-          </div>
-        ))}
+              {visibleColumns.map((column) => (
+                <div
+                  key={column.key}
+                  className={cn(
+                    "flex flex-1 min-w-0 items-center text-sm text-foreground",
+                    alignClass(column.align),
+                    column.className
+                  )}
+                >
+                  <span className="truncate">{column.render(item) || EMPTY}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -113,7 +153,7 @@ const ColumnsConfigs = <T,>({
         </Button>
       }
     />
-    <PopoverContent align="end" className="w-56 gap-0 p-1">
+    <PopoverContent align="start" className="w-60 gap-0 p-1">
       <div className="max-h-80 overflow-y-auto">
         {columns.map((column) => (
           <button

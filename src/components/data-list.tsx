@@ -4,7 +4,7 @@ import { ReactNode, useMemo, useState } from "react";
 import { CheckIcon, SlidersHorizontalIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button } from "./ui/button";
+import { Button } from "@/components/ui/button";
 
 export interface IDataListColumn<T> {
   key: string;
@@ -63,7 +63,7 @@ export const DataList = <T extends { _id: string; }>({
 
   return (
     <div className={className}>
-      <div className="flex items-center gap-1.5 h-8 border-b border-border px-2 py-1 bg-muted">
+      <div className="flex items-center gap-2 h-8 border-b border-border px-2 py-1 bg-muted">
         <div className="flex w-8 shrink-0 px-1">
           <ColumnsConfigs
             columns={columns.slice(1)}
@@ -92,7 +92,7 @@ export const DataList = <T extends { _id: string; }>({
               key={item._id}
               onClick={onItemClick ? () => onItemClick(item) : undefined}
               className={cn(
-                "flex items-center gap-1.5 border-b border-border px-2 py-2 bg-background",
+                "flex items-center gap-2 border-b border-border px-2 py-2 bg-background",
                 onItemClick && "cursor-pointer hover:bg-muted/50"
               )}
             >

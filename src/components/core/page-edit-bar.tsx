@@ -8,7 +8,7 @@ import { toCommon } from "@/lib/i18n/toCommon";
 import { AddNewButton, IAddNewButtonProps } from "@/components/common/add-new-button";
 import { CoreBackButton, IBackButtonProps } from "@/components//common/back-button";
 
-interface PageEditBarProps {
+interface IPageEditBarProps {
   header: {
     title: string;
     subtitle: string;
@@ -36,7 +36,7 @@ export const PageEditBar = ({
   onSave,
   onDiscard,
   children,
-}: PageEditBarProps) => {
+}: IPageEditBarProps) => {
   const c = toCommon();
   const router = useRouter();
   const NewButtonComponent = NewButton ?? AddNewButton;

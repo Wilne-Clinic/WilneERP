@@ -11,15 +11,14 @@ import { IEmployeeProfile } from "@/services/HR/projections/EmployeeProfiles/sch
 import { IPersonalProfile } from "@/services/HR/projections/PersonalProfiles/schema";
 import { EmployeeDetail, IEmployeeFormHandle, buildInitialData, serializeEmployeeData } from "./EmployeeDetail";
 import { StatefulForm } from "@/components/core/stateful-form";
-import { toUTCDateString } from "@/lib/dt";
 
-interface EmployeesDetailContainerProps {
+interface IEmployeesDetailContainerProps {
   mode?: "create" | "edit";
   employee?: IEmployeeProfile;
   personal?: IPersonalProfile;
 }
 
-export function EmployeesDetailContainer({ mode = "edit", employee, personal }: EmployeesDetailContainerProps) {
+export const EmployeesDetailContainer = ({ mode = "edit", employee, personal }: IEmployeesDetailContainerProps) => {
   const t = toTranslations("hr").pages("employees");
   const c = toCommon();
   const router = useRouter();
@@ -83,4 +82,4 @@ export function EmployeesDetailContainer({ mode = "edit", employee, personal }: 
       </PageContent>
     </PageContainer>
   );
-}
+};

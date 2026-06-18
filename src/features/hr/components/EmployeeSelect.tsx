@@ -13,7 +13,7 @@ import { useEmployees } from "@/features/hr/hooks/useHrData";
 
 const NONE = "none";
 
-export interface EmployeeSelectProps {
+export interface IEmployeeSelectProps {
   value: string;
   onChange: (employeeID: string) => void;
   placeholder?: string;
@@ -21,20 +21,18 @@ export interface EmployeeSelectProps {
   className?: string;
 }
 
-export function EmployeeSelect({
+export const EmployeeSelect = ({
   value,
   onChange,
   placeholder = "Select employee",
   excludeID = [],
   className
-}: EmployeeSelectProps) {
+}: IEmployeeSelectProps) => {
   const { employees, isLoading } = useEmployees();
 
   const excludeKey = excludeID.join(",");
   const options = useMemo(
     () => employees.filter((e) => !excludeID.includes(e._id)),
-    // excludeKey provides a stable dependency since excludeID may be a new array each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [employees, excludeKey],
   );
   const isEmpty = options.length === 0;
@@ -75,4 +73,4 @@ export function EmployeeSelect({
       </SelectContent>
     </Select>
   );
-}
+};

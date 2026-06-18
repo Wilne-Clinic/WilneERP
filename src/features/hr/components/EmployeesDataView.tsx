@@ -8,11 +8,11 @@ import { DataList, IDataListColumn } from "@/components/data-list";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 
-interface EmployeesDataViewProps {
+interface IEmployeesDataViewProps {
   employees: IEmployeesListItem[];
 }
 
-export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
+export const EmployeesDataView = ({ employees }: IEmployeesDataViewProps) => {
   const t = toTranslations("hr").pages("employees");
   const router = useRouter();
 
@@ -65,4 +65,4 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
       </PageContent>
     </PageContainer>
   );
-}
+};

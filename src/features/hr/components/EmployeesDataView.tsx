@@ -16,6 +16,11 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
   const t = toTranslations("hr").pages("employees");
   const router = useRouter();
 
+  const managers = employees.reduce((result, each) => {
+    result[each._id] = each.name;
+    return result;
+  }, {} as Record<string, string>);
+
   const columns: IDataListColumn<IEmployeesListItem>[] = [{
     key: "name",
     label: t("columns.name"),
@@ -38,7 +43,7 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
   }, {
     key: "manager",
     label: t("columns.manager"),
-    render: (i) => i.managerID,
+    render: (i) => i.managerID ? managers[i.managerID] : null,
     defaultVisible: true,
   }];
 

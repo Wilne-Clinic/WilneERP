@@ -2,7 +2,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -55,13 +54,6 @@ const SignInPage = () => {
             </Button>
           </form>
         </CardContent>
-
-        <CardFooter className="justify-center">
-          <p className="text-center text-sm text-muted-foreground">
-            {"Don't have an account? "}
-            <span className="font-medium text-card-foreground">Sign up</span>
-          </p>
-        </CardFooter>
       </Card>
     </main>
   );

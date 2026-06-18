@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-export default async function DepartmentsPage() {
+const DepartmentsPage = async () => {
   const t = await getTranslations("hr");
 
   return (
@@ -9,4 +9,6 @@ export default async function DepartmentsPage() {
       <p className="mt-1 text-sm text-muted-foreground">{t("title")}</p>
     </div>
   );
-}
+};
+
+export default DepartmentsPage;

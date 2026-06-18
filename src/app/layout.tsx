@@ -22,11 +22,11 @@ export const metadata: Metadata = {
   description: "Driven Preformance",
 };
 
-export default async function RootLayout({
+const RootLayout = async ({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) {
+}>) => {
   const locale = await getLocale();
 
   return (
@@ -43,4 +43,6 @@ export default async function RootLayout({
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

@@ -2,6 +2,8 @@
 
 import { EmployeesDetailContainer } from "@/features/hr/components/EmployeeDetailContainer";
 
-export default async function NewEmployeePage() {
+const NewEmployeePage = async () => {
   return <EmployeesDetailContainer mode="create" />;
-}
+};
+
+export default NewEmployeePage;

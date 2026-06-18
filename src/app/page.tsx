@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
-export default function Home() {
+const Home = () => {
   const t = useTranslations("common");
   const hr = useTranslations("hr");
 
@@ -38,4 +38,6 @@ export default function Home() {
       </main>
     </div>
   );
-}
+};
+
+export default Home;

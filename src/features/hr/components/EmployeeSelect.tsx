@@ -50,7 +50,7 @@ export function EmployeeSelect({
     >
       <SelectTrigger className={className}>
         <SelectValue placeholder={isLoading ? "Loading.." : placeholder}>
-          {value && selected ? selected.name : undefined}
+          {value && selected ? selected.name : "None"}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>

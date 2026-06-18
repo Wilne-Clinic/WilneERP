@@ -22,12 +22,12 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
     key: "name",
     label: t("columns.name"),
     render: (i) => i.name,
-    select: true,
+    pinned: true,
   }, {
     key: "email",
     label: t("columns.email"),
     render: (i) => i.email,
-    select: true,
+    defaultVisible: true,
   }, {
     key: "mobile",
     label: t("columns.mobile"),
@@ -36,7 +36,7 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
     key: "position",
     label: t("columns.position"),
     render: (i) => i.position,
-    select: true,
+    defaultVisible: true,
   }];
 
   return (

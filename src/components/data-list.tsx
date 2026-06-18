@@ -12,7 +12,10 @@ export interface IDataListColumn<T> {
   render: (item: T) => ReactNode;
   align?: "left" | "right" | "center";
   className?: string;
-  select?: boolean;
+  /** Always shown and excluded from the column picker. */
+  pinned?: boolean;
+  /** Whether the column is shown by default in the column picker. */
+  defaultVisible?: boolean;
 }
 
 interface IDataListProps<T> {
@@ -31,17 +34,30 @@ export const DataList = <T extends { _id: string; }>({
 
   className,
 }: IDataListProps<T>) => {
-  const [selected, setSelected] = useState<Record<string, boolean>>(() =>
-    columns.reduce<Record<string, boolean>>((result, column, index) => {
-      result[column.key] = index === 0 ? true : (column.select ?? false);
-      return result;
-    }, {})
-  );
+  // User toggles, keyed by column key. Pinned/default visibility is derived
+  // from `columns` so the state stays in sync when columns change.
+  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
   const [activeIDs, setActiveIDs] = useState<string[]>([]);
+
+  const selected = useMemo(
+    () =>
+      columns.reduce<Record<string, boolean>>((result, column) => {
+        result[column.key] = column.pinned
+          ? true
+          : (overrides[column.key] ?? column.defaultVisible ?? false);
+        return result;
+      }, {}),
+    [columns, overrides]
+  );
 
   const visibleColumns = useMemo(
     () => columns.filter((column) => selected[column.key]),
     [columns, selected]
+  );
+
+  const pickerColumns = useMemo(
+    () => columns.filter((column) => !column.pinned),
+    [columns]
   );
 
   const handleToggleRow = (id: string, e: React.MouseEvent) => {
@@ -66,9 +82,11 @@ export const DataList = <T extends { _id: string; }>({
       <div className="flex items-center gap-2 h-8 border-b border-border px-2 py-1 bg-muted">
         <div className="flex w-8 shrink-0 px-1">
           <ColumnsConfigs
-            columns={columns.slice(1)}
+            columns={pickerColumns}
             selected={selected}
-            onToggle={(key) => setSelected((prev) => ({ ...prev, [key]: !prev[key] }))}
+            onToggle={(key) =>
+              setOverrides((prev) => ({ ...prev, [key]: !selected[key] }))
+            }
           />
         </div>
         {visibleColumns.map((column) => (

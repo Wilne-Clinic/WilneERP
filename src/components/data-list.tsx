@@ -52,8 +52,6 @@ export const DataList = <T extends { _id: string; }>({
   onItemClick,
   className,
 }: IDataListProps<T>) => {
-  // User toggles, keyed by column key. Pinned/default visibility is derived
-  // from `columns` so the state stays in sync when columns change.
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
   const [activeIDs, setActiveIDs] = useState<string[]>([]);
 
@@ -73,7 +71,7 @@ export const DataList = <T extends { _id: string; }>({
     [columns, selected]
   );
 
-  const pickerColumns = useMemo(
+  const hideableColumns = useMemo(
     () => columns.filter((column) => !column.pinned),
     [columns]
   );
@@ -96,7 +94,7 @@ export const DataList = <T extends { _id: string; }>({
       <div className="flex items-center gap-2 h-8 border-b border-border px-2 py-1 bg-muted">
         <div className="flex w-8 shrink-0 px-1">
           <ColumnsConfigs
-            columns={pickerColumns}
+            columns={hideableColumns}
             selected={selected}
             onToggle={(key) =>
               setOverrides((prev) => ({ ...prev, [key]: !selected[key] }))

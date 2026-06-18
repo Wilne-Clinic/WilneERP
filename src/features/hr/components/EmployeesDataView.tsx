@@ -35,6 +35,11 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
     label: t("columns.position"),
     render: (i) => i.position,
     defaultVisible: true,
+  }, {
+    key: "manager",
+    label: t("columns.manager"),
+    render: (i) => i.managerID,
+    defaultVisible: true,
   }];
 
   return (

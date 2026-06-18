@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { PageContainer } from "@/components/core/page-container";
 import { PageContent } from "@/components/core/page-content";
 import { PageListBar } from "@/components/core/page-list-bar";
-import { DataList, IDataListColumn } from "@/components/data-list";
+import { DataList, IDataListColumn } from "@/components/common/data-list";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 

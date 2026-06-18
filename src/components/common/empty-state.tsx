@@ -2,7 +2,7 @@ import { FolderOpen, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface EmptyStateProps {
+interface IEmptyStateProps {
   title: string;
   subtitle?: string;
   onNew?: () => void;
@@ -16,7 +16,7 @@ export const EmptyState = ({
   onNew,
   newLabel = "New",
   className,
-}: EmptyStateProps) => (
+}: IEmptyStateProps) => (
   <div
     className={cn(
       "flex h-full w-full flex-col items-center justify-center gap-3 pb-24",

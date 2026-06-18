@@ -11,8 +11,7 @@ interface IStatefulFormProps {
   children: React.ReactNode;
 }
 
-export function StatefulForm({ initialData, getCurrentData, updateTick, onChanged, children }: IStatefulFormProps) {
-
+export const StatefulForm = ({ initialData, getCurrentData, updateTick, onChanged, children }: IStatefulFormProps) => {
   useEffect(() => {
     const initialStringified = JSON.stringify(initialData);
     const currentLiveValues = getCurrentData();
@@ -26,4 +25,4 @@ export function StatefulForm({ initialData, getCurrentData, updateTick, onChange
       {children}
     </div>
   );
-}
+};

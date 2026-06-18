@@ -3,10 +3,10 @@ import { useTranslations } from "next-intl";
 import { UserCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface IUserNavsProps {
+interface IUserNavigationProps {
 }
 
-export function UserNavigation({ }: IUserNavsProps) {
+export const UserNavigation = ({ }: IUserNavigationProps) => {
   const tCommon = useTranslations("common");
 
   return (

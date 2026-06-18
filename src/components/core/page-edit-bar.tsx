@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toCommon } from "@/lib/i18n/toCommon";
-import { AddNewButton, IAddNewButtonProps } from "../add-new-button";
-import { CoreBackButton, IBackButtonProps } from "../back-button";
+import { AddNewButton, IAddNewButtonProps } from "@/components/common/add-new-button";
+import { CoreBackButton, IBackButtonProps } from "@/components//common/back-button";
 
 interface PageEditBarProps {
   header: {

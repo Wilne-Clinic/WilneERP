@@ -16,8 +16,6 @@ export function EmployeesDataView({ employees }: EmployeesDataViewProps) {
   const t = toTranslations("hr").pages("employees");
   const router = useRouter();
 
-  console.log(employees);
-
   const columns: IDataListColumn<IEmployeesListItem>[] = [{
     key: "name",
     label: t("columns.name"),

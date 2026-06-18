@@ -27,11 +27,29 @@ interface IDataListProps<T> {
 
 const EMPTY = "—";
 
+const ALIGN_CLASS = {
+  left: "justify-start text-left",
+  right: "justify-end text-right",
+  center: "justify-center text-center",
+} as const;
+
+const CheckSquare = ({ checked }: { checked: boolean }) => (
+  <span
+    className={cn(
+      "flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
+      checked
+        ? "border-primary bg-primary text-primary-foreground"
+        : "border-input"
+    )}
+  >
+    {checked && <CheckIcon className="size-3" strokeWidth={3} />}
+  </span>
+);
+
 export const DataList = <T extends { _id: string; }>({
   list,
   columns,
   onItemClick,
-
   className,
 }: IDataListProps<T>) => {
   // User toggles, keyed by column key. Pinned/default visibility is derived
@@ -71,11 +89,7 @@ export const DataList = <T extends { _id: string; }>({
   };
 
   const alignClass = (align?: IDataListColumn<T>["align"]) =>
-    align === "right"
-      ? "justify-end text-right"
-      : align === "center"
-        ? "justify-center text-center"
-        : "justify-start text-left";
+    ALIGN_CLASS[align ?? "left"];
 
   return (
     <div className={className}>
@@ -118,16 +132,7 @@ export const DataList = <T extends { _id: string; }>({
                 className="flex w-8 shrink-0 items-center justify-center h-full py-1"
                 onClick={(e) => handleToggleRow(item._id, e)}
               >
-                <span
-                  className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
-                    isIncluded
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-input"
-                  )}
-                >
-                  {isIncluded && (<CheckIcon className="size-3" strokeWidth={3} />)}
-                </span>
+                <CheckSquare checked={isIncluded} />
               </div>
               {visibleColumns.map((column) => (
                 <div
@@ -138,7 +143,7 @@ export const DataList = <T extends { _id: string; }>({
                     column.className
                   )}
                 >
-                  <span className="truncate">{column.render(item) || EMPTY}</span>
+                  <span className="truncate">{column.render(item) ?? EMPTY}</span>
                 </div>
               ))}
             </div>
@@ -149,17 +154,17 @@ export const DataList = <T extends { _id: string; }>({
   );
 };
 
-interface IColumnsConfigsProps<T> {
-  columns: IDataListColumn<T>[];
+interface IColumnsConfigsProps {
+  columns: { key: string; label: string }[];
   selected: Record<string, boolean>;
   onToggle: (key: string) => void;
 }
 
-const ColumnsConfigs = <T,>({
+const ColumnsConfigs = ({
   columns,
   selected,
   onToggle,
-}: IColumnsConfigsProps<T>) => (
+}: IColumnsConfigsProps) => (
   <Popover>
     <PopoverTrigger
       render={
@@ -180,16 +185,7 @@ const ColumnsConfigs = <T,>({
             onClick={() => onToggle(column.key)}
             className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
           >
-            <span
-              className={cn(
-                "flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
-                selected[column.key]
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-input"
-              )}
-            >
-              {selected[column.key] && (<CheckIcon className="size-3" strokeWidth={3} />)}
-            </span>
+            <CheckSquare checked={selected[column.key]} />
             <span className="truncate">{column.label}</span>
           </button>
         ))}

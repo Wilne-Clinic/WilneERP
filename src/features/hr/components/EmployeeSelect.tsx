@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/select";
 import { useEmployees } from "@/features/hr/hooks/useHrData";
 
+const NONE = "none";
+
 export interface EmployeeSelectProps {
   value: string;
   onChange: (employeeID: string) => void;
@@ -28,12 +30,15 @@ export function EmployeeSelect({
 }: EmployeeSelectProps) {
   const { employees, isLoading } = useEmployees();
 
+  const excludeKey = excludeID.join(",");
   const options = useMemo(
     () => employees.filter((e) => !excludeID.includes(e._id)),
-    [employees, excludeID],
+    // excludeKey provides a stable dependency since excludeID may be a new array each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [employees, excludeKey],
   );
   const isEmpty = options.length === 0;
-  const selectValue = value === "" ? "none" : value;
+  const selectValue = value === "" ? NONE : value;
   const selected = options.find((emp) => emp._id === value);
 
   return (
@@ -41,7 +46,7 @@ export function EmployeeSelect({
       value={selectValue}
       disabled={isLoading || isEmpty}
       onValueChange={(v) => {
-        if (v === "none") {
+        if (v === NONE) {
           onChange("");
         } else if (v) {
           onChange(v);
@@ -55,7 +60,7 @@ export function EmployeeSelect({
       </SelectTrigger>
       <SelectContent>
         {!isLoading && !isEmpty && (
-          <SelectItem value="none" className="text-muted-foreground italic">
+          <SelectItem value={NONE} className="text-muted-foreground italic">
             None
           </SelectItem>
         )}

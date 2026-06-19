@@ -49,7 +49,7 @@ const SignInPage = () => {
               />
             </div>
 
-            <Button type="button" className="mt-1 w-full">
+            <Button type="button" className="mt-1 mb-4 w-full">
               Sign in
             </Button>
           </form>

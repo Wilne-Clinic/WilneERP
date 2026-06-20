@@ -1,0 +1,3 @@
+// src/services/Identities/commands/index.ts
+
+export { IdentityInitiatedHandler } from "./InitiateIdentity";

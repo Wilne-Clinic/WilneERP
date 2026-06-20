@@ -12,6 +12,8 @@ import {
 export interface ISetupFormData {
   name: string;
   email: string;
+  password: string;
+  passwordConfirm: string;
   firstName: string;
   lastName: string;
   mobile: string;
@@ -21,6 +23,8 @@ export interface ISetupFormData {
 const INITIAL_DATA: ISetupFormData = {
   name: "",
   email: "",
+  password: "",
+  passwordConfirm: "",
   firstName: "",
   lastName: "",
   mobile: "",
@@ -30,6 +34,7 @@ const INITIAL_DATA: ISetupFormData = {
 export const SetupForm = () => {
   const [formData, setFormData] = useState<ISetupFormData>(INITIAL_DATA);
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleInput = (field: keyof ISetupFormData, value: string) => {
@@ -41,10 +46,14 @@ export const SetupForm = () => {
         return next;
       });
     }
+    if (field === "password" || field === "passwordConfirm") {
+      setPasswordError(null);
+    }
   };
 
   const validate = (): boolean => {
     const invalid = new Set<string>();
+    let pwError: string | null = null;
 
     if (!formData.name.trim()) {
       invalid.add("name");
@@ -52,8 +61,24 @@ export const SetupForm = () => {
     if (!formData.email.trim()) {
       invalid.add("email");
     }
+    if (!formData.password) {
+      invalid.add("password");
+    }
+    if (!formData.passwordConfirm) {
+      invalid.add("passwordConfirm");
+    }
+    if (
+      formData.password &&
+      formData.passwordConfirm &&
+      formData.password !== formData.passwordConfirm
+    ) {
+      invalid.add("password");
+      invalid.add("passwordConfirm");
+      pwError = "Passwords do not match.";
+    }
 
     setInvalidFields(invalid);
+    setPasswordError(pwError);
     return invalid.size === 0;
   };
 
@@ -70,6 +95,7 @@ export const SetupForm = () => {
       const params: CreateFirstUserParams = {
         name: formData.name.trim(),
         email: formData.email.trim(),
+        password: formData.password,
         firstName: formData.firstName.trim() || undefined,
         lastName: formData.lastName.trim() || undefined,
         mobile: formData.mobile.trim() || undefined,
@@ -104,6 +130,42 @@ export const SetupForm = () => {
           onChange={(e) => handleInput("email", e.target.value)}
         />
       </FormField>
+
+      <FormField
+        label="Password"
+        required
+        invalid={invalidFields.has("password")}
+      >
+        <Input
+          type="password"
+          value={formData.password}
+          aria-invalid={invalidFields.has("password")}
+          placeholder="Password"
+          autoComplete="new-password"
+          onChange={(e) => handleInput("password", e.target.value)}
+        />
+      </FormField>
+
+      <FormField
+        label="Confirm Password"
+        required
+        invalid={invalidFields.has("passwordConfirm")}
+      >
+        <Input
+          type="password"
+          value={formData.passwordConfirm}
+          aria-invalid={invalidFields.has("passwordConfirm")}
+          placeholder="Re-enter password"
+          autoComplete="new-password"
+          onChange={(e) => handleInput("passwordConfirm", e.target.value)}
+        />
+      </FormField>
+
+      {passwordError && (
+        <p className="text-sm text-destructive" role="alert">
+          {passwordError}
+        </p>
+      )}
 
       <FormField label="First Name">
         <Input

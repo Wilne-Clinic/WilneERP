@@ -128,8 +128,12 @@ export const SetupForm = () => {
       if (result.success) {
         toast.success("User created", {
           description: "The first user can now sign in.",
+          duration: Infinity,
+          action: {
+            label: "Sign in",
+            onClick: () => router.push("/auth/signin"),
+          },
         });
-        router.push("/auth/signin");
         return;
       }
 

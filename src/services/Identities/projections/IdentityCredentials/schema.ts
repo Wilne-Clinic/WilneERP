@@ -7,7 +7,7 @@ export interface IIdentityCredentials {
 
   hashed: string;
   permissions: Record<string, any>;
-  status: "Active";
+  status: "Active" | "LOCKED" | "VIOLATED";
 
   employeeID: string;
   requiredReset: boolean;

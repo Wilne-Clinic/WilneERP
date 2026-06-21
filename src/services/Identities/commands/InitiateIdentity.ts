@@ -17,6 +17,6 @@ export const { action: initiateIdentity, handler: IdentityInitiatedHandler } = d
   ...command,
   payloads: {
     ...command.payloads,
-    requiredReset: command.payloads.requiredReset || true,
+    requiredReset: command.payloads.requiredReset ?? false,
   },
 }));

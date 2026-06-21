@@ -3,8 +3,11 @@
 import argon2 from "@node-rs/argon2";
 import crypto from "crypto";
 
+// @node-rs/argon2 Algorithm enum: 0 = Argon2d, 1 = Argon2i, 2 = Argon2id
+const ARGON2_ID = 2;
+
 const OPTIONS = {
-  algorithm: 2,
+  algorithm: ARGON2_ID,
   memoryCost: 65536,
   timeCost: 3,
   parallelism: 4,

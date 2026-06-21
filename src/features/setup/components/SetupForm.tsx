@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { FormField } from "@/components/common/form-field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,29 @@ export interface ISetupFormData {
   position: string;
 }
 
+type SetupFormField = keyof ISetupFormData;
+
+interface IFieldConfig {
+  key: SetupFormField;
+  label: string;
+  required?: boolean;
+  type?: string;
+  placeholder?: string;
+  autoComplete?: string;
+  autoFocus?: boolean;
+}
+
+const FIELDS: IFieldConfig[] = [
+  { key: "name", label: "Name", required: true, placeholder: "Display name", autoFocus: true },
+  { key: "email", label: "Email", required: true, type: "email", placeholder: "you@company.com", autoComplete: "email" },
+  { key: "password", label: "Password", required: true, type: "password", placeholder: "Password", autoComplete: "new-password" },
+  { key: "passwordConfirm", label: "Confirm Password", required: true, type: "password", placeholder: "Re-enter password", autoComplete: "new-password" },
+  { key: "firstName", label: "First Name", placeholder: "First name" },
+  { key: "lastName", label: "Last Name", placeholder: "Last name" },
+  { key: "mobile", label: "Mobile", type: "tel", placeholder: "Mobile number", autoComplete: "tel" },
+  { key: "position", label: "Position", placeholder: "Position" },
+];
+
 const INITIAL_DATA: ISetupFormData = {
   name: "",
   email: "",
@@ -33,11 +56,11 @@ const INITIAL_DATA: ISetupFormData = {
 
 export const SetupForm = () => {
   const [formData, setFormData] = useState<ISetupFormData>(INITIAL_DATA);
-  const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
+  const [invalidFields, setInvalidFields] = useState<Set<SetupFormField>>(new Set());
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleInput = (field: keyof ISetupFormData, value: string) => {
+  const handleInput = (field: SetupFormField, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (value.trim()) {
       setInvalidFields((prev) => {
@@ -52,21 +75,15 @@ export const SetupForm = () => {
   };
 
   const validate = (): boolean => {
-    const invalid = new Set<string>();
+    const invalid = new Set<SetupFormField>();
     let pwError: string | null = null;
 
-    if (!formData.name.trim()) {
-      invalid.add("name");
+    for (const field of FIELDS) {
+      if (field.required && !formData[field.key].trim()) {
+        invalid.add(field.key);
+      }
     }
-    if (!formData.email.trim()) {
-      invalid.add("email");
-    }
-    if (!formData.password) {
-      invalid.add("password");
-    }
-    if (!formData.passwordConfirm) {
-      invalid.add("passwordConfirm");
-    }
+
     if (
       formData.password &&
       formData.passwordConfirm &&
@@ -110,96 +127,31 @@ export const SetupForm = () => {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-      <FormField label="Name" required invalid={invalidFields.has("name")}>
-        <Input
-          value={formData.name}
-          aria-invalid={invalidFields.has("name")}
-          placeholder="Display name"
-          onChange={(e) => handleInput("name", e.target.value)}
-          autoFocus
-        />
-      </FormField>
+      {FIELDS.map((field) => (
+        <Fragment key={field.key}>
+          <FormField
+            label={field.label}
+            required={field.required}
+            invalid={invalidFields.has(field.key)}
+          >
+            <Input
+              type={field.type}
+              value={formData[field.key]}
+              aria-invalid={invalidFields.has(field.key)}
+              placeholder={field.placeholder}
+              autoComplete={field.autoComplete}
+              autoFocus={field.autoFocus}
+              onChange={(e) => handleInput(field.key, e.target.value)}
+            />
+          </FormField>
 
-      <FormField label="Email" required invalid={invalidFields.has("email")}>
-        <Input
-          type="email"
-          value={formData.email}
-          aria-invalid={invalidFields.has("email")}
-          placeholder="you@company.com"
-          autoComplete="email"
-          onChange={(e) => handleInput("email", e.target.value)}
-        />
-      </FormField>
-
-      <FormField
-        label="Password"
-        required
-        invalid={invalidFields.has("password")}
-      >
-        <Input
-          type="password"
-          value={formData.password}
-          aria-invalid={invalidFields.has("password")}
-          placeholder="Password"
-          autoComplete="new-password"
-          onChange={(e) => handleInput("password", e.target.value)}
-        />
-      </FormField>
-
-      <FormField
-        label="Confirm Password"
-        required
-        invalid={invalidFields.has("passwordConfirm")}
-      >
-        <Input
-          type="password"
-          value={formData.passwordConfirm}
-          aria-invalid={invalidFields.has("passwordConfirm")}
-          placeholder="Re-enter password"
-          autoComplete="new-password"
-          onChange={(e) => handleInput("passwordConfirm", e.target.value)}
-        />
-      </FormField>
-
-      {passwordError && (
-        <p className="text-sm text-destructive" role="alert">
-          {passwordError}
-        </p>
-      )}
-
-      <FormField label="First Name">
-        <Input
-          value={formData.firstName}
-          placeholder="First name"
-          onChange={(e) => handleInput("firstName", e.target.value)}
-        />
-      </FormField>
-
-      <FormField label="Last Name">
-        <Input
-          value={formData.lastName}
-          placeholder="Last name"
-          onChange={(e) => handleInput("lastName", e.target.value)}
-        />
-      </FormField>
-
-      <FormField label="Mobile">
-        <Input
-          type="tel"
-          value={formData.mobile}
-          placeholder="Mobile number"
-          autoComplete="tel"
-          onChange={(e) => handleInput("mobile", e.target.value)}
-        />
-      </FormField>
-
-      <FormField label="Position">
-        <Input
-          value={formData.position}
-          placeholder="Position"
-          onChange={(e) => handleInput("position", e.target.value)}
-        />
-      </FormField>
+          {field.key === "passwordConfirm" && passwordError && (
+            <p className="text-sm text-destructive" role="alert">
+              {passwordError}
+            </p>
+          )}
+        </Fragment>
+      ))}
 
       <Button type="submit" className="mt-2 w-full" disabled={isSaving}>
         {isSaving ? "Creating..." : "Create User"}

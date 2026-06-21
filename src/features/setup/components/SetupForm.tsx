@@ -1,9 +1,12 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { FormField } from "@/components/common/form-field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
   createFirstUserAction,
   CreateFirstUserParams,
@@ -55,6 +58,7 @@ const INITIAL_DATA: ISetupFormData = {
 };
 
 export const SetupForm = () => {
+  const router = useRouter();
   const [formData, setFormData] = useState<ISetupFormData>(INITIAL_DATA);
   const [invalidFields, setInvalidFields] = useState<Set<SetupFormField>>(new Set());
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -119,7 +123,23 @@ export const SetupForm = () => {
         position: formData.position.trim() || undefined,
       };
 
-      await createFirstUserAction(params);
+      const result = await createFirstUserAction(params);
+
+      if (result.success) {
+        toast.success("User created", {
+          description: "The first user can now sign in.",
+        });
+        router.push("/auth/signin");
+        return;
+      }
+
+      toast.error("Could not create user", {
+        description: "Something went wrong. Please try again.",
+      });
+    } catch {
+      toast.error("Could not create user", {
+        description: "An unexpected error occurred. Please try again.",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -154,6 +174,7 @@ export const SetupForm = () => {
       ))}
 
       <Button type="submit" className="mt-2 w-full" disabled={isSaving}>
+        {isSaving && <Spinner />}
         {isSaving ? "Creating..." : "Create User"}
       </Button>
     </form>

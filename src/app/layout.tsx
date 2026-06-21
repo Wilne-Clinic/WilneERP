@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/sonner";
 
 const ibmPlexSans = IBM_Plex_Sans({subsets:['latin'],variable:'--font-sans'});
 
@@ -39,6 +40,7 @@ const RootLayout = async ({
           <div className="h-full w-full flex flex-col flex-1 min-h-0 min-w-0">
           {children}
           </div>
+          <Toaster />
         </NextIntlClientProvider>
       </body>
     </html>

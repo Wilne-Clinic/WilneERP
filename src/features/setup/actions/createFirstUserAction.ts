@@ -70,7 +70,7 @@ export const createFirstUserAction = async (
 
     return { success: true };
   } catch (error) {
-    console.error("[v0] createFirstUser failed:", error);
+    console.error("[v0] The CreateFirstUser process failed:", error);
     return { success: false };
   }
 };

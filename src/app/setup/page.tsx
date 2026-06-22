@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -12,6 +13,10 @@ import { countIdentities } from "@/services/Identities/projections/IdentityCrede
 
 const SetupPage = async () => {
   const count = await countIdentities();
+
+  if (count > 0) {
+    redirect("/auth/signin");
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">

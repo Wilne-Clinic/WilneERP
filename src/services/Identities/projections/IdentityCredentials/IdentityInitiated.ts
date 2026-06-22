@@ -2,9 +2,9 @@
 
 import { IProjection, } from "atomservices";
 import { connectStateStore } from "@/lib/data/connectStateStore";
-import { IIdentityInitiatedEvent } from "../../events/IdentityInitiated";
-import { AggregateType, EventNames } from "../../types";
-import { IIdentityCredentials, StateType } from "./schema";
+import { IIdentityInitiatedEvent } from "@/services/Identities/events/IdentityInitiated";
+import { AggregateType, EventNames } from "@/services/Identities/types";
+import { IIdentityCredentials, StateType } from "@/services/Identities/projections/IdentityCredentials/schema";
 
 export const IdentityInitiatedProjection: IProjection<IIdentityInitiatedEvent> = {
   name: EventNames.IdentityInitiated,

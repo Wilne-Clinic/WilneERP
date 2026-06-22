@@ -1,3 +1,5 @@
+"use server";
+
 import {
   Card,
   CardContent,
@@ -6,8 +8,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { SetupForm } from "@/features/setup/components/SetupForm";
+import { countIdentities } from "@/services/Identities/projections/IdentityCredentials/qr/countIdentities";
 
-const SetupPage = () => {
+const SetupPage = async () => {
+  const count = await countIdentities();
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <Card size="default" className="w-full max-w-md [--card-spacing:--spacing(8)]">

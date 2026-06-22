@@ -8,6 +8,19 @@ declare global {
 }
 
 const StateStoreInitializers: Record<string, (col: Collection<any>) => Promise<void>> = {
+  EmployeeProfiles: async (col) => {
+    // Unique email, but nullable: a partial index enforces uniqueness only
+    // among documents whose email is a string, so any number of profiles
+    // can have a null email without violating the constraint.
+    await col.createIndex({
+      email: 1,
+    }, {
+      unique: true,
+      partialFilterExpression: { email: { $type: "string" } },
+      name: "_idx_unique_email",
+    });
+  },
+
   Users: async (col) => {
     await col.createIndex({
       email: 1,

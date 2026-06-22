@@ -5,9 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { SignInForm } from "@/features/auth/components/SignInForm";
 
 const SignInPage = () => {
   return (
@@ -23,36 +21,7 @@ const SignInPage = () => {
         </CardHeader>
 
         <CardContent>
-          <form className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="you@company.com"
-                autoComplete="email"
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <span className="text-sm text-muted-foreground">Forgot password?</span>
-              </div>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="Enter your password"
-                autoComplete="current-password"
-              />
-            </div>
-
-            <Button type="button" className="mt-1 mb-4 w-full">
-              Sign in
-            </Button>
-          </form>
+          <SignInForm />
         </CardContent>
       </Card>
     </main>

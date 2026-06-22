@@ -9,7 +9,6 @@ export interface IIdentityCredentials {
   permissions: Record<string, any>;
   status: "Active" | "LOCKED" | "VIOLATED";
 
-  employeeID: string;
   requiredReset: boolean;
 
   _version: number;

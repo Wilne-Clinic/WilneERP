@@ -1,10 +1,13 @@
+// src/features/auth/actions/authenticate.ts
+
 "use server";
 
-import { createEmployee } from "@/services/HR/commands/CreateEmployee";
+import { signRefreshToken } from "@/lib/identities/tokenize";
 import { getByEmail } from "@/services/HR/projections/EmployeeProfiles/qr/getByEmail";
-import { initiateIdentity } from "@/services/Identities/commands/InitiateIdentity";
-import { hashPassword } from "@/services/Identities/core/password";
+import { initiateSession } from "@/services/Identities/commands/InitiateSession";
+import { authenticate } from "@/services/Identities/projections/IdentityCredentials/qr/authenticate";
 import { service } from "@/services/service";
+import { storeRefreshToken } from "./session";
 
 export type AuthenticateParams = {
   email: string;
@@ -20,12 +23,42 @@ export type AuthenticateResult = {
 export const authenticateAction = async (
   params: AuthenticateParams,
 ): Promise<AuthenticateResult> => {
+  const email = params.email.toLowerCase().trim();
+  const employee = await getByEmail({ email });
 
-  const employee = await getByEmail({ email: params.email });
+  if (employee && employee.identityID) {
+    const authen = await authenticate({
+      identityID: employee.identityID,
+      password: params.password,
+    });
 
-  console.log(employee);
+    if (authen.isAuthenticated) {
+      const { identity } = authen;
+      const identityID = identity._id;
+      const employeeID = employee._id;
+      const session = initiateSession({
+        payloads: {
+          employeeID,
+          identityID,
+          email,
+          name: employee.name,
+          managerID: employee.managerID,
+          permissions: identity.permissions,
+        },
+        _createdBy: employeeID,
+        _version: 0,
+      });
 
-  // NOT yet finished
+      // await service.dispatch(session);
+
+      const refresh = await signRefreshToken({ sessionID: session._id });
+      await storeRefreshToken(refresh);
+
+      return {
+        success: true,
+      };
+    }
+  }
 
   return { success: false };
 }

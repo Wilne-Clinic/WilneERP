@@ -4,4 +4,5 @@ export const AggregateType = "Identities";
 
 export const EventNames = {
   IdentityInitiated: "IdentityInitiated",
+  SessionInitiated: "SessionInitiated",
 };

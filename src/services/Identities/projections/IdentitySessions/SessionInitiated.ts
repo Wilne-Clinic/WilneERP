@@ -12,15 +12,16 @@ export const SessionInitiatedProjection: IProjection<ISessionInitiatedEvent> = {
   stateType: StateType,
   project: async (event) => {
     const StateStore = await connectStateStore<IIdentitySessions>(StateType);
-    const now = new Date();
 
     await StateStore.insertOne({
       _id: event.aggregateID,
       employeeID: event.payloads.employeeID,
+      identityID: event.payloads.identityID,
       name: event.payloads.name,
       email: event.payloads.email,
       permissions: event.payloads.permissions,
-      expiresAt: now,
+      roles: event.payloads.roles,
+      expiresAt: event.payloads.expiresAt,
     });
   },
 };

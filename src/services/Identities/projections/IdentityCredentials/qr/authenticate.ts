@@ -1,3 +1,5 @@
+// src/services/Identities/projections/IdentityCredentials/qr/authenticate.ts
+
 import { connectStateStore } from "@/lib/data/connectStateStore";
 import { IIdentityCredentials, StateType } from "../schema";
 import { verifyPassword } from "@/services/Identities/core/password";

@@ -7,7 +7,8 @@ import { getByEmail } from "@/services/HR/projections/EmployeeProfiles/qr/getByE
 import { initiateSession } from "@/services/Identities/commands/InitiateSession";
 import { authenticate } from "@/services/Identities/projections/IdentityCredentials/qr/authenticate";
 import { service } from "@/services/service";
-import { storeRefreshToken } from "./session";
+import { cookies } from "next/headers";
+import { RefreshTokenConfig, RefreshTokenName } from "@/lib/identities/cookies";
 
 export type AuthenticateParams = {
   email: string;
@@ -36,6 +37,7 @@ export const authenticateAction = async (
       const { identity } = authen;
       const identityID = identity._id;
       const employeeID = employee._id;
+
       const session = initiateSession({
         payloads: {
           employeeID,
@@ -44,19 +46,19 @@ export const authenticateAction = async (
           name: employee.name,
           managerID: employee.managerID,
           permissions: identity.permissions,
+          roles: identity.roles || [],
         },
         _createdBy: employeeID,
         _version: 0,
       });
 
-      // await service.dispatch(session);
+      await service.dispatch(session);
 
       const refresh = await signRefreshToken({ sessionID: session._id });
-      await storeRefreshToken(refresh);
+      const cookieStore = await cookies();
+      cookieStore.set(RefreshTokenName, refresh, RefreshTokenConfig);
 
-      return {
-        success: true,
-      };
+      return { success: true };
     }
   }
 

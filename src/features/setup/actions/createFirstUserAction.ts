@@ -70,8 +70,6 @@ export const createFirstUserAction = async (
     });
     await service.dispatch(identity);
 
-    await new Promise((resolve) => setTimeout(resolve, 350));
-
     return { success: true };
   } catch (error) {
     console.error("[v0] The CreateFirstUser process failed:", error);

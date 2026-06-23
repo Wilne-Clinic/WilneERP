@@ -23,13 +23,15 @@ export const POST = async (request: Request) => {
       return NextResponse.json({ authenticated: false, error: "Account access restricted" }, { status: 401 });
     }
 
-    const { employeeID, identityID, email, name, permissions, roles } = session;
+    const { employeeID, identityID, email, name, permissions } = session;
+    const roles = credential.roles || [];
     const user = { employeeID, identityID, email, name, permissions, roles };
     const accessToken = await signAccessToken(user);
 
     return NextResponse.json({
       isAuthenticated: true,
       token: accessToken,
+      user,
     }, { status: 200 });
   } catch (error) {
     return NextResponse.json({ error: "Internal Session Pipeline Error" }, { status: 500 });

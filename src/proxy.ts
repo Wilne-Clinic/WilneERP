@@ -1,12 +1,12 @@
 // src/proxy.ts
 
 import { NextResponse, type NextRequest } from "next/server";
-import { AccessTokenName, RefreshTokenName } from "@/services/Identities/types";
 import { IUserData, verifyAccessToken, verifyRefreshToken } from "@/lib/identities/tokenize";
+import { AccessTokenConfig, AccessTokenName, RefreshTokenName } from "@/lib/identities/cookies";
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|gif)$|api/auth/session).*)'
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|gif)$|api/auth/session).*)',
   ],
 };
 
@@ -40,23 +40,17 @@ export async function proxy(request: NextRequest) {
         });
 
         if (res.ok) {
-          const { token } = await res.json();
+          const { token, user } = await res.json();
           const response = NextResponse.next();
-          response.cookies.set(AccessTokenName, token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
-            maxAge: 60 * 60,
-            path: "/",
-          });
+          response.cookies.set(AccessTokenName, token, AccessTokenConfig);
 
-          if (pathname.startsWith("/auth")) {
+          if (pathname.startsWith("/auth") || pathname === "/setup") {
             return NextResponse.redirect(new URL("/dashboard", request.url));
           }
 
-          if (userData) {
-            response.headers.set("x-user-employee-id", userData.employeeID);
-            response.headers.set("x-user-role", JSON.stringify(userData.roles || []));
+          if (user) {
+            response.headers.set("x-user-employee-id", user.employeeID);
+            response.headers.set("x-user-roles", JSON.stringify(user.roles || []));
           }
 
           return response;
@@ -84,9 +78,10 @@ export async function proxy(request: NextRequest) {
   }
 
   const isAuthPage = pathname.startsWith("/auth");
+  const isSetupPage = pathname === "/setup";
 
   if (!isAuthenticated) {
-    if (!isAuthPage) {
+    if (!isAuthPage && !isSetupPage) {
       const signInURL = new URL("/auth/signin", request.url);
       const response = NextResponse.redirect(signInURL);
       response.cookies.delete(AccessTokenName);
@@ -96,7 +91,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (isAuthPage) {
+  if (isAuthPage || isSetupPage) {
     const dashboardUrl = new URL("/dashboard", request.url);
     return NextResponse.redirect(dashboardUrl);
   }
@@ -104,7 +99,7 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.next();
   if (userData) {
     response.headers.set("x-user-employee-id", userData.employeeID);
-    response.headers.set("x-user-role", JSON.stringify(userData.roles || []));
+    response.headers.set("x-user-roles", JSON.stringify(userData.roles || []));
   }
 
   return response;

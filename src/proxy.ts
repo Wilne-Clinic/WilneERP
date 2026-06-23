@@ -10,8 +10,13 @@ export const config = {
   ],
 };
 
+const DefaultPage = "/";
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const isAuthPage = pathname.startsWith("/auth");
+  const isSetupPage = pathname === "/setup";
+
   const accessToken = request.cookies.get(AccessTokenName)?.value;
   const refreshToken = request.cookies.get(RefreshTokenName)?.value;
 
@@ -26,13 +31,12 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (!isAuthenticated && refreshToken) {
+  if (!isAuthenticated && refreshToken && !isAuthPage) {
     const session = await verifyRefreshToken(refreshToken);
 
-    if (session) {
+    if (session && session.sessionID) {
       try {
         const baseURL = request.nextUrl.origin;
-
         const res = await fetch(`${baseURL}/api/auth/session`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -41,12 +45,11 @@ export async function proxy(request: NextRequest) {
 
         if (res.ok) {
           const { token, user } = await res.json();
-          const response = NextResponse.next();
-          response.cookies.set(AccessTokenName, token, AccessTokenConfig);
+          const response = isSetupPage
+            ? NextResponse.redirect(new URL(DefaultPage, request.url))
+            : NextResponse.next();
 
-          if (pathname.startsWith("/auth") || pathname === "/setup") {
-            return NextResponse.redirect(new URL("/dashboard", request.url));
-          }
+          response.cookies.set(AccessTokenName, token, AccessTokenConfig);
 
           if (user) {
             response.headers.set("x-user-employee-id", user.employeeID);
@@ -54,53 +57,40 @@ export async function proxy(request: NextRequest) {
           }
 
           return response;
-        } else {
-          const response = NextResponse.redirect(new URL("/auth/signin", request.url));
-          response.cookies.delete(AccessTokenName);
-          response.cookies.delete(RefreshTokenName);
-
-          return response;
         }
       } catch (error) {
         console.error("──► Proxy Silent Refresh Exception: ", error);
-
-        const response = NextResponse.redirect(new URL("/auth/signin", request.url));
-        response.cookies.delete(AccessTokenName);
-        response.cookies.delete(RefreshTokenName);
-        return response;
       }
-    } else {
-      const response = NextResponse.redirect(new URL("/auth/signin", request.url));
-      response.cookies.delete(AccessTokenName);
-      response.cookies.delete(RefreshTokenName);
-      return response;
     }
-  }
 
-  const isAuthPage = pathname.startsWith("/auth");
-  const isSetupPage = pathname === "/setup";
+    return forceSignOut(request);
+  }
 
   if (!isAuthenticated) {
     if (!isAuthPage && !isSetupPage) {
-      const signInURL = new URL("/auth/signin", request.url);
-      const response = NextResponse.redirect(signInURL);
-      response.cookies.delete(AccessTokenName);
-      response.cookies.delete(RefreshTokenName);
-      return response;
+      return forceSignOut(request);
     }
     return NextResponse.next();
   }
 
+  // FOR AUTHENTICATED
   if (isAuthPage || isSetupPage) {
-    const dashboardUrl = new URL("/dashboard", request.url);
-    return NextResponse.redirect(dashboardUrl);
+    return NextResponse.redirect(new URL(DefaultPage, request.url));
   }
 
   const response = NextResponse.next();
+
   if (userData) {
     response.headers.set("x-user-employee-id", userData.employeeID);
     response.headers.set("x-user-roles", JSON.stringify(userData.roles || []));
   }
 
+  return response;
+};
+
+const forceSignOut = (request: NextRequest) => {
+  const response = NextResponse.redirect(new URL("/auth/signin", request.url));
+  response.cookies.delete(AccessTokenName);
+  response.cookies.delete(RefreshTokenName);
   return response;
 };

@@ -34,7 +34,7 @@ export const SignInForm = () => {
       });
 
       if (result.success) {
-        router.push("/hr");
+        router.push("/");
         return;
       }
 

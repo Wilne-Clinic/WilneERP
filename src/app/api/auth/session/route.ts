@@ -8,6 +8,7 @@ import { signAccessToken } from "@/lib/identities/tokenize";
 export const POST = async (request: Request) => {
   try {
     const { sessionID } = await request.json();
+    console.log(111, sessionID);
 
     if (!sessionID) {
       return NextResponse.json({ error: "Missing session ID reference" }, { status: 400 });
@@ -29,7 +30,6 @@ export const POST = async (request: Request) => {
     const accessToken = await signAccessToken(user);
 
     return NextResponse.json({
-      isAuthenticated: true,
       token: accessToken,
       user,
     }, { status: 200 });

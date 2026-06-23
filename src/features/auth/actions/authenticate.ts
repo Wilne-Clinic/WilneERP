@@ -9,6 +9,8 @@ import { authenticate } from "@/services/Identities/projections/IdentityCredenti
 import { service } from "@/services/service";
 import { cookies } from "next/headers";
 import { RefreshTokenConfig, RefreshTokenName } from "@/lib/identities/cookies";
+import { connectStateStore } from "@/lib/data/connectStateStore";
+import { StateType } from "@/services/Identities/projections/IdentitySessions/schema";
 
 export type AuthenticateParams = {
   email: string;
@@ -24,6 +26,12 @@ export type AuthenticateResult = {
 export const authenticateAction = async (
   params: AuthenticateParams,
 ): Promise<AuthenticateResult> => {
+  if (params && typeof params === "object") {
+    Object.defineProperty(params, "password", {
+      value: params.password,
+      enumerable: false,
+    });
+  }
   const email = params.email.toLowerCase().trim();
   const employee = await getByEmail({ email });
 
@@ -54,7 +62,22 @@ export const authenticateAction = async (
 
       await service.dispatch(session);
 
-      const refresh = await signRefreshToken({ sessionID: session._id });
+      const SessionStore = await connectStateStore(StateType);
+
+      let isProjected = false;
+      const startTime = Date.now();
+      const MAX_TIMEOUT_MS = 2000;
+
+      while (!isProjected && (Date.now() - startTime) < MAX_TIMEOUT_MS) {
+        const doc = await SessionStore.findOne({ _id: session.aggregateID });
+        if (doc) {
+          isProjected = true;
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+      }
+
+      const refresh = await signRefreshToken({ sessionID: session.aggregateID });
       const cookieStore = await cookies();
       cookieStore.set(RefreshTokenName, refresh, RefreshTokenConfig);
 

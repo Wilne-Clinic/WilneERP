@@ -54,11 +54,13 @@ export const createFirstUserAction = async (
     await service.dispatch(employee);
 
     const hashed = await hashPassword(params.password);
+
     const identity = initiateIdentity({
       payloads: {
         employeeID: employee.aggregateID,
         hashed,
-        requiredReset: false,
+        forceReset: false,
+        roles: ["Administrator", "Employee"],
       },
       _version: 0,
       _createdBy: "_SYSTEM",
@@ -67,6 +69,8 @@ export const createFirstUserAction = async (
       },
     });
     await service.dispatch(identity);
+
+    await new Promise((resolve) => setTimeout(resolve, 350));
 
     return { success: true };
   } catch (error) {

@@ -1,6 +1,7 @@
 // src/services/Identities/events/IdentityInitiated.ts
 
 import { IEvent } from "atomservices";
+import { IdentityRole } from "@/services/Identities/projections/IdentityCredentials/schema";
 
 export interface ISessionInitiatedEvent extends IEvent<{
   identityID: string;
@@ -8,5 +9,6 @@ export interface ISessionInitiatedEvent extends IEvent<{
   name: string;
   email: string;
   permissions: Record<string, any>;
+  roles: IdentityRole[];
   managerID: string | null;
 }> { }

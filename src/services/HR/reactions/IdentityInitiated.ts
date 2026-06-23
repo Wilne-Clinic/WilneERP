@@ -23,7 +23,13 @@ export const onIdentityInitiatedReaction: IIdentityInitiatedReaction = {
           _updatedAt: event._createdAt,
           _updatedBy: event._createdBy,
         },
+        $setOnInsert: {
+          _id: event.payloads.employeeID,
+          _createdAt: event._createdAt,
+          _createdBy: event._createdBy,
+        },
       },
+      { upsert: true, }
     );
   },
 }

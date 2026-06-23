@@ -1,14 +1,18 @@
 // src/services/Identities/commands/InitiateIdentity.ts
 
 import { defineCommand, ICommand, } from "atomservices";
-import { IIdentityInitiatedEvent } from "../events/IdentityInitiated";
+import { IIdentityInitiatedEvent } from "@/services/Identities/events/IdentityInitiated";
 import { AggregateType, EventNames } from "../types";
+import { IdentityRole } from "../projections/IdentityCredentials/schema";
 
 export interface IInitiateIdentityCommand extends ICommand<IIdentityInitiatedEvent, {
-  hashed: string;
   employeeID: string;
-  requiredReset?: boolean;
-}, {}> { }
+  hashed: string;
+  roles?: IdentityRole[];
+  forceReset?: boolean;
+}, {
+  sendEmail?: boolean;
+}> { }
 
 export const { action: initiateIdentity, handler: IdentityInitiatedHandler } = defineCommand<IInitiateIdentityCommand, IIdentityInitiatedEvent>({
   name: EventNames.IdentityInitiated,
@@ -17,6 +21,10 @@ export const { action: initiateIdentity, handler: IdentityInitiatedHandler } = d
   ...command,
   payloads: {
     ...command.payloads,
-    requiredReset: command.payloads.requiredReset ?? false,
+    roles: command.payloads.roles || [],
+    forceReset: command.payloads.forceReset ?? true,
+  },
+  _metadata: {
+    sendEmail: command._metadata?.sendEmail ?? true,
   },
 }));

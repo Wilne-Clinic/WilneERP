@@ -24,9 +24,10 @@ export const IdentityInitiatedProjection: IProjection<IIdentityInitiatedEvent> =
         },
         $setOnInsert: {
           _id: event.aggregateID,
-          status: "Active",
-          requiredReset: event.payloads.requiredReset,
+          roles: event.payloads.roles,
           permissions: {},
+          status: "Active",
+          forceReset: event.payloads.forceReset,
           _createdAt: event._createdAt,
           _createdBy: event._createdBy,
         },

@@ -2,15 +2,17 @@
 
 export const StateType = "IdentityCredentials";
 
+export type IdentityRole = "Administrator" | "Employee" | "Customer";
+
+export type IdentityStatus = "Active" | "Locked" | "Suspended";
+
 export interface IIdentityCredentials {
   _id: string;
-
   hashed: string;
   permissions: Record<string, any>;
-  status: "Active" | "LOCKED" | "VIOLATED";
-
-  requiredReset: boolean;
-
+  roles: IdentityRole[];
+  status: IdentityStatus;
+  forceReset: boolean;
   _version: number;
   _createdAt: Date;
   _updatedAt: Date;

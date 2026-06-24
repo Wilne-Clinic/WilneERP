@@ -7,7 +7,7 @@ const REFRESH_SECRET = new TextEncoder().encode(process.env.JWT_REFRESH_SECRET);
 
 const ALG = "HS256";
 const AT_LIFETIME = "1h";
-const RT_LIFETIME = "7d";
+const RT_LIFETIME = "9d";
 
 export interface IUserData {
   employeeID: string;

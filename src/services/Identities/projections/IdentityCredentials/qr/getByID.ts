@@ -7,7 +7,7 @@ type GetByIDParams = {
   _id: string;
 };
 
-export async function getByID({ _id }: GetByIDParams): Promise<IIdentityCredentials | null> {
+export const getByID = async ({ _id }: GetByIDParams): Promise<IIdentityCredentials | null> => {
   const collection = await connectStateStore<IIdentityCredentials>(StateType);
   const item = await collection.findOne({
     _id
@@ -18,4 +18,4 @@ export async function getByID({ _id }: GetByIDParams): Promise<IIdentityCredenti
   });
 
   return item;
-}
+};

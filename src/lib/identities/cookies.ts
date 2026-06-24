@@ -6,7 +6,7 @@ export const AccessTokenName = "access_token";
 export const RefreshTokenName = "refresh_token";
 
 export const ACCESS_TOKEN_MAX_AGE = 60 * 60;
-export const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60;
+export const REFRESH_TOKEN_MAX_AGE = 9 * 24 * 60 * 60;
 
 export const cookieOptions: Partial<ResponseCookie> = {
   httpOnly: true,

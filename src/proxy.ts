@@ -2,7 +2,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 import { IUserData, verifyAccessToken, verifyRefreshToken } from "@/lib/identities/tokenize";
-import { AccessTokenConfig, AccessTokenName, RefreshTokenName } from "@/lib/identities/cookies";
+import { AccessTokenConfig, AccessTokenName, RefreshTokenConfig, RefreshTokenName } from "@/lib/identities/cookies";
 
 export const config = {
   matcher: [
@@ -44,12 +44,16 @@ export async function proxy(request: NextRequest) {
         });
 
         if (res.ok) {
-          const { token, user } = await res.json();
+          const { token, user, refreshToken: renewedRefreshToken } = await res.json();
           const response = isSetupPage
             ? NextResponse.redirect(new URL(DefaultPage, request.url))
             : NextResponse.next();
 
           response.cookies.set(AccessTokenName, token, AccessTokenConfig);
+
+          if (renewedRefreshToken) {
+            response.cookies.set(RefreshTokenName, renewedRefreshToken, RefreshTokenConfig);
+          }
 
           if (user) {
             response.headers.set("x-user-employee-id", user.employeeID);

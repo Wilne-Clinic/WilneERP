@@ -10,7 +10,7 @@ export const { action: initiateSession, handler: SessionInitiatedHandler } = def
   name: EventNames.SessionInitiated,
   aggregateType: AggregateType,
 }).transform((command) => {
-  const expiresAt = new Date(Date.now() + (7 * 24 * 3600 * 1000));
+  const expiresAt = new Date(Date.now() + (9 * 24 * 3600 * 1000));
   return {
     ...command,
     payloads: {

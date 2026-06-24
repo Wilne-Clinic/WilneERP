@@ -104,7 +104,7 @@ export const RequestAttendance = () => {
         disabled={isRequesting}
       >
         {isRequesting && <Spinner />}
-        {isRequesting ? "Requesting..." : "Request attendance"}
+        {isRequesting ? "Starting..." : "Start"}
       </Button>
     </div>
   );

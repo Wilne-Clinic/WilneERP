@@ -8,14 +8,18 @@ import {
 import { RequestAttendance } from "@/features/workdays/components/RequestAttendance";
 
 const AttendancesPage = () => {
+  const today = new Date().toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+
   return (
     <main className="flex min-h-svh items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle>Clock in</CardTitle>
-          <CardDescription>
-            Request a one-time code to start your attendance at a station.
-          </CardDescription>
+          <CardTitle>Attendance</CardTitle>
+          <CardDescription>{today}</CardDescription>
         </CardHeader>
         <CardContent>
           <RequestAttendance />

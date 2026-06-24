@@ -4,11 +4,11 @@ import { EmployeesDetailContainer } from "@/features/hr/components/EmployeeDetai
 import { getByID as getEmployeeProfileByID } from "@/services/HR/projections/EmployeeProfiles/qr/getByID";
 import { getByID as getPersonalProfileByID } from "@/services/HR/projections/PersonalProfiles/qr/getByID"
 
-interface EmployeeDetailPageProps {
+interface IEmployeeDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
+const EmployeeDetailPage = async ({ params }: IEmployeeDetailPageProps) => {
   const { id } = await params;
   const [employee, personal] = await Promise.all([
     getEmployeeProfileByID({ _id: id }),
@@ -23,4 +23,6 @@ export default async function EmployeeDetailPage({ params }: EmployeeDetailPageP
       />
     );
   }
-}
+};
+
+export default EmployeeDetailPage;

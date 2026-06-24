@@ -10,7 +10,7 @@ import { PageContent } from "@/components/core/page-content";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { NewDepartmentForm } from "@/features/hr/components/NewDepartmentForm";
 
-export default function NewDepartmentPage() {
+const NewDepartmentPage = () => {
   const router = useRouter();
   const t = toTranslations("hr").pages("departments");
   const c = toCommon();
@@ -52,4 +52,6 @@ export default function NewDepartmentPage() {
       </PageContent>
     </PageContainer>
   );
-}
+};
+
+export default NewDepartmentPage;

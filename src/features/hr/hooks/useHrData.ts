@@ -21,24 +21,24 @@ export const HR_DEPARTMENTS_KEY = "hr:departments";
  * Cached list of all employees. Multiple consumers (e.g. EmployeeSelect and
  * OrganizationChart) mounted together share a single deduped request.
  */
-export function useEmployees() {
+export const useEmployees = () => {
   const { data, isLoading, error, mutate } = useSWR<IEmployeesListItem[]>(
     HR_EMPLOYEES_KEY,
     getAllEmployeesAction,
   );
 
   return { employees: data ?? [], isLoading, error, mutate };
-}
+};
 
 /**
  * Cached list of all departments. `mutate` is exposed so callers can append a
  * newly created department without refetching.
  */
-export function useDepartments() {
+export const useDepartments = () => {
   const { data, isLoading, error, mutate } = useSWR<IDepartment[]>(
     HR_DEPARTMENTS_KEY,
     getAllDepartmentsAction,
   );
 
   return { departments: data ?? [], isLoading, error, mutate };
-}
+};

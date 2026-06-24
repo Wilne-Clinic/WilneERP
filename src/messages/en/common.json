@@ -3,6 +3,9 @@
   "tagline": "Driven Performance",
   "language": "Language",
   "userNavs": "User menu",
+  "profile": "My Profile",
+  "preferences": "Preferences",
+  "signOut": "Sign out",
   "navs": {
     "search": "Search.."
   },

@@ -1,11 +1,16 @@
+// src/app/layout.tsx
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, IBM_Plex_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/sonner";
+import { resolveUser } from "@/lib/identities/resolveUser";
+import { UserProvider } from "@/components/providers/UserProvider";
 
-const ibmPlexSans = IBM_Plex_Sans({subsets:['latin'],variable:'--font-sans'});
+const ibmPlexSans = IBM_Plex_Sans({ subsets: ['latin'], variable: '--font-sans' });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,12 +27,13 @@ export const metadata: Metadata = {
   description: "Driven Preformance",
 };
 
-export default async function RootLayout({
+const RootLayout = async ({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) {
+}>) => {
   const locale = await getLocale();
+  const user = await resolveUser();
 
   return (
     <html
@@ -36,11 +42,16 @@ export default async function RootLayout({
     >
       <body className="h-full w-full flex flex-col">
         <NextIntlClientProvider>
-          <div className="h-full w-full flex flex-col flex-1 min-h-0 min-w-0">
-          {children}
-          </div>
+          <UserProvider user={user}>
+            <div className="h-full w-full flex flex-col flex-1 min-h-0 min-w-0">
+              {children}
+            </div>
+          </UserProvider>
+          <Toaster />
         </NextIntlClientProvider>
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

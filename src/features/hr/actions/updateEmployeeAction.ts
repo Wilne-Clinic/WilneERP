@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
+import { resolveUserID } from "@/lib/identities/resolveUserID";
 import { updateEmployee } from "@/services/HR/commands/UpdateEmployee";
 import { EmployeeStatus, PayCyclesType, EmploymentType } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
@@ -86,7 +86,7 @@ export const updateEmployeeAction = async (params: UpdateEmployeeParams): Promis
     address,
   } = params;
 
-  const _createdBy = await resolveIdentityID();
+  const _createdBy = await resolveUserID();
 
   // Optimistic-concurrency: target the next version of the existing aggregate.
   const { _version } = await service.getVersion(_id);

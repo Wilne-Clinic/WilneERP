@@ -12,17 +12,17 @@ import { Button } from "@/components/ui/button";
 import { NewDepartmentForm } from "./NewDepartmentForm";
 import { toCommon } from "@/lib/i18n/toCommon";
 
-interface NewDepartmentDialogProps {
+interface INewDepartmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (department: { _id: string; name: string; }) => void;
 }
 
-export function NewDepartmentDialog({
+export const NewDepartmentDialog = ({
   open,
   onOpenChange,
   onCreated,
-}: NewDepartmentDialogProps) {
+}: INewDepartmentDialogProps) => {
   const c = toCommon();
   const formRef = useRef<{ save: () => Promise<boolean>; reset: () => void } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -73,4 +73,4 @@ export function NewDepartmentDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

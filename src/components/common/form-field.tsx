@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
-interface FormFieldProps {
+interface IFormFieldProps {
   label: string;
   htmlFor?: string;
   required?: boolean;
@@ -11,7 +11,7 @@ interface FormFieldProps {
   className?: string;
 }
 
-export const FormField = ({ label, htmlFor, required, invalid, children, className }: FormFieldProps) => (
+export const FormField = ({ label, htmlFor, required, invalid, children, className }: IFormFieldProps) => (
   <Field className={cn("grid grid-cols-[140px_1fr] items-center gap-2", className)} data-invalid={invalid}>
     <FieldLabel htmlFor={htmlFor} className="text-sm font-medium text-foreground">
       {label}

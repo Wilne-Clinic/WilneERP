@@ -35,7 +35,7 @@ export const POST = async (request: Request) => {
     const { employeeID, identityID, email, name, permissions } = session;
     const roles = credential.roles || [];
     const user = { employeeID, identityID, email, name, permissions, roles };
-    const accessToken = await signAccessToken(user);
+    const accessToken = await signAccessToken({ ...user, sessionID });
 
     return NextResponse.json({
       user,

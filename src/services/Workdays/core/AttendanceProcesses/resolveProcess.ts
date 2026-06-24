@@ -13,7 +13,7 @@ export const requestProcess = async (params: RequestProcessParams) => {
   item = await StateStore.findOne({ employeeID: params.employeeID });
 
   if (item) {
-    return item;
+    return item._id;
   }
 
   let id = "";
@@ -22,5 +22,13 @@ export const requestProcess = async (params: RequestProcessParams) => {
     item = await StateStore.findOne({ _id: id });
   } while (item !== null);
 
-  console.log(id);
+  const data = {
+    _id: id,
+    employeeID: params.employeeID,
+    expiresAt: new Date(Date.now() + (15 * 60 * 1000)),
+  };
+
+  await StateStore.insertOne(data);
+
+  return id;
 };

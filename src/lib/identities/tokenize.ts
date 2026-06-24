@@ -24,6 +24,7 @@ export const signAccessToken = async ({
   email,
   name,
   permissions,
+  roles,
 }: IUserData) =>
   new SignJWT({
     employeeID,
@@ -31,6 +32,7 @@ export const signAccessToken = async ({
     email,
     name,
     permissions,
+    roles,
   })
     .setProtectedHeader({ alg: ALG })
     .setIssuedAt()

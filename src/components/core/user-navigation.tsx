@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import {
   UserCircleIcon,
@@ -15,6 +15,8 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
@@ -28,14 +30,11 @@ import { setLocale } from "@/i18n/setLocale";
 import { locales, localeLabels, type Locale } from "@/i18n/locales";
 import { signOut } from "@/features/auth/actions/signOut";
 
-interface IUserNavigationProps {}
-
-export const UserNavigation = ({}: IUserNavigationProps) => {
+export const UserNavigation = () => {
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const router = useRouter();
   const user = useUser();
-  const [, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition();
 
   const profileHref = user ? `/hr/employees/${user.employeeID}` : "/hr";
 
@@ -58,24 +57,26 @@ export const UserNavigation = ({}: IUserNavigationProps) => {
         <DropdownMenuContent align="end" className="w-56">
           {user && (
             <>
-              <div className="px-2 py-1.5">
-                <p className="truncate text-sm font-medium text-popover-foreground">
-                  {user.name}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {user.email}
-                </p>
-              </div>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="flex flex-col gap-0.5 text-popover-foreground">
+                  <span className="truncate text-sm font-medium">
+                    {user.name}
+                  </span>
+                  <span className="truncate text-xs font-normal text-muted-foreground">
+                    {user.email}
+                  </span>
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
             </>
           )}
 
-          <DropdownMenuItem onClick={() => router.push(profileHref)}>
+          <DropdownMenuItem render={<Link href={profileHref} />}>
             <UserIcon />
             {tCommon("profile")}
           </DropdownMenuItem>
 
-          <DropdownMenuItem onClick={() => router.push("/settings")}>
+          <DropdownMenuItem render={<Link href="/settings" />}>
             <SettingsIcon />
             {tCommon("preferences")}
           </DropdownMenuItem>
@@ -107,6 +108,7 @@ export const UserNavigation = ({}: IUserNavigationProps) => {
 
           <DropdownMenuItem
             variant="destructive"
+            disabled={isPending}
             onClick={() =>
               startTransition(() => {
                 signOut();

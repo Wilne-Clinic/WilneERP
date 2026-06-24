@@ -25,7 +25,8 @@ export const signAccessToken = async ({
   name,
   permissions,
   roles,
-}: IUserData) =>
+  sessionID,
+}: IUserData & { sessionID: string; }) =>
   new SignJWT({
     employeeID,
     identityID,
@@ -34,6 +35,7 @@ export const signAccessToken = async ({
     permissions,
     roles,
   })
+    .setSubject(sessionID)
     .setProtectedHeader({ alg: ALG })
     .setIssuedAt()
     .setExpirationTime(AT_LIFETIME)

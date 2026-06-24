@@ -1,3 +1,5 @@
+// src/app/layout.tsx
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, IBM_Plex_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
@@ -5,8 +7,10 @@ import { getLocale } from "next-intl/server";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
+import { resolveUser } from "@/lib/identities/resolveUser";
+import { UserProvider } from "@/components/providers/UserProvider";
 
-const ibmPlexSans = IBM_Plex_Sans({subsets:['latin'],variable:'--font-sans'});
+const ibmPlexSans = IBM_Plex_Sans({ subsets: ['latin'], variable: '--font-sans' });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,6 +33,7 @@ const RootLayout = async ({
   children: React.ReactNode;
 }>) => {
   const locale = await getLocale();
+  const user = await resolveUser();
 
   return (
     <html
@@ -37,9 +42,11 @@ const RootLayout = async ({
     >
       <body className="h-full w-full flex flex-col">
         <NextIntlClientProvider>
-          <div className="h-full w-full flex flex-col flex-1 min-h-0 min-w-0">
-          {children}
-          </div>
+          <UserProvider user={user}>
+            <div className="h-full w-full flex flex-col flex-1 min-h-0 min-w-0">
+              {children}
+            </div>
+          </UserProvider>
           <Toaster />
         </NextIntlClientProvider>
       </body>

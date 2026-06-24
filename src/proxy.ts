@@ -45,9 +45,15 @@ export async function proxy(request: NextRequest) {
 
         if (res.ok) {
           const { token, user, refreshToken: renewedRefreshToken } = await res.json();
+          request.cookies.set(AccessTokenName, token);
+
           const response = isSetupPage
             ? NextResponse.redirect(new URL(DefaultPage, request.url))
-            : NextResponse.next();
+            : NextResponse.next({
+              request: {
+                headers: new Headers(request.headers),
+              },
+            });
 
           response.cookies.set(AccessTokenName, token, AccessTokenConfig);
 

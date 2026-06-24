@@ -25,7 +25,7 @@ export const requestProcess = async (params: RequestProcessParams) => {
   const data = {
     _id: id,
     employeeID: params.employeeID,
-    expiresAt: new Date(Date.now() + (15 * 60 * 1000)),
+    expiresAt: new Date(Date.now() + (5 * 60 * 1000)),
   };
 
   await StateStore.insertOne(data);

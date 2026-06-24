@@ -4,13 +4,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  requestAttendanceProcessAction,
-  RequestAttendanceProcessResult,
-} from "@/features/workdays/actions/requestAttendanceProcess";
+import { requestAttendanceProcessAction } from "@/features/workdays/actions/requestAttendanceProcess";
 
-// Process IDs are valid for 5 minutes. This client countdown is a display aid;
-// the server remains the source of truth for expiry.
 const PROCESS_TTL_SECONDS = 5 * 60;
 
 const formatCountdown = (totalSeconds: number) => {
@@ -40,8 +35,7 @@ export const RequestAttendance = () => {
     setIsRequesting(true);
 
     try {
-      const result: RequestAttendanceProcessResult =
-        await requestAttendanceProcessAction();
+      const result = await requestAttendanceProcessAction();
 
       if (result.success) {
         setProcessID(result.processID);

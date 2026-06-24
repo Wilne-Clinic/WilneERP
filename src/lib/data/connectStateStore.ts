@@ -25,6 +25,14 @@ const StateStoreInitializers: Record<string, (col: Collection<any>) => Promise<v
       expireAfterSeconds: 0,
     });
   },
+  AttendanceProcesses: async (collection) => {
+    await collection.createIndex({
+      "expiresAt": 1
+    }, {
+      name: "_idx_ttl_expires_at",
+      expireAfterSeconds: 0,
+    });
+  },
 };
 
 export const connectStateStoreDB = async (): Promise<Db> => {

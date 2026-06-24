@@ -1,7 +1,7 @@
 "use server";
 
 import { resolveUserID } from "@/lib/identities/resolveUserID";
-import { requestProcess } from "@/services/Workdays/core/AttendanceProcesses/resolveProcess";
+import { requestProcess } from "@/services/Workdays/core/AttendanceProcesses/requestProcess";
 
 export type RequestAttendanceProcessResult =
   | {

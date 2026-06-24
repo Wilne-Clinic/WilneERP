@@ -6,8 +6,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { RequestAttendance } from "@/features/workdays/components/RequestAttendance";
+import { resolveUser } from "@/lib/identities/resolveUser";
 
-const AttendancesPage = () => {
+const AttendancesPage = async () => {
+  const user = await resolveUser();
+
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
@@ -20,6 +23,12 @@ const AttendancesPage = () => {
         <CardHeader className="text-center">
           <CardTitle>Attendance</CardTitle>
           <CardDescription>{today}</CardDescription>
+          {user && (
+            <div className="mt-2 flex flex-col items-center gap-0.5">
+              <p className="font-medium text-foreground">{user.name}</p>
+              <p className="text-sm text-muted-foreground">{user.email}</p>
+            </div>
+          )}
         </CardHeader>
         <CardContent>
           <RequestAttendance />

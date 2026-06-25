@@ -5,31 +5,42 @@ import { toast } from "sonner";
 
 import { requestAttendanceProcessAction } from "@/features/workdays/actions/requestAttendanceProcess";
 import { verifyAttendanceCodeAction } from "@/features/workdays/actions/verifyAttendanceCode";
-import { LifetimeSeconds } from "@/services/Workdays/core/AttendanceProcesses/schema";
 import { InitialProcess } from "./InitialProcess";
 import { VerifyProcess } from "./VerifyProcess";
 
 export const AttendanceProcess = () => {
   const [processID, setProcessID] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [isRequesting, startRequest] = useTransition();
   const [isVerifying, startVerify] = useTransition();
 
-  // Countdown ticks while a process is active; resets to idle on expiry.
+  // Derive remaining time from the server's expiresAt against the wall clock,
+  // so an existing/short-lived process shows the correct countdown and the UI
+  // returns to the Check In button the moment it truly expires.
   useEffect(() => {
-    if (processID === null) {
+    if (processID === null || expiresAt === null) {
       return;
     }
 
-    if (secondsLeft <= 0) {
-      toast.error("Your attendance code expired. Please start again.");
-      setProcessID(null);
-      return;
-    }
+    const tick = () => {
+      const remaining = Math.round((expiresAt - Date.now()) / 1000);
 
-    const timer = setTimeout(() => setSecondsLeft((prev) => prev - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [processID, secondsLeft]);
+      if (remaining <= 0) {
+        setSecondsLeft(0);
+        toast.error("Your attendance code expired. Please start again.");
+        setProcessID(null);
+        setExpiresAt(null);
+        return;
+      }
+
+      setSecondsLeft(remaining);
+    };
+
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [processID, expiresAt]);
 
   const handleStart = () => {
     startRequest(async () => {
@@ -41,7 +52,7 @@ export const AttendanceProcess = () => {
       }
 
       setProcessID(result.processID);
-      setSecondsLeft(LifetimeSeconds);
+      setExpiresAt(result.expiresAt);
     });
   };
 
@@ -64,6 +75,7 @@ export const AttendanceProcess = () => {
 
       toast.success("Checked in successfully.");
       setProcessID(null);
+      setExpiresAt(null);
     });
   };
 

@@ -10,7 +10,14 @@ export type RequestProcessParams = {
 const ProcessIDLength = 6;
 const VerifyCodeLength = 6;
 
-export const requestProcess = async (params: RequestProcessParams): Promise<string> => {
+export type RequestProcessResult = {
+  _id: string;
+  expiresAt: Date;
+};
+
+export const requestProcess = async (
+  params: RequestProcessParams,
+): Promise<RequestProcessResult> => {
   const StateStore = await connectStateStore<IAttendanceProcesses>(StateType);
   let item: IAttendanceProcesses | null = null;
   let id = "";
@@ -18,7 +25,7 @@ export const requestProcess = async (params: RequestProcessParams): Promise<stri
   item = await StateStore.findOne({ employeeID: params.employeeID });
 
   if (item) {
-    return item._id;
+    return { _id: item._id, expiresAt: item.expiresAt };
   }
 
   do {
@@ -37,5 +44,5 @@ export const requestProcess = async (params: RequestProcessParams): Promise<stri
 
   await StateStore.insertOne(data);
 
-  return id;
+  return { _id: data._id, expiresAt: data.expiresAt };
 };

@@ -1,7 +1,7 @@
 // src/app/layout.tsx
 
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Sarabun } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
@@ -10,7 +10,13 @@ import { Toaster } from "@/components/ui/sonner";
 import { resolveUser } from "@/lib/identities/resolveUser";
 import { UserProvider } from "@/components/providers/UserProvider";
 
-const ibmPlexSans = IBM_Plex_Sans({ subsets: ['latin'], variable: '--font-sans' });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+const sarabun = Sarabun({
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sarabun",
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,7 +44,13 @@ const RootLayout = async ({
   return (
     <html
       lang={locale}
-      className={cn("h-full w-full overflow-hidden antialiased", geistSans.variable, geistMono.variable, "font-sans", ibmPlexSans.variable)}
+      className={cn(
+        "h-full w-full overflow-hidden antialiased font-sans",
+        geistSans.variable,
+        geistMono.variable,
+        inter.variable,
+        sarabun.variable,
+      )}
     >
       <body className="h-full w-full flex flex-col">
         <NextIntlClientProvider>

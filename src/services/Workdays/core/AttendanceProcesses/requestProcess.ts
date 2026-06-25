@@ -1,14 +1,19 @@
 import { connectStateStore } from "@/lib/data/connectStateStore";
-import { IAttendanceProcesses, StateType } from "./schema";
 import { generateCode } from "@/lib/generateCode";
+import { IAttendanceProcesses, LifetimeSeconds, StateType } from "./schema";
 
 export type RequestProcessParams = {
   employeeID: string;
+  name: string;
 };
 
-export const requestProcess = async (params: RequestProcessParams) => {
+const ProcessIDLength = 6;
+const VerifyCodeLength = 6;
+
+export const requestProcess = async (params: RequestProcessParams): Promise<string> => {
   const StateStore = await connectStateStore<IAttendanceProcesses>(StateType);
   let item: IAttendanceProcesses | null = null;
+  let id = "";
 
   item = await StateStore.findOne({ employeeID: params.employeeID });
 
@@ -16,16 +21,18 @@ export const requestProcess = async (params: RequestProcessParams) => {
     return item._id;
   }
 
-  let id = "";
   do {
-    id = generateCode(6);
+    id = generateCode(ProcessIDLength);
     item = await StateStore.findOne({ _id: id });
   } while (item !== null);
 
-  const data = {
+  const data: IAttendanceProcesses = {
     _id: id,
     employeeID: params.employeeID,
-    expiresAt: new Date(Date.now() + (5 * 60 * 1000)),
+    name: params.name,
+    verifyCode: generateCode(VerifyCodeLength),
+    failedAttempts: 0,
+    expiresAt: new Date(Date.now() + (LifetimeSeconds * 1000)),
   };
 
   await StateStore.insertOne(data);

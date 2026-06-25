@@ -5,13 +5,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { RequestAttendance } from "@/features/workdays/components/RequestAttendance";
-import { resolveUser } from "@/lib/identities/resolveUser";
+import { AttendanceProcess } from "@/features/workdays/components/AttendanceProcess";
 
 const AttendancesPage = async () => {
-  const user = await resolveUser();
-
-  const today = new Date().toLocaleDateString("th-TH", {
+  const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -31,7 +28,7 @@ const AttendancesPage = async () => {
           <CardDescription>{today}</CardDescription>
         </CardHeader>
         <CardContent>
-          <RequestAttendance />
+          <AttendanceProcess />
         </CardContent>
       </Card>
     </main>

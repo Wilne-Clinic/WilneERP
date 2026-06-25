@@ -32,9 +32,6 @@ export const InitialProcess = ({ isPending, onSubmit }: InitialProcessProps) => 
         <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
           Enter Process ID
         </p>
-        <p className="text-sm text-muted-foreground text-balance text-center">
-          Ask the employee for the <b>6-digit Process ID</b> shown on their device.
-        </p>
       </div>
 
       <InputOTP

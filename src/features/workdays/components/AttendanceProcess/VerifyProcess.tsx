@@ -49,7 +49,7 @@ export const VerifyProcess = ({
           {processID}
         </p>
         <p className="text-sm text-muted-foreground">
-          Enter this <b>Process ID</b> on the station, then type the <b>code</b> it shows.
+          Enter this <b>Process ID</b> on the station, then type the <b>verification code</b> to complete attendance.
         </p>
       </div>
 

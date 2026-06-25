@@ -27,12 +27,12 @@ export const InitialProcess = ({ onStart, isPending }: InitialProcessProps) => {
             "disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:scale-100",
           )}
         >
-          {isPending ? <Spinner /> : <span className="text-lg">Check In</span>}
+          {isPending ? <Spinner /> : <span className="text-lg">Start</span>}
         </button>
       </div>
 
       <p className="text-sm text-muted-foreground text-balance text-center">
-        Tap to start your attendance check-in.
+        Tap to start your attendance process.
       </p>
     </div>
   );

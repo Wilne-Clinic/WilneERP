@@ -19,7 +19,7 @@ const AttendancesStationPage = () => {
             Attendance Station
           </CardTitle>
           <CardDescription>
-            Enter the employee&apos;s Process ID to issue a verification code.
+            Enter the Process ID to issue a verification code.
           </CardDescription>
         </CardHeader>
         <CardContent>

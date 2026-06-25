@@ -26,8 +26,7 @@ export const DisplayCode = ({
       <div className="flex flex-col items-center gap-1 text-center">
         <p className="text-lg font-semibold text-balance">Hello, {name}</p>
         <p className="text-sm text-muted-foreground text-balance">
-          You&apos;re almost there — enter the code below to complete your
-          check-in.
+          Enter the code below to complete your attendance.
         </p>
       </div>
 

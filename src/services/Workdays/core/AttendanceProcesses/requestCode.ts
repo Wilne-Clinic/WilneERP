@@ -8,6 +8,7 @@ export type RequestCodeParams = {
 export const requestCode = async (params: RequestCodeParams): Promise<{
   code: string;
   name: string;
+  expiresAt: Date;
 } | null> => {
   const StateStore = await connectStateStore<IAttendanceProcesses>(StateType);
   const item = await StateStore.findOne({ _id: params.processID });
@@ -16,6 +17,7 @@ export const requestCode = async (params: RequestCodeParams): Promise<{
     return {
       code: item.verifyCode,
       name: item.name,
+      expiresAt: item.expiresAt,
     };
   }
 

@@ -11,6 +11,7 @@ export type RequestVerifyCodeResult =
       success: true;
       code: string;
       name: string;
+      expiresAt: number;
     }
   | {
       success: false;
@@ -33,7 +34,12 @@ export const requestVerifyCodeAction = async ({
       return { success: false };
     }
 
-    return { success: true, code: result.code, name: result.name };
+    return {
+      success: true,
+      code: result.code,
+      name: result.name,
+      expiresAt: result.expiresAt.getTime(),
+    };
   } catch (error) {
     console.error("[v0] requestVerifyCode failed:", error);
     return { success: false };

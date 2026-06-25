@@ -25,7 +25,14 @@ export const requestProcess = async (
   item = await StateStore.findOne({ employeeID: params.employeeID });
 
   if (item) {
-    return { _id: item._id, expiresAt: item.expiresAt };
+    const isExpired = Date.now() > new Date(item.expiresAt).getTime();
+
+    if (isExpired) {
+      await StateStore.deleteOne({ _id: item._id });
+      item = null;
+    } else {
+      return { _id: item._id, expiresAt: item.expiresAt };
+    }
   }
 
   do {

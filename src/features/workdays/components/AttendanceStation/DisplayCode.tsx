@@ -19,12 +19,12 @@ export const DisplayCode = ({ code, name, onDone }: DisplayCodeProps) => {
       </div>
 
       <p className="text-sm text-muted-foreground text-balance text-center">
-        Have <b className="text-foreground">{name}</b> enter this code on their
-        device to complete check-in.
+        Hello, <b className="text-foreground">{name}</b>
+        enter this code on their device to complete check-in.
       </p>
 
       <Button variant="outline" onClick={onDone} className="w-full">
-        Next person
+        Close
       </Button>
     </div>
   );

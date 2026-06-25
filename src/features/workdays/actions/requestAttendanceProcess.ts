@@ -1,6 +1,6 @@
 "use server";
 
-import { resolveUserID } from "@/lib/identities/resolveUserID";
+import { resolveUser } from "@/lib/identities/resolveUser";
 import { requestProcess } from "@/services/Workdays/core/AttendanceProcesses/requestProcess";
 
 export type RequestAttendanceProcessResult =
@@ -15,9 +15,16 @@ export type RequestAttendanceProcessResult =
 export const requestAttendanceProcessAction =
   async (): Promise<RequestAttendanceProcessResult> => {
     try {
-      const employeeID = await resolveUserID({ strict: true });
+      const user = await resolveUser();
 
-      const processID = await requestProcess({ employeeID });
+      if (!user) {
+        return { success: false };
+      }
+
+      const processID = await requestProcess({
+        employeeID: user.employeeID,
+        name: user.name,
+      });
 
       return { success: true, processID };
     } catch (error) {

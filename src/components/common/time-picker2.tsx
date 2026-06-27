@@ -58,7 +58,7 @@ const Column = ({ label, options, selected, onSelect }: ColumnProps) => {
       ref={listRef}
       role="listbox"
       aria-label={label}
-      className="flex max-h-56 w-14 flex-col gap-1 overflow-y-auto pr-1"
+      className="no-scrollbar flex max-h-56 w-14 flex-col gap-1 overflow-y-auto"
     >
       {options.map((opt) => {
         const isSelected = opt.value === selected;

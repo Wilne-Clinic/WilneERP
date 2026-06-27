@@ -23,6 +23,7 @@ import { useDepartments } from "@/features/hr/hooks/useHrData";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "./EmployeeSelect";
 import { OrganizationChart } from "./OrganizationChart";
+import { Workdays } from "./Workdays";
 import {
   EmployeeStatus,
   EMPLOYEE_STATUSES,
@@ -325,75 +326,80 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
         {/* ── Work Tab ── */}
         <TabsContent value="work" className="px-6">
           <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2">
-            <FormSection title="Work Information">
-              <div className="grid grid-cols-1 gap-4">
-                <FormField label="Position">
-                  <Input
-                    name="position"
-                    placeholder="Position"
-                    value={formData.position}
-                    onChange={(e) => handleInput("position", e.target.value)}
-                  />
-                </FormField>
+            {/* Left column: Work Information + Workdays */}
+            <div className="flex flex-col gap-8">
+              <FormSection title="Work Information">
+                <div className="grid grid-cols-1 gap-4">
+                  <FormField label="Position">
+                    <Input
+                      name="position"
+                      placeholder="Position"
+                      value={formData.position}
+                      onChange={(e) => handleInput("position", e.target.value)}
+                    />
+                  </FormField>
 
-                <FormField label="Status">
-                  <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
-                    <SelectTrigger>
-                      <SelectValue
-                        className="w-32"
-                        placeholder="Select status"
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EMPLOYEE_STATUSES.map((s) => (
-                        <SelectItem key={s} value={s}>{s}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormField>
+                  <FormField label="Status">
+                    <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
+                      <SelectTrigger>
+                        <SelectValue
+                          className="w-32"
+                          placeholder="Select status"
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {EMPLOYEE_STATUSES.map((s) => (
+                          <SelectItem key={s} value={s}>{s}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormField>
 
-                <FormField label="Department">
-                  <Select
-                    value={formData.departmentID}
-                    onValueChange={(v) => {
-                      if (v === "__new__") {
-                        setShowCreateDepartment(true);
-                      } else if (v) {
-                        handleInput("departmentID", v);
-                      }
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue
-                        className="min-w-36"
-                        placeholder="Select department"
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {departments.map((dept) => (
-                        <SelectItem key={dept._id} value={dept._id}>{dept.name}</SelectItem>
-                      ))}
-                      <SelectItem value="__new__" className="text-primary">
-                        <span className="flex items-center gap-1">
-                          <PlusIcon className="size-3" />
-                          New
-                        </span>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormField>
+                  <FormField label="Department">
+                    <Select
+                      value={formData.departmentID}
+                      onValueChange={(v) => {
+                        if (v === "__new__") {
+                          setShowCreateDepartment(true);
+                        } else if (v) {
+                          handleInput("departmentID", v);
+                        }
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue
+                          className="min-w-36"
+                          placeholder="Select department"
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {departments.map((dept) => (
+                          <SelectItem key={dept._id} value={dept._id}>{dept.name}</SelectItem>
+                        ))}
+                        <SelectItem value="__new__" className="text-primary">
+                          <span className="flex items-center gap-1">
+                            <PlusIcon className="size-3" />
+                            New
+                          </span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormField>
 
-                <FormField label="Manager">
-                  <EmployeeSelect
-                    value={formData.managerID}
-                    placeholder="Select manager"
-                    excludeID={employee ? [employee._id] : []}
-                    onChange={(id) => handleInput("managerID", id)}
-                    className="min-w-36"
-                  />
-                </FormField>
-              </div>
-            </FormSection>
+                  <FormField label="Manager">
+                    <EmployeeSelect
+                      value={formData.managerID}
+                      placeholder="Select manager"
+                      excludeID={employee ? [employee._id] : []}
+                      onChange={(id) => handleInput("managerID", id)}
+                      className="min-w-36"
+                    />
+                  </FormField>
+                </div>
+              </FormSection>
+
+              <Workdays />
+            </div>
 
             {/* Organization chart */}
             <OrganizationChart

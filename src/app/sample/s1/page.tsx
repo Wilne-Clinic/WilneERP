@@ -15,6 +15,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { FormSection } from "@/components/common/form-section";
 import { TimePicker } from "@/components/common/time-picker";
+import { TimePicker2 } from "@/components/common/time-picker2";
 
 type DayOfWeek =
   | "Monday"
@@ -262,6 +263,9 @@ export default function WorkdaysSamplePage() {
           })}
         </div>
       </FormSection>
+      <TimePicker2
+        
+      />
     </main>
   );
 }

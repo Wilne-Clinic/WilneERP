@@ -16,6 +16,7 @@ export type DayOfWeek = "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursda
 export interface IFixedHours {
   type: "Fixed";
   start: string;
+  late: string;
   end: string;
 }
 

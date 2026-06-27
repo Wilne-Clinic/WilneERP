@@ -263,9 +263,13 @@ export default function WorkdaysSamplePage() {
           })}
         </div>
       </FormSection>
-      <TimePicker2
-        
-      />
+      <div className="mt-6 flex items-center gap-3">
+        <span className="text-sm text-muted-foreground">TimePicker2 demo</span>
+        <TimePicker2
+          value={days.Monday.start}
+          onChange={(v) => updateDay("Monday", { start: v })}
+        />
+      </div>
     </main>
   );
 }

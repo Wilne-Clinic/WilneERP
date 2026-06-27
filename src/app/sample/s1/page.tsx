@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ClockIcon, CopyIcon } from "lucide-react";
+import { CopyIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { FormSection } from "@/components/common/form-section";
+import { TimePicker, type HourCycle } from "@/components/common/time-picker";
 
 type DayOfWeek =
   | "Monday"
@@ -32,8 +33,8 @@ type DayDraft = {
   enabled: boolean;
   type: HoursType;
   start: string;
-  end: string;
   late: string;
+  end: string;
   hours: number;
 };
 
@@ -65,8 +66,8 @@ const defaultDay = (enabled: boolean): DayDraft => ({
   enabled,
   type: "Fixed",
   start: "09:00",
-  end: "18:00",
   late: "10:00",
+  end: "18:00",
   hours: 8,
 });
 
@@ -80,8 +81,13 @@ const initialDays = (): Record<DayOfWeek, DayDraft> =>
     {} as Record<DayOfWeek, DayDraft>,
   );
 
+const FieldLabel = ({ children }: { children: React.ReactNode }) => (
+  <span className="text-xs text-muted-foreground">{children}</span>
+);
+
 export default function WorkdaysSamplePage() {
   const [timezone, setTimezone] = useState("Asia/Bangkok");
+  const [hourCycle, setHourCycle] = useState<HourCycle>(24);
   const [days, setDays] = useState<Record<DayOfWeek, DayDraft>>(initialDays);
 
   const updateDay = (day: DayOfWeek, patch: Partial<DayDraft>) => {
@@ -104,26 +110,40 @@ export default function WorkdaysSamplePage() {
   return (
     <main className="mx-auto w-full max-w-3xl p-6">
       <FormSection title="Workdays">
-        {/* Timezone */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        {/* Timezone + clock format */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-medium text-foreground">Timezone</span>
             <span className="text-xs text-muted-foreground">
               Used to evaluate arrival and working hours.
             </span>
           </div>
-          <Select value={timezone} onValueChange={(v) => v && setTimezone(v)}>
-            <SelectTrigger className="min-w-48">
-              <SelectValue placeholder="Select timezone" />
-            </SelectTrigger>
-            <SelectContent>
-              {TIMEZONES.map((tz) => (
-                <SelectItem key={tz} value={tz}>
-                  {tz}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            <Select
+              value={String(hourCycle)}
+              onValueChange={(v) => v && setHourCycle(Number(v) as HourCycle)}
+            >
+              <SelectTrigger className="w-28" aria-label="Clock format">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="24">24-hour</SelectItem>
+                <SelectItem value="12">12-hour</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={timezone} onValueChange={(v) => v && setTimezone(v)}>
+              <SelectTrigger className="min-w-48">
+                <SelectValue placeholder="Select timezone" />
+              </SelectTrigger>
+              <SelectContent>
+                {TIMEZONES.map((tz) => (
+                  <SelectItem key={tz} value={tz}>
+                    {tz}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {/* Weekly schedule header */}
@@ -142,22 +162,23 @@ export default function WorkdaysSamplePage() {
           </Button>
         </div>
 
-        {/* Day rows */}
-        <div className="flex flex-col gap-1">
+        {/* Day rows — two lines: toggle/name on top, controls below */}
+        <div className="flex flex-col">
           {DAYS.map((day) => {
             const draft = days[day];
             return (
               <div
                 key={day}
-                className="flex flex-col gap-3 rounded-md px-1 py-3 sm:flex-row sm:items-center sm:gap-4"
+                className="flex flex-col gap-3 border-b border-border py-4 last:border-b-0"
               >
-                {/* Toggle + day name */}
-                <div className="flex w-32 shrink-0 items-center gap-3">
+                {/* Line 1: toggle + day name */}
+                <div className="flex items-center gap-3">
                   <Switch
                     checked={draft.enabled}
                     onCheckedChange={(checked) =>
                       updateDay(day, { enabled: checked })
                     }
+                    aria-label={`Toggle ${day}`}
                   />
                   <span
                     className={
@@ -170,16 +191,16 @@ export default function WorkdaysSamplePage() {
                   </span>
                 </div>
 
-                {/* Conditional controls */}
-                {draft.enabled ? (
-                  <div className="flex flex-1 flex-wrap items-center gap-3">
+                {/* Line 2: type select + type-specific controls */}
+                {draft.enabled && (
+                  <div className="flex flex-wrap items-center gap-3 pl-12">
                     <Select
                       value={draft.type}
                       onValueChange={(v) =>
                         v && updateDay(day, { type: v as HoursType })
                       }
                     >
-                      <SelectTrigger className="min-w-32">
+                      <SelectTrigger className="min-w-36" aria-label={`${day} hours type`}>
                         <SelectValue placeholder="Type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -192,25 +213,26 @@ export default function WorkdaysSamplePage() {
                     </Select>
 
                     {draft.type === "Fixed" && (
-                      <div className="flex items-center gap-2">
-                        <ClockIcon className="size-3.5 text-muted-foreground" />
-                        <Input
-                          type="time"
+                      <div className="flex flex-wrap items-center gap-2">
+                        <FieldLabel>Start</FieldLabel>
+                        <TimePicker
                           value={draft.start}
-                          onChange={(e) =>
-                            updateDay(day, { start: e.target.value })
-                          }
-                          className="w-28"
+                          onChange={(v) => updateDay(day, { start: v })}
+                          hourCycle={hourCycle}
                           aria-label={`${day} start time`}
                         />
-                        <span className="text-xs text-muted-foreground">to</span>
-                        <Input
-                          type="time"
+                        <FieldLabel>Latest</FieldLabel>
+                        <TimePicker
+                          value={draft.late}
+                          onChange={(v) => updateDay(day, { late: v })}
+                          hourCycle={hourCycle}
+                          aria-label={`${day} latest arrival`}
+                        />
+                        <FieldLabel>End</FieldLabel>
+                        <TimePicker
                           value={draft.end}
-                          onChange={(e) =>
-                            updateDay(day, { end: e.target.value })
-                          }
-                          className="w-28"
+                          onChange={(v) => updateDay(day, { end: v })}
+                          hourCycle={hourCycle}
                           aria-label={`${day} end time`}
                         />
                       </div>
@@ -218,33 +240,21 @@ export default function WorkdaysSamplePage() {
 
                     {draft.type === "Flexible" && (
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-muted-foreground">
-                          Start by
-                        </span>
-                        <Input
-                          type="time"
+                        <FieldLabel>Start by</FieldLabel>
+                        <TimePicker
                           value={draft.start}
-                          onChange={(e) =>
-                            updateDay(day, { start: e.target.value })
-                          }
-                          className="w-28"
+                          onChange={(v) => updateDay(day, { start: v })}
+                          hourCycle={hourCycle}
                           aria-label={`${day} earliest start`}
                         />
-                        <span className="text-xs text-muted-foreground">
-                          Latest
-                        </span>
-                        <Input
-                          type="time"
+                        <FieldLabel>Latest</FieldLabel>
+                        <TimePicker
                           value={draft.late}
-                          onChange={(e) =>
-                            updateDay(day, { late: e.target.value })
-                          }
-                          className="w-28"
+                          onChange={(v) => updateDay(day, { late: v })}
+                          hourCycle={hourCycle}
                           aria-label={`${day} latest arrival`}
                         />
-                        <span className="text-xs text-muted-foreground">
-                          Hours/day
-                        </span>
+                        <FieldLabel>Hours/day</FieldLabel>
                         <Input
                           type="number"
                           min={0}
@@ -265,10 +275,6 @@ export default function WorkdaysSamplePage() {
                       </span>
                     )}
                   </div>
-                ) : (
-                  <span className="flex-1 text-xs text-muted-foreground">
-                    Day off
-                  </span>
                 )}
               </div>
             );

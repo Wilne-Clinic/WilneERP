@@ -32,7 +32,7 @@ export interface IAsynchronousHours {
 
 export type WorkHours = IFixedHours | IFlexibleHours | IAsynchronousHours;
 
-export interface IOfficeSchedule {
+export interface IWorkdays {
   timezone: string;
   officeHours: Partial<Record<DayOfWeek, WorkHours>>;
 }
@@ -48,7 +48,7 @@ export interface IEmployeeProfile {
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
-  officeSchedule: IOfficeSchedule;
+  workdays: IWorkdays;
 
   compensation: {
     type: EmploymentType;

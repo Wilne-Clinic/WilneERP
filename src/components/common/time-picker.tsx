@@ -1,14 +1,14 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ClockIcon } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 export type TimePickerMode = "12Hr" | "24Hr";
@@ -22,7 +22,7 @@ type TimePickerProps = {
   mode?: TimePickerMode;
   /** Minute increment for the options list. Defaults to 5. */
   minuteStep?: number;
-  /** Show the leading clock icon. Defaults to true. */
+  /** Show the leading clock icon inside the trigger. Defaults to true. */
   showIcon?: boolean;
   disabled?: boolean;
   className?: string;
@@ -41,10 +41,58 @@ const parseValue = (value: string): { hour: number; minute: number } => {
   };
 };
 
+type ColumnProps = {
+  label: string;
+  options: { value: number | string; label: string }[];
+  selected: number | string;
+  onSelect: (value: number | string) => void;
+};
+
+/** A single scrollable column of selectable options inside the popover. */
+const Column = ({ label, options, selected, onSelect }: ColumnProps) => {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Scroll the selected option into view whenever it changes (incl. on open).
+  useEffect(() => {
+    const node = listRef.current?.querySelector<HTMLElement>(
+      "[data-selected='true']",
+    );
+    node?.scrollIntoView({ block: "nearest" });
+  }, [selected]);
+
+  return (
+    <div
+      ref={listRef}
+      role="listbox"
+      aria-label={label}
+      className="flex max-h-56 flex-1 flex-col gap-1 overflow-y-auto px-1"
+    >
+      {options.map((opt) => {
+        const isSelected = opt.value === selected;
+        return (
+          <Button
+            key={opt.value}
+            type="button"
+            variant={isSelected ? "default" : "ghost"}
+            size="sm"
+            data-selected={isSelected}
+            aria-selected={isSelected}
+            role="option"
+            className="justify-center font-medium tabular-nums"
+            onClick={() => onSelect(opt.value)}
+          >
+            {opt.label}
+          </Button>
+        );
+      })}
+    </div>
+  );
+};
+
 /**
- * Reusable time field built entirely from the shadcn Select component for
- * consistency with the rest of the UI. Renders hour / minute (and AM-PM in
- * 12-hour mode) dropdowns behind a leading clock icon, matching the v121 look.
+ * Reusable time field with a single input-like trigger that opens a popover of
+ * hour / minute (and AM-PM in 12-hour mode) columns, mirroring a native time
+ * control. Built from the shadcn Popover + Button components for consistency.
  * The stored value is always a 24-hour "HH:mm" string so it converts cleanly to
  * a time object, while `mode` only controls how it is displayed.
  */
@@ -65,100 +113,87 @@ export const TimePicker = ({
     onChange(`${pad(nextHour)}:${pad(nextMinute)}`);
   };
 
-  // Build the option lists.
-  const hourOptions = is12
-    ? Array.from({ length: 12 }, (_, i) => i + 1) // 1..12
-    : Array.from({ length: 24 }, (_, i) => i); // 0..23
+  // Build option lists.
+  const hourOptions = (
+    is12
+      ? Array.from({ length: 12 }, (_, i) => i + 1) // 1..12
+      : Array.from({ length: 24 }, (_, i) => i) // 0..23
+  ).map((h) => ({ value: h, label: is12 ? pad(h) : pad(h) }));
 
   const minuteValues = new Set<number>();
   for (let m = 0; m < 60; m += minuteStep) minuteValues.add(m);
   minuteValues.add(minute); // include off-step current value
-  const minuteOptions = Array.from(minuteValues).sort((a, b) => a - b);
+  const minuteOptions = Array.from(minuteValues)
+    .sort((a, b) => a - b)
+    .map((m) => ({ value: m, label: pad(m) }));
 
   const period: "AM" | "PM" = hour < 12 ? "AM" : "PM";
   const displayHour = is12 ? hour % 12 || 12 : hour;
 
-  const handleHour = (v: string | null) => {
-    if (v === null) return;
-    const h = Number.parseInt(v, 10);
-    if (Number.isNaN(h)) return;
+  const handleHour = (v: number | string) => {
+    const h = Number(v);
     if (!is12) return emit(h, minute);
     const base = h % 12; // 12 -> 0
     emit(period === "PM" ? base + 12 : base, minute);
   };
 
-  const handleMinute = (v: string | null) => {
-    if (v === null) return;
-    const m = Number.parseInt(v, 10);
-    if (!Number.isNaN(m)) emit(hour, m);
+  const handleMinute = (v: number | string) => {
+    emit(hour, Number(v));
   };
 
-  const handlePeriod = (v: string | null) => {
-    if (v === null) return;
+  const handlePeriod = (v: number | string) => {
     const base = hour % 12;
     emit(v === "PM" ? base + 12 : base, minute);
   };
 
+  // Formatted text shown in the trigger.
+  const displayText = is12
+    ? `${pad(displayHour)}:${pad(minute)} ${period}`
+    : `${pad(hour)}:${pad(minute)}`;
+
   return (
-    <div
-      className={cn("flex items-center gap-1.5", className)}
-      role="group"
-      aria-label={ariaLabel}
-    >
-      {showIcon && (
-        <ClockIcon className="size-3.5 shrink-0 text-muted-foreground" />
-      )}
-      <Select
-        value={is12 ? String(displayHour) : pad(hour)}
-        onValueChange={handleHour}
+    <Popover>
+      <PopoverTrigger
         disabled={disabled}
+        aria-label={ariaLabel}
+        className={cn(
+          "flex h-9 w-32 items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        )}
       >
-        <SelectTrigger className="w-14" aria-label="Hour">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {hourOptions.map((h) => (
-            <SelectItem key={h} value={is12 ? String(h) : pad(h)}>
-              {is12 ? h : pad(h)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
-      <span className="text-xs text-muted-foreground">:</span>
-
-      <Select
-        value={pad(minute)}
-        onValueChange={handleMinute}
-        disabled={disabled}
+        <span className="tabular-nums">{displayText}</span>
+        {showIcon && (
+          <ClockIcon className="size-3.5 shrink-0 text-muted-foreground" />
+        )}
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="w-auto flex-row gap-0 p-1.5"
       >
-        <SelectTrigger className="w-14" aria-label="Minute">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {minuteOptions.map((m) => (
-            <SelectItem key={m} value={pad(m)}>
-              {pad(m)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
-      {is12 && (
-        <Select
-          value={period}
-          onValueChange={handlePeriod}
-          disabled={disabled}
-        >
-          <SelectTrigger className="w-16" aria-label="AM or PM">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="AM">AM</SelectItem>
-            <SelectItem value="PM">PM</SelectItem>
-          </SelectContent>
-        </Select>
-      )}
-    </div>
+        <Column
+          label="Hour"
+          options={hourOptions}
+          selected={is12 ? displayHour : hour}
+          onSelect={handleHour}
+        />
+        <Column
+          label="Minute"
+          options={minuteOptions}
+          selected={minute}
+          onSelect={handleMinute}
+        />
+        {is12 && (
+          <Column
+            label="AM or PM"
+            options={[
+              { value: "AM", label: "AM" },
+              { value: "PM", label: "PM" },
+            ]}
+            selected={period}
+            onSelect={handlePeriod}
+          />
+        )}
+      </PopoverContent>
+    </Popover>
   );
 };

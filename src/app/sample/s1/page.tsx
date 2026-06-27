@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ClockIcon, CopyIcon } from "lucide-react";
+import { CopyIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { FormSection } from "@/components/common/form-section";
+import { TimePicker } from "@/components/common/time-picker";
 
 type DayOfWeek =
   | "Monday"
@@ -193,24 +194,16 @@ export default function WorkdaysSamplePage() {
 
                     {draft.type === "Fixed" && (
                       <div className="flex items-center gap-2">
-                        <ClockIcon className="size-3.5 text-muted-foreground" />
-                        <Input
-                          type="time"
+                        <TimePicker
                           value={draft.start}
-                          onChange={(e) =>
-                            updateDay(day, { start: e.target.value })
-                          }
-                          className="w-28"
+                          onChange={(v) => updateDay(day, { start: v })}
                           aria-label={`${day} start time`}
                         />
                         <span className="text-xs text-muted-foreground">to</span>
-                        <Input
-                          type="time"
+                        <TimePicker
                           value={draft.end}
-                          onChange={(e) =>
-                            updateDay(day, { end: e.target.value })
-                          }
-                          className="w-28"
+                          onChange={(v) => updateDay(day, { end: v })}
+                          showIcon={false}
                           aria-label={`${day} end time`}
                         />
                       </div>
@@ -221,25 +214,19 @@ export default function WorkdaysSamplePage() {
                         <span className="text-xs text-muted-foreground">
                           Start by
                         </span>
-                        <Input
-                          type="time"
+                        <TimePicker
                           value={draft.start}
-                          onChange={(e) =>
-                            updateDay(day, { start: e.target.value })
-                          }
-                          className="w-28"
+                          onChange={(v) => updateDay(day, { start: v })}
+                          showIcon={false}
                           aria-label={`${day} earliest start`}
                         />
                         <span className="text-xs text-muted-foreground">
                           Latest
                         </span>
-                        <Input
-                          type="time"
+                        <TimePicker
                           value={draft.late}
-                          onChange={(e) =>
-                            updateDay(day, { late: e.target.value })
-                          }
-                          className="w-28"
+                          onChange={(v) => updateDay(day, { late: v })}
+                          showIcon={false}
                           aria-label={`${day} latest arrival`}
                         />
                         <span className="text-xs text-muted-foreground">

@@ -10,11 +10,11 @@ type TimePickerProps = {
   value?: string;
   onChange?: (value: string) => void;
   mode?: "12HR" | "24HR";
-  /** Minute increment for the options list. Defaults to 1 (every minute). */
   minuteStep?: number;
   showIcon?: boolean;
   disabled?: boolean;
   className?: string;
+  "aria-label"?: string;
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -36,13 +36,9 @@ type ColumnProps = {
   onSelect: (value: number | string) => void;
 };
 
-/** A single scrollable column of options. Native overflow handles the
- *  right-side scrollbar — no external library needed. */
 const Column = ({ label, options, selected, onSelect }: ColumnProps) => {
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Bring the selected option into view whenever it changes. Deferred to the
-  // next frame so it runs after the popover content has laid out on open.
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       const node = listRef.current?.querySelector<HTMLElement>(
@@ -82,7 +78,7 @@ const Column = ({ label, options, selected, onSelect }: ColumnProps) => {
   );
 };
 
-export const TimePicker2 = ({
+export const TimePicker = ({
   value = "00:00",
   onChange,
   mode = "12HR",
@@ -90,6 +86,7 @@ export const TimePicker2 = ({
   showIcon = true,
   disabled,
   className,
+  "aria-label": ariaLabel,
 }: TimePickerProps) => {
   const { hour, minute } = parseValue(value);
   const is12 = mode === "12HR";
@@ -98,16 +95,15 @@ export const TimePicker2 = ({
     onChange?.(`${pad(nextHour)}:${pad(nextMinute)}`);
   };
 
-  // Option lists.
   const hourOptions = (
     is12
-      ? Array.from({ length: 12 }, (_, i) => i + 1) // 1..12
-      : Array.from({ length: 24 }, (_, i) => i) // 0..23
+      ? Array.from({ length: 12 }, (_, i) => i + 1)
+      : Array.from({ length: 24 }, (_, i) => i)
   ).map((h) => ({ value: h, label: pad(h) }));
 
   const minuteValues = new Set<number>();
   for (let m = 0; m < 60; m += Math.max(1, minuteStep)) minuteValues.add(m);
-  minuteValues.add(minute); // include off-step current value
+  minuteValues.add(minute);
   const minuteOptions = Array.from(minuteValues)
     .sort((a, b) => a - b)
     .map((m) => ({ value: m, label: pad(m) }));
@@ -118,7 +114,7 @@ export const TimePicker2 = ({
   const handleHour = (v: number | string) => {
     const h = Number(v);
     if (!is12) return emit(h, minute);
-    const base = h % 12; // 12 -> 0
+    const base = h % 12;
     emit(period === "PM" ? base + 12 : base, minute);
   };
 
@@ -143,6 +139,7 @@ export const TimePicker2 = ({
             size="sm"
             variant="outline"
             disabled={disabled}
+            aria-label={ariaLabel}
             className={cn(
               "flex items-center shrink-0 min-h-7 px-2 gap-1.5",
               className,

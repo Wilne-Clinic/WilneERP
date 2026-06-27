@@ -15,7 +15,6 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { FormSection } from "@/components/common/form-section";
 import { TimePicker } from "@/components/common/time-picker";
-import { TimePicker2 } from "@/components/common/time-picker2";
 
 type DayOfWeek =
   | "Monday"
@@ -263,13 +262,6 @@ export default function WorkdaysSamplePage() {
           })}
         </div>
       </FormSection>
-      <div className="mt-6 flex items-center gap-3">
-        <span className="text-sm text-muted-foreground">TimePicker2 demo</span>
-        <TimePicker2
-          value={days.Monday.start}
-          onChange={(v) => updateDay("Monday", { start: v })}
-        />
-      </div>
     </main>
   );
 }

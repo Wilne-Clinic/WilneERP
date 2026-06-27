@@ -1,26 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { PencilIcon } from "lucide-react";
+import { CoffeeIcon, PencilIcon, ZapIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { TimePicker } from "@/components/common/time-picker";
 import { cn } from "@/lib/utils";
@@ -55,6 +49,14 @@ const DAYS: DayOfWeek[] = [
   "Sunday",
 ];
 
+const WEEKDAYS: DayOfWeek[] = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+];
+
 const DAY_ABBR: Record<DayOfWeek, string> = {
   Monday: "MON",
   Tuesday: "TUE",
@@ -65,10 +67,10 @@ const DAY_ABBR: Record<DayOfWeek, string> = {
   Sunday: "SUN",
 };
 
-const HOURS_TYPES: { value: HoursType; label: string }[] = [
+const TYPE_OPTIONS: { value: HoursType; label: string }[] = [
   { value: "Fixed", label: "Fixed" },
   { value: "Flexible", label: "Flexible" },
-  { value: "Asynchronous", label: "Asynchronous (ROWE)" },
+  { value: "Asynchronous", label: "ROWE" },
 ];
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -95,6 +97,14 @@ const summarize = (d: DayDraft): string => {
   return `Flex – ${formatTime(d.start)} (${formatTime(d.late)}) [${formatHours(d.hours)} H]`;
 };
 
+// Short status shown in the day rail.
+const railStatus = (d: DayDraft): string => {
+  if (!d.enabled) return "Rest day";
+  if (d.type === "Asynchronous") return "ROWE";
+  if (d.type === "Fixed") return `${formatTime(d.start)}–${formatTime(d.end)}`;
+  return `Flex · ${formatHours(d.hours)}h`;
+};
+
 const initialDays = (): Record<DayOfWeek, DayDraft> => ({
   Monday: { enabled: true, type: "Fixed", start: "08:30", late: "09:00", end: "17:00", hours: 8 },
   Tuesday: { enabled: true, type: "Fixed", start: "08:30", late: "09:00", end: "17:00", hours: 8 },
@@ -105,14 +115,26 @@ const initialDays = (): Record<DayOfWeek, DayDraft> => ({
   Sunday: { enabled: false, type: "Fixed", start: "09:00", late: "10:00", end: "18:00", hours: 8 },
 });
 
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground">
+      {children}
+    </span>
+  );
+}
+
 export default function WorkdaysSummarySamplePage() {
   const [days, setDays] = useState<Record<DayOfWeek, DayDraft>>(initialDays);
   const [draft, setDraft] = useState<Record<DayOfWeek, DayDraft>>(initialDays);
   const [open, setOpen] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<DayOfWeek>("Monday");
 
   const handleOpenChange = (next: boolean) => {
     // Seed the draft from committed state each time the dialog opens.
-    if (next) setDraft(days);
+    if (next) {
+      setDraft(days);
+      setSelectedDay("Monday");
+    }
     setOpen(next);
   };
 
@@ -120,10 +142,23 @@ export default function WorkdaysSummarySamplePage() {
     setDraft((prev) => ({ ...prev, [day]: { ...prev[day], ...patch } }));
   };
 
+  const applyToWeekdays = () => {
+    const source = draft[selectedDay];
+    setDraft((prev) => {
+      const next = { ...prev };
+      for (const day of WEEKDAYS) {
+        next[day] = { ...source };
+      }
+      return next;
+    });
+  };
+
   const handleSave = () => {
     setDays(draft);
     setOpen(false);
   };
+
+  const current = draft[selectedDay];
 
   return (
     <main className="flex justify-center p-6">
@@ -166,20 +201,52 @@ export default function WorkdaysSummarySamplePage() {
             </dl>
           </DialogTrigger>
 
-          <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+          <DialogContent className="sm:max-w-2xl">
             <DialogHeader>
               <DialogTitle>Edit Workdays</DialogTitle>
+              <DialogDescription>
+                Pick a day on the left, then set how its hours are tracked.
+              </DialogDescription>
             </DialogHeader>
 
-            <div className="flex flex-col gap-1">
-              {DAYS.map((day) => {
-                const d = draft[day];
-                return (
-                  <div
-                    key={day}
-                    className="flex flex-col gap-2 rounded-md px-1 py-2"
-                  >
-                    <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
+              {/* Day rail */}
+              <div className="flex shrink-0 flex-col gap-0.5 sm:w-48">
+                {DAYS.map((day) => {
+                  const d = draft[day];
+                  const active = day === selectedDay;
+                  return (
+                    <div
+                      key={day}
+                      className={cn(
+                        "flex items-center gap-1 rounded-md pr-2 transition-colors",
+                        active ? "bg-accent" : "hover:bg-accent/50",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDay(day)}
+                        className="flex flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                      >
+                        <span
+                          className={cn(
+                            "w-9 shrink-0 text-xs font-semibold",
+                            active ? "text-accent-foreground" : "text-foreground",
+                          )}
+                        >
+                          {DAY_ABBR[day]}
+                        </span>
+                        <span
+                          className={cn(
+                            "truncate text-[0.7rem] tabular-nums",
+                            d.enabled
+                              ? "text-muted-foreground"
+                              : "text-muted-foreground/60",
+                          )}
+                        >
+                          {railStatus(d)}
+                        </span>
+                      </button>
                       <Switch
                         checked={d.enabled}
                         onCheckedChange={(checked) =>
@@ -187,108 +254,151 @@ export default function WorkdaysSummarySamplePage() {
                         }
                         aria-label={`${day} working day`}
                       />
-                      <span
-                        className={cn(
-                          "w-10 text-sm font-medium",
-                          d.enabled ? "text-foreground" : "text-muted-foreground",
-                        )}
-                      >
-                        {DAY_ABBR[day]}
-                      </span>
+                    </div>
+                  );
+                })}
+              </div>
 
-                      {d.enabled ? (
-                        <Select
-                          value={d.type}
-                          onValueChange={(v) =>
-                            v && updateDraft(day, { type: v as HoursType })
-                          }
-                        >
-                          <SelectTrigger className="min-w-44">
-                            <SelectValue placeholder="Type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {HOURS_TYPES.map((t) => (
-                              <SelectItem key={t.value} value={t.value}>
-                                {t.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">
-                          Rest day
-                        </span>
-                      )}
+              {/* Detail panel */}
+              <div className="min-h-56 flex-1 rounded-lg border border-border bg-card p-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-heading text-sm font-medium text-foreground">
+                    {selectedDay}
+                  </h3>
+                  {current.enabled && selectedDay !== "Saturday" && selectedDay !== "Sunday" && (
+                    <Button variant="ghost" size="sm" onClick={applyToWeekdays}>
+                      Apply to Mon–Fri
+                    </Button>
+                  )}
+                </div>
+
+                {!current.enabled ? (
+                  <div className="mt-4 flex flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border py-10 text-center">
+                    <CoffeeIcon className="size-6 text-muted-foreground" />
+                    <p className="text-xs text-muted-foreground">
+                      {selectedDay} is a rest day.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => updateDraft(selectedDay, { enabled: true })}
+                    >
+                      Set as working day
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="mt-4 flex flex-col gap-4">
+                    {/* Segmented type control */}
+                    <div className="flex flex-col gap-1.5">
+                      <FieldLabel>Tracking</FieldLabel>
+                      <div className="inline-flex rounded-md border border-border bg-muted/50 p-0.5">
+                        {TYPE_OPTIONS.map((t) => {
+                          const selected = current.type === t.value;
+                          return (
+                            <button
+                              key={t.value}
+                              type="button"
+                              onClick={() =>
+                                updateDraft(selectedDay, { type: t.value })
+                              }
+                              className={cn(
+                                "rounded px-3 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                                selected
+                                  ? "bg-background text-foreground shadow-xs"
+                                  : "text-muted-foreground hover:text-foreground",
+                              )}
+                            >
+                              {t.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
-                    {d.enabled && d.type === "Fixed" && (
-                      <div className="flex flex-wrap items-center gap-2 pl-[3.25rem]">
-                        <TimePicker
-                          value={d.start}
-                          onChange={(v) => updateDraft(day, { start: v })}
-                          aria-label={`${day} start time`}
-                        />
-                        <span className="text-xs text-muted-foreground">late</span>
-                        <TimePicker
-                          value={d.late}
-                          onChange={(v) => updateDraft(day, { late: v })}
-                          showIcon={false}
-                          aria-label={`${day} latest arrival`}
-                        />
-                        <span className="text-xs text-muted-foreground">to</span>
-                        <TimePicker
-                          value={d.end}
-                          onChange={(v) => updateDraft(day, { end: v })}
-                          showIcon={false}
-                          aria-label={`${day} end time`}
-                        />
+                    {current.type === "Fixed" && (
+                      <div className="flex flex-wrap gap-4">
+                        <div className="flex flex-col gap-1.5">
+                          <FieldLabel>Start</FieldLabel>
+                          <TimePicker
+                            value={current.start}
+                            onChange={(v) => updateDraft(selectedDay, { start: v })}
+                            aria-label={`${selectedDay} start time`}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <FieldLabel>Latest arrival</FieldLabel>
+                          <TimePicker
+                            value={current.late}
+                            onChange={(v) => updateDraft(selectedDay, { late: v })}
+                            aria-label={`${selectedDay} latest arrival`}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <FieldLabel>End</FieldLabel>
+                          <TimePicker
+                            value={current.end}
+                            onChange={(v) => updateDraft(selectedDay, { end: v })}
+                            aria-label={`${selectedDay} end time`}
+                          />
+                        </div>
                       </div>
                     )}
 
-                    {d.enabled && d.type === "Flexible" && (
-                      <div className="flex flex-wrap items-center gap-2 pl-[3.25rem]">
-                        <span className="text-xs text-muted-foreground">
-                          Start by
-                        </span>
-                        <TimePicker
-                          value={d.start}
-                          onChange={(v) => updateDraft(day, { start: v })}
-                          showIcon={false}
-                          aria-label={`${day} earliest start`}
-                        />
-                        <span className="text-xs text-muted-foreground">
-                          Latest
-                        </span>
-                        <TimePicker
-                          value={d.late}
-                          onChange={(v) => updateDraft(day, { late: v })}
-                          showIcon={false}
-                          aria-label={`${day} latest arrival`}
-                        />
-                        <span className="text-xs text-muted-foreground">Hours</span>
-                        <Input
-                          type="number"
-                          min={0}
-                          max={24}
-                          step={0.5}
-                          value={d.hours}
-                          onChange={(e) =>
-                            updateDraft(day, { hours: Number(e.target.value) })
-                          }
-                          className="w-20"
-                          aria-label={`${day} required hours`}
-                        />
+                    {current.type === "Flexible" && (
+                      <div className="flex flex-wrap gap-4">
+                        <div className="flex flex-col gap-1.5">
+                          <FieldLabel>Earliest start</FieldLabel>
+                          <TimePicker
+                            value={current.start}
+                            onChange={(v) => updateDraft(selectedDay, { start: v })}
+                            aria-label={`${selectedDay} earliest start`}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <FieldLabel>Latest arrival</FieldLabel>
+                          <TimePicker
+                            value={current.late}
+                            onChange={(v) => updateDraft(selectedDay, { late: v })}
+                            aria-label={`${selectedDay} latest arrival`}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <FieldLabel>Required hours</FieldLabel>
+                          <div className="flex items-center gap-1.5">
+                            <Input
+                              type="number"
+                              min={0}
+                              max={24}
+                              step={0.5}
+                              value={current.hours}
+                              onChange={(e) =>
+                                updateDraft(selectedDay, {
+                                  hours: Number(e.target.value),
+                                })
+                              }
+                              className="w-20"
+                              aria-label={`${selectedDay} required hours`}
+                            />
+                            <span className="text-xs text-muted-foreground">
+                              h / day
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     )}
 
-                    {d.enabled && d.type === "Asynchronous" && (
-                      <span className="pl-[3.25rem] text-xs text-muted-foreground">
-                        No fixed hours — counts as a working day (ROWE).
-                      </span>
+                    {current.type === "Asynchronous" && (
+                      <div className="flex items-start gap-3 rounded-md border border-border bg-muted/40 p-3">
+                        <ZapIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                        <p className="text-xs text-muted-foreground">
+                          Results-Only Work Environment — counts as a working day
+                          with no fixed start or end time.
+                        </p>
+                      </div>
                     )}
                   </div>
-                );
-              })}
+                )}
+              </div>
             </div>
 
             <DialogFooter>

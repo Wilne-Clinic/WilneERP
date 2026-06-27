@@ -49,14 +49,6 @@ const DAYS: DayOfWeek[] = [
   "Sunday",
 ];
 
-const WEEKDAYS: DayOfWeek[] = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-];
-
 const DAY_ABBR: Record<DayOfWeek, string> = {
   Monday: "MON",
   Tuesday: "TUE",
@@ -142,16 +134,21 @@ export default function WorkdaysSummarySamplePage() {
     setDraft((prev) => ({ ...prev, [day]: { ...prev[day], ...patch } }));
   };
 
-  const applyToWeekdays = () => {
+  // Copy the selected day's setup to every other enabled day (rest days untouched).
+  const applyToEnabledDays = () => {
     const source = draft[selectedDay];
     setDraft((prev) => {
       const next = { ...prev };
-      for (const day of WEEKDAYS) {
-        next[day] = { ...source };
+      for (const day of DAYS) {
+        if (prev[day].enabled) {
+          next[day] = { ...source, enabled: true };
+        }
       }
       return next;
     });
   };
+
+  const enabledDayCount = DAYS.filter((d) => draft[d].enabled).length;
 
   const handleSave = () => {
     setDays(draft);
@@ -265,9 +262,9 @@ export default function WorkdaysSummarySamplePage() {
                   <h3 className="font-heading text-sm font-medium text-foreground">
                     {selectedDay}
                   </h3>
-                  {current.enabled && selectedDay !== "Saturday" && selectedDay !== "Sunday" && (
-                    <Button variant="ghost" size="sm" onClick={applyToWeekdays}>
-                      Apply to Mon–Fri
+                  {current.enabled && enabledDayCount > 1 && (
+                    <Button variant="ghost" size="sm" onClick={applyToEnabledDays}>
+                      Apply to all working days
                     </Button>
                   )}
                 </div>

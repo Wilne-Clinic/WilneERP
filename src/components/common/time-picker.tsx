@@ -10,15 +10,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export type TimePickerMode = "12Hr" | "24Hr";
+export type HourCycle = 12 | 24;
 
 type TimePickerProps = {
   /** 24-hour value in "HH:mm" format (e.g. "09:00", "18:30"). */
   value: string;
   /** Receives a 24-hour "HH:mm" string regardless of display format. */
   onChange: (value: string) => void;
-  /** Display as a 12- or 24-hour clock. Defaults to "24Hr". The stored value stays 24-hour. */
-  mode?: TimePickerMode;
+  /** Display as 12- or 24-hour clock. Defaults to 24. The stored value stays 24-hour. */
+  hourCycle?: HourCycle;
   /** Minute increment for the options list. Defaults to 5. */
   minuteStep?: number;
   disabled?: boolean;
@@ -40,13 +40,13 @@ const parseValue = (value: string) => {
 export const TimePicker = ({
   value,
   onChange,
-  mode = "24Hr",
+  hourCycle = 24,
   minuteStep = 5,
   disabled,
   "aria-label": ariaLabel,
 }: TimePickerProps) => {
   const { hour, minute } = parseValue(value);
-  const is12 = mode === "12Hr";
+  const is12 = hourCycle === 12;
   const period = hour < 12 ? "AM" : "PM";
 
   const hourOptions = useMemo(

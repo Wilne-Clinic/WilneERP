@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { FormSection } from "@/components/common/form-section";
-import { TimePicker, type TimePickerMode } from "@/components/common/time-picker";
+import { TimePicker, type HourCycle } from "@/components/common/time-picker";
 
 type DayOfWeek =
   | "Monday"
@@ -87,7 +87,7 @@ const FieldLabel = ({ children }: { children: React.ReactNode }) => (
 
 export default function WorkdaysSamplePage() {
   const [timezone, setTimezone] = useState("Asia/Bangkok");
-  const [mode, setMode] = useState<TimePickerMode>("24Hr");
+  const [hourCycle, setHourCycle] = useState<HourCycle>(24);
   const [days, setDays] = useState<Record<DayOfWeek, DayDraft>>(initialDays);
 
   const updateDay = (day: DayOfWeek, patch: Partial<DayDraft>) => {
@@ -120,15 +120,15 @@ export default function WorkdaysSamplePage() {
           </div>
           <div className="flex items-center gap-2">
             <Select
-              value={mode}
-              onValueChange={(v) => v && setMode(v as TimePickerMode)}
+              value={String(hourCycle)}
+              onValueChange={(v) => v && setHourCycle(Number(v) as HourCycle)}
             >
               <SelectTrigger className="w-28" aria-label="Clock format">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="24Hr">24-hour</SelectItem>
-                <SelectItem value="12Hr">12-hour</SelectItem>
+                <SelectItem value="24">24-hour</SelectItem>
+                <SelectItem value="12">12-hour</SelectItem>
               </SelectContent>
             </Select>
             <Select value={timezone} onValueChange={(v) => v && setTimezone(v)}>
@@ -218,21 +218,21 @@ export default function WorkdaysSamplePage() {
                         <TimePicker
                           value={draft.start}
                           onChange={(v) => updateDay(day, { start: v })}
-                          mode={mode}
+                          hourCycle={hourCycle}
                           aria-label={`${day} start time`}
                         />
                         <FieldLabel>Latest</FieldLabel>
                         <TimePicker
                           value={draft.late}
                           onChange={(v) => updateDay(day, { late: v })}
-                          mode={mode}
+                          hourCycle={hourCycle}
                           aria-label={`${day} latest arrival`}
                         />
                         <FieldLabel>End</FieldLabel>
                         <TimePicker
                           value={draft.end}
                           onChange={(v) => updateDay(day, { end: v })}
-                          mode={mode}
+                          hourCycle={hourCycle}
                           aria-label={`${day} end time`}
                         />
                       </div>
@@ -244,14 +244,14 @@ export default function WorkdaysSamplePage() {
                         <TimePicker
                           value={draft.start}
                           onChange={(v) => updateDay(day, { start: v })}
-                          mode={mode}
+                          hourCycle={hourCycle}
                           aria-label={`${day} earliest start`}
                         />
                         <FieldLabel>Latest</FieldLabel>
                         <TimePicker
                           value={draft.late}
                           onChange={(v) => updateDay(day, { late: v })}
-                          mode={mode}
+                          hourCycle={hourCycle}
                           aria-label={`${day} latest arrival`}
                         />
                         <FieldLabel>Hours/day</FieldLabel>

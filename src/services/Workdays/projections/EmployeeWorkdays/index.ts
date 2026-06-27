@@ -1,0 +1,1 @@
+export { AttendanceTimedInProjection } from "./AttendanceTimedIn";

@@ -11,6 +11,32 @@ export type PayCyclesType = typeof PAY_CYCLES[number];
 export const EMPLOYMENT_TYPES = ["FullTime", "Contract", "Internship"] as const;
 export type EmploymentType = typeof EMPLOYMENT_TYPES[number];
 
+export type DayOfWeek = "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
+
+export interface IFixedHours {
+  type: "Fixed";
+  start: string;
+  end: string;
+}
+
+export interface IFlexibleHours {
+  type: "Flexible";
+  start: string;
+  late: string;
+  hours: number;
+}
+
+export interface IAsynchronousHours {
+  type: "Asynchronous";
+}
+
+export type WorkHours = IFixedHours | IFlexibleHours | IAsynchronousHours;
+
+export interface IOfficeSchedule {
+  timezone: string;
+  officeHours: Partial<Record<DayOfWeek, WorkHours>>;
+}
+
 export interface IEmployeeProfile {
   _id: string;
 
@@ -22,6 +48,7 @@ export interface IEmployeeProfile {
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
+  officeSchedule: IOfficeSchedule;
 
   compensation: {
     type: EmploymentType;

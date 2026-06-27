@@ -62,6 +62,7 @@ export const authenticateAction = async (
 
       await service.dispatch(session);
 
+      /// I need to fix this.
       const SessionStore = await connectStateStore(StateType);
 
       let isProjected = false;

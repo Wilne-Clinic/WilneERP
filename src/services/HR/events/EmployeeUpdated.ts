@@ -14,7 +14,7 @@ export interface IEmployeeUpdatedEvent extends IEvent<{
   departmentID: string | null;
   managerID: string | null;
   timezone: string;
-  officeHours: Partial<Record<DayOfWeek, WorkingHours>> | null;
+  officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
 
   compensation: ICompensation | null;
 

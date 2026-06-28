@@ -28,7 +28,7 @@ export type CreateEmployeeParams = {
   departmentID?: string;
   managerID?: string;
   timezone: string;
-  officeHours?: Partial<Record<DayOfWeek, WorkingHours>> | null;
+  officeHours?: Partial<Record<DayOfWeek, WorkingHours>>;
 
   // Compensation (nested: contract details + leave entitlements)
   compensation?: ICompensation;
@@ -90,7 +90,7 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
       departmentID: departmentID ?? null,
       managerID: managerID ?? null,
       timezone,
-      officeHours: officeHours ?? null,
+      officeHours: officeHours ?? {},
       compensation: compensation ?? null,
       firstname: firstname ?? null,
       lastname: lastname ?? null,

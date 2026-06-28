@@ -75,7 +75,7 @@ export interface IEmployeeFormData {
   sickLeaveAllowance: string;
   restdays: string;
   timezone: string;
-  officeHours: Partial<Record<DayOfWeek, WorkingHours>> | null;
+  officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
   firstname: string;
   lastname: string;
   birthdate: Date | undefined;
@@ -113,7 +113,7 @@ export const buildInitialData = (
   sickLeaveAllowance: employee?.compensation ? String(employee.compensation.leaves.sickLeaveAllowance) : "",
   restdays: employee?.compensation ? String(employee.compensation.leaves.restdays) : "",
   timezone: employee?.timezone ?? DEFAULT_TIMEZONE,
-  officeHours: employee?.officeHours ?? null,
+  officeHours: employee?.officeHours ?? {},
   firstname: personal?.firstname ?? "",
   lastname: personal?.lastname ?? "",
   birthdate: personal?.birthdate ? new Date(personal.birthdate) : undefined,

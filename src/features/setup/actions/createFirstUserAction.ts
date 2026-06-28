@@ -47,7 +47,7 @@ export const createFirstUserAction = async (
         personalEmail: null,
         personalMobile: null,
         timezone: DEFAULT_TIMEZONE,
-        officeHours: null,
+        officeHours: {},
         status: "Active",
       },
       _version: 0,

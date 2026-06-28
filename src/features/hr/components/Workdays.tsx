@@ -17,19 +17,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { TimePicker } from "@/components/common/time-picker";
+import { DEFAULT_TIMEZONE, TimezoneSelect } from "@/components/common/timezone-select";
 import { cn } from "@/lib/utils";
+import type {
+  DayOfWeek,
+  WorkingHours,
+} from "@/services/HR/projections/EmployeeProfiles/schema";
 
-type DayOfWeek =
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday"
-  | "Sunday";
+type OfficeHours = Partial<Record<DayOfWeek, WorkingHours>> | null;
 
-type HoursType = "Fixed" | "Flexible" | "Asynchronous";
+type HoursType = WorkingHours["type"]; // "Fixed" | "Flexible" | "ROWE"
 
+// Editing-friendly representation that keeps every field around even when the
+// current type doesn't use it, so toggling between types is lossless.
 type DayDraft = {
   enabled: boolean;
   type: HoursType;
@@ -62,8 +62,17 @@ const DAY_ABBR: Record<DayOfWeek, string> = {
 const TYPE_OPTIONS: { value: HoursType; label: string }[] = [
   { value: "Fixed", label: "Fixed" },
   { value: "Flexible", label: "Flexible" },
-  { value: "Asynchronous", label: "ROWE" },
+  { value: "ROWE", label: "ROWE" },
 ];
+
+// Defaults applied when a rest day is switched on for the first time.
+const DEFAULT_WORKING_DRAFT: Omit<DayDraft, "enabled"> = {
+  type: "Fixed",
+  start: "09:00",
+  late: "09:30",
+  end: "18:00",
+  hours: 8,
+};
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -82,7 +91,7 @@ const formatHours = (n: number) => {
 
 const summarize = (d: DayDraft): string => {
   if (!d.enabled) return "Rest day";
-  if (d.type === "Asynchronous") return "Rowe";
+  if (d.type === "ROWE") return "Rowe";
   if (d.type === "Fixed") {
     return `Fixed – ${formatTime(d.start)} (${formatTime(d.late)}) – ${formatTime(d.end)}`;
   }
@@ -92,20 +101,63 @@ const summarize = (d: DayDraft): string => {
 // Short status shown in the day rail.
 const railStatus = (d: DayDraft): string => {
   if (!d.enabled) return "Rest day";
-  if (d.type === "Asynchronous") return "ROWE";
+  if (d.type === "ROWE") return "ROWE";
   if (d.type === "Fixed") return `${formatTime(d.start)}–${formatTime(d.end)}`;
   return `Flex · ${formatHours(d.hours)}h`;
 };
 
-const initialDays = (): Record<DayOfWeek, DayDraft> => ({
-  Monday: { enabled: true, type: "Fixed", start: "08:30", late: "09:00", end: "17:00", hours: 8 },
-  Tuesday: { enabled: true, type: "Fixed", start: "08:30", late: "09:00", end: "17:00", hours: 8 },
-  Wednesday: { enabled: true, type: "Fixed", start: "08:30", late: "09:00", end: "17:00", hours: 8 },
-  Thursday: { enabled: true, type: "Fixed", start: "08:30", late: "09:00", end: "17:00", hours: 8 },
-  Friday: { enabled: true, type: "Flexible", start: "08:30", late: "10:00", end: "17:00", hours: 9.5 },
-  Saturday: { enabled: false, type: "Asynchronous", start: "09:00", late: "10:00", end: "18:00", hours: 8 },
-  Sunday: { enabled: false, type: "Fixed", start: "09:00", late: "10:00", end: "18:00", hours: 8 },
-});
+// officeHours (schema) -> per-day editing drafts. Absent day = rest day.
+const fromOfficeHours = (officeHours: OfficeHours): Record<DayOfWeek, DayDraft> => {
+  const result = {} as Record<DayOfWeek, DayDraft>;
+  for (const day of DAYS) {
+    const wh = officeHours?.[day];
+    if (!wh) {
+      result[day] = { enabled: false, ...DEFAULT_WORKING_DRAFT };
+      continue;
+    }
+    if (wh.type === "Fixed") {
+      result[day] = {
+        enabled: true,
+        type: "Fixed",
+        start: wh.start,
+        late: wh.late,
+        end: wh.end,
+        hours: DEFAULT_WORKING_DRAFT.hours,
+      };
+    } else if (wh.type === "Flexible") {
+      result[day] = {
+        enabled: true,
+        type: "Flexible",
+        start: wh.start,
+        late: wh.late,
+        end: DEFAULT_WORKING_DRAFT.end,
+        hours: wh.hours,
+      };
+    } else {
+      result[day] = { enabled: true, ...DEFAULT_WORKING_DRAFT, type: "ROWE" };
+    }
+  }
+  return result;
+};
+
+// per-day editing drafts -> officeHours (schema). Rest days are omitted.
+const toOfficeHours = (
+  drafts: Record<DayOfWeek, DayDraft>,
+): Partial<Record<DayOfWeek, WorkingHours>> => {
+  const result: Partial<Record<DayOfWeek, WorkingHours>> = {};
+  for (const day of DAYS) {
+    const d = drafts[day];
+    if (!d.enabled) continue;
+    if (d.type === "Fixed") {
+      result[day] = { type: "Fixed", start: d.start, late: d.late, end: d.end };
+    } else if (d.type === "Flexible") {
+      result[day] = { type: "Flexible", start: d.start, late: d.late, hours: d.hours };
+    } else {
+      result[day] = { type: "ROWE" };
+    }
+  }
+  return result;
+};
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -116,19 +168,32 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 }
 
 interface IWorkdaysProps {
+  officeHours: OfficeHours;
+  timezone: string;
+  onChange: (next: {
+    officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
+    timezone: string;
+  }) => void;
   className?: string;
 }
 
-export const Workdays = ({ className }: IWorkdaysProps) => {
-  const [days, setDays] = useState<Record<DayOfWeek, DayDraft>>(initialDays);
-  const [draft, setDraft] = useState<Record<DayOfWeek, DayDraft>>(initialDays);
+export const Workdays = ({
+  officeHours,
+  timezone,
+  onChange,
+  className,
+}: IWorkdaysProps) => {
+  const committed = fromOfficeHours(officeHours);
+  const [draft, setDraft] = useState<Record<DayOfWeek, DayDraft>>(committed);
+  const [draftTimezone, setDraftTimezone] = useState<string>(timezone || DEFAULT_TIMEZONE);
   const [open, setOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>("Monday");
 
   const handleOpenChange = (next: boolean) => {
-    // Seed the draft from committed state each time the dialog opens.
+    // Seed the draft from committed props each time the dialog opens.
     if (next) {
-      setDraft(days);
+      setDraft(fromOfficeHours(officeHours));
+      setDraftTimezone(timezone || DEFAULT_TIMEZONE);
       setSelectedDay("Monday");
     }
     setOpen(next);
@@ -155,7 +220,7 @@ export const Workdays = ({ className }: IWorkdaysProps) => {
   const enabledDayCount = DAYS.filter((d) => draft[d].enabled).length;
 
   const handleSave = () => {
-    setDays(draft);
+    onChange({ officeHours: toOfficeHours(draft), timezone: draftTimezone });
     setOpen(false);
   };
 
@@ -193,7 +258,7 @@ export const Workdays = ({ className }: IWorkdaysProps) => {
         >
           <dl className="flex flex-col gap-1.5 p-1">
             {DAYS.map((day) => {
-              const d = days[day];
+              const d = committed[day];
               return (
                 <div key={day} className="flex items-baseline gap-3 text-sm">
                   <dt className="w-10 shrink-0 font-medium text-muted-foreground">
@@ -221,6 +286,21 @@ export const Workdays = ({ className }: IWorkdaysProps) => {
             Pick a day on the left, then set how its hours are tracked.
           </DialogDescription>
         </DialogHeader>
+
+        {/* Timezone */}
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-0.5">
+            <FieldLabel>Timezone</FieldLabel>
+            <span className="text-xs text-muted-foreground">
+              Used to evaluate arrival and working hours.
+            </span>
+          </div>
+          <TimezoneSelect
+            value={draftTimezone}
+            onChange={setDraftTimezone}
+            className="sm:w-56"
+          />
+        </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
           {/* Day rail */}
@@ -400,7 +480,7 @@ export const Workdays = ({ className }: IWorkdaysProps) => {
                   </div>
                 )}
 
-                {current.type === "Asynchronous" && (
+                {current.type === "ROWE" && (
                   <div className="flex items-start gap-3 rounded-md border border-border bg-muted/40 p-3">
                     <ZapIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                     <p className="text-xs text-muted-foreground">

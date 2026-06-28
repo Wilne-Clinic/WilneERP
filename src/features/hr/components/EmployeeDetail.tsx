@@ -32,6 +32,9 @@ import {
   EmploymentType,
   EMPLOYMENT_TYPES,
   IEmployeeProfile,
+  DayOfWeek,
+  WorkingHours,
+  DEFAULT_TIMEZONE,
 } from "@/services/HR/projections/EmployeeProfiles/schema";
 import {
   GenderType,
@@ -70,6 +73,9 @@ export interface IEmployeeFormData {
   contractEnd: Date | undefined;
   annualLeaveAllowance: string;
   sickLeaveAllowance: string;
+  restdays: string;
+  timezone: string;
+  officeHours: Partial<Record<DayOfWeek, WorkingHours>> | null;
   firstname: string;
   lastname: string;
   birthdate: Date | undefined;
@@ -98,13 +104,16 @@ export const buildInitialData = (
   position: employee?.position ?? "",
   departmentID: employee?.departmentID ?? "",
   managerID: employee?.managerID ?? "",
-  employmentType: employee?.compensation?.type ?? "",
-  rate: employee?.compensation ? String(employee.compensation.rate) : "",
-  cycle: employee?.compensation?.cycle ?? "",
-  contractStart: employee?.compensation?.contractStart ? new Date(employee.compensation.contractStart) : undefined,
-  contractEnd: employee?.compensation?.contractEnd ? new Date(employee.compensation.contractEnd) : undefined,
-  annualLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.annualLeaveAllowance) : "",
-  sickLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.sickLeaveAllowance) : "",
+  employmentType: employee?.compensation?.contact.type ?? "",
+  rate: employee?.compensation ? String(employee.compensation.contact.rate) : "",
+  cycle: employee?.compensation?.contact.cycle ?? "",
+  contractStart: employee?.compensation?.contact.start ? new Date(employee.compensation.contact.start) : undefined,
+  contractEnd: employee?.compensation?.contact.end ? new Date(employee.compensation.contact.end) : undefined,
+  annualLeaveAllowance: employee?.compensation ? String(employee.compensation.leaves.annualLeaveAllowance) : "",
+  sickLeaveAllowance: employee?.compensation ? String(employee.compensation.leaves.sickLeaveAllowance) : "",
+  restdays: employee?.compensation ? String(employee.compensation.leaves.restdays) : "",
+  timezone: employee?.timezone ?? DEFAULT_TIMEZONE,
+  officeHours: employee?.officeHours ?? null,
   firstname: personal?.firstname ?? "",
   lastname: personal?.lastname ?? "",
   birthdate: personal?.birthdate ? new Date(personal.birthdate) : undefined,
@@ -124,6 +133,17 @@ export const buildInitialData = (
 
 export type SerializedEmployeeData = Record<keyof IEmployeeFormData, string | number>;
 
+// Deterministic JSON with recursively sorted keys, so object fields (officeHours)
+// compare equal regardless of key insertion order during dirty-checking.
+const stableStringify = (value: unknown): string => {
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "";
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  const entries = Object.keys(value as Record<string, unknown>)
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${stableStringify((value as Record<string, unknown>)[k])}`);
+  return `{${entries.join(",")}}`;
+};
+
 export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData => {
   const serialized = {} as SerializedEmployeeData;
 
@@ -133,6 +153,8 @@ export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmploy
 
     if (value instanceof Date) {
       serialized[field] = toUTCDateString(value);
+    } else if (value !== null && typeof value === "object") {
+      serialized[field] = stableStringify(value);
     } else {
       serialized[field] = value ?? "";
     }
@@ -174,6 +196,18 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
     onChanged?.();
   };
 
+  const handleWorkdaysChange = (next: {
+    officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
+    timezone: string;
+  }) => {
+    setFormData((prev) => ({
+      ...prev,
+      officeHours: next.officeHours,
+      timezone: next.timezone,
+    }));
+    onChanged?.();
+  };
+
   const validate = (): boolean => {
     const invalid = new Set<string>();
     if (!formData.name.trim()) invalid.add("name");
@@ -200,6 +234,11 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
         : undefined;
 
     const rate = Number(formData.rate);
+    const annual = Number(formData.annualLeaveAllowance);
+    const sick = Number(formData.sickLeaveAllowance);
+    const restdays = Number(formData.restdays);
+
+    // Compensation now nests contract details and leave entitlements together.
     const compensation =
       formData.rate.trim() &&
         !Number.isNaN(rate) &&
@@ -207,21 +246,18 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
         formData.employmentType &&
         formData.contractStart
         ? {
-          type: formData.employmentType as EmploymentType,
-          rate,
-          cycle: formData.cycle as PayCyclesType,
-          contractStart: transformToUTCDate(formData.contractStart),
-          contractEnd: formData.contractEnd ? transformToUTCDate(formData.contractEnd) : undefined,
-        }
-        : undefined;
-
-    const annual = Number(formData.annualLeaveAllowance);
-    const sick = Number(formData.sickLeaveAllowance);
-    const leaveAllowances =
-      formData.annualLeaveAllowance.trim() || formData.sickLeaveAllowance.trim()
-        ? {
-          annualLeaveAllowance: Number.isNaN(annual) ? 0 : annual,
-          sickLeaveAllowance: Number.isNaN(sick) ? 0 : sick,
+          contact: {
+            type: formData.employmentType as EmploymentType,
+            rate,
+            cycle: formData.cycle as PayCyclesType,
+            start: transformToUTCDate(formData.contractStart),
+            end: formData.contractEnd ? transformToUTCDate(formData.contractEnd) : undefined,
+          },
+          leaves: {
+            annualLeaveAllowance: Number.isNaN(annual) ? 0 : annual,
+            sickLeaveAllowance: Number.isNaN(sick) ? 0 : sick,
+            restdays: Number.isNaN(restdays) ? 0 : restdays,
+          },
         }
         : undefined;
 
@@ -233,8 +269,9 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
       position: formData.position || undefined,
       departmentID: formData.departmentID || undefined,
       managerID: formData.managerID || undefined,
+      timezone: formData.timezone || DEFAULT_TIMEZONE,
+      officeHours: formData.officeHours,
       compensation,
-      leaveAllowances,
       firstname: formData.firstname || undefined,
       lastname: formData.lastname || undefined,
       birthdate: formData.birthdate ? transformToUTCDate(formData.birthdate) : undefined,
@@ -398,7 +435,11 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                 </div>
               </FormSection>
 
-              <Workdays />
+              <Workdays
+                officeHours={formData.officeHours}
+                timezone={formData.timezone}
+                onChange={handleWorkdaysChange}
+              />
             </div>
 
             {/* Organization chart */}
@@ -504,6 +545,17 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                   placeholder="0"
                   value={formData.sickLeaveAllowance}
                   onChange={(e) => handleInput("sickLeaveAllowance", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Rest Days">
+                <Input
+                  name="restdays"
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={formData.restdays}
+                  onChange={(e) => handleInput("restdays", e.target.value)}
                 />
               </FormField>
             </div>

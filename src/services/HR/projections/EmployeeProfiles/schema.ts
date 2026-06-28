@@ -13,6 +13,9 @@ export type EmploymentType = typeof EMPLOYMENT_TYPES[number];
 
 export type DayOfWeek = "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
 
+/** Default timezone applied when an employee has no timezone set yet. */
+export const DEFAULT_TIMEZONE = "Asia/Bangkok";
+
 export interface IFixedHours {
   type: "Fixed";
   start: string;
@@ -45,7 +48,7 @@ export interface ICompensation {
   leaves: {
     annualLeaveAllowance: number;
     sickLeaveAllowance: number;
-    extraRestdays: number;
+    restdays: number;
   };
 }
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
+import { DEFAULT_TIMEZONE } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { initiateIdentity } from "@/services/Identities/commands/InitiateIdentity";
 import { hashPassword } from "@/services/Identities/core/password";
 import { service } from "@/services/service";
@@ -39,13 +40,14 @@ export const createFirstUserAction = async (
         compensation: null,
         departmentID: null,
         gender: null,
-        leaveAllowances: null,
         managerID: null,
         marital: null,
         nationality: null,
         passport: null,
         personalEmail: null,
         personalMobile: null,
+        timezone: DEFAULT_TIMEZONE,
+        officeHours: null,
         status: "Active",
       },
       _version: 0,

@@ -1,8 +1,22 @@
+"use client";
+
+import { useState } from "react";
 import { Workdays } from "@/features/hr/components/Workdays";
+import { DEFAULT_TIMEZONE } from "@/components/common/timezone-select";
+import type {
+  DayOfWeek,
+  WorkingHours,
+} from "@/services/HR/projections/EmployeeProfiles/schema";
 
 // Mimics the EmployeeDetail "Work" tab layout to preview the Workdays
 // component in its real two-column context (responsive desktop / mobile).
 export default function WorkdaysPlacementSamplePage() {
+  // Starts empty (all rest days), matching a brand-new employee profile.
+  const [officeHours, setOfficeHours] = useState<
+    Partial<Record<DayOfWeek, WorkingHours>> | null
+  >(null);
+  const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
+
   return (
     <main className="p-6">
       <div className="mx-auto max-w-5xl rounded-xl border border-border bg-card p-6">
@@ -21,7 +35,14 @@ export default function WorkdaysPlacementSamplePage() {
               </div>
             </section>
 
-            <Workdays />
+            <Workdays
+              officeHours={officeHours}
+              timezone={timezone}
+              onChange={(next) => {
+                setOfficeHours(next.officeHours);
+                setTimezone(next.timezone);
+              }}
+            />
           </div>
 
           {/* Right column placeholder for the org chart */}

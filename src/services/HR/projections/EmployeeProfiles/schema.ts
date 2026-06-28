@@ -63,7 +63,7 @@ export interface IEmployeeProfile {
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
-  timezone: string;
+  timezone: number;
   officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
 
   compensation: ICompensation | null;

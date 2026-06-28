@@ -27,15 +27,26 @@ export interface IFlexibleHours {
   hours: number;
 }
 
-export interface IAsynchronousHours {
-  type: "Asynchronous";
+// Result-Only Work Environment
+export interface IROWE {
+  type: "ROWE";
 }
 
-export type WorkHours = IFixedHours | IFlexibleHours | IAsynchronousHours;
+export type WorkingHours = IFixedHours | IFlexibleHours | IROWE;
 
-export interface IWorkdays {
-  timezone: string;
-  officeHours: Partial<Record<DayOfWeek, WorkHours>>;
+export interface ICompensation {
+  contact: {
+    type: EmploymentType;
+    rate: number;
+    cycle: PayCyclesType;
+    start: Date;
+    end?: Date;
+  };
+  leaves: {
+    annualLeaveAllowance: number;
+    sickLeaveAllowance: number;
+    extraRestdays: number;
+  };
 }
 
 export interface IEmployeeProfile {
@@ -49,20 +60,10 @@ export interface IEmployeeProfile {
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
-  workdays: IWorkdays;
+  timezone: string;
+  officeHours: Partial<Record<DayOfWeek, WorkingHours>> | null;
 
-  compensation: {
-    type: EmploymentType;
-    rate: number;
-    cycle: PayCyclesType;
-    contractStart: Date;
-    contractEnd?: Date;
-  } | null;
-
-  leaveAllowances: {
-    annualLeaveAllowance: number;
-    sickLeaveAllowance: number;
-  } | null;
+  compensation: ICompensation | null;
 
   identityID: string | null;
 

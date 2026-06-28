@@ -25,8 +25,10 @@ export const EmployeeProfileUpdatedProjection: IProjection<IEmployeeUpdatedEvent
           position: event.payloads.position,
           departmentID: event.payloads.departmentID,
           managerID: event.payloads.managerID,
+          timezone: event.payloads.timezone,
+          officeHours: event.payloads.officeHours,
+
           compensation: event.payloads.compensation,
-          leaveAllowances: event.payloads.leaveAllowances,
 
           _version: event._version,
           _updatedAt: event._createdAt,

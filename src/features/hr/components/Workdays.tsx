@@ -217,8 +217,6 @@ export const Workdays = ({
     });
   };
 
-  const enabledDayCount = DAYS.filter((d) => draft[d].enabled).length;
-
   const handleSave = () => {
     onChange({ officeHours: toOfficeHours(draft), timezone: draftTimezone });
     setOpen(false);
@@ -358,10 +356,14 @@ export const Workdays = ({
               <h3 className="font-heading text-sm font-medium text-foreground">
                 {selectedDay}
               </h3>
-              {current.enabled && enabledDayCount > 1 && (
-                <Button variant="ghost" size="sm" onClick={applyToEnabledDays}>
-                  Apply to all working days
-                </Button>
+              {current.enabled && (
+                <button
+                  type="button"
+                  onClick={applyToEnabledDays}
+                  className="text-sm font-medium text-primary transition-colors hover:text-primary/80 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded"
+                >
+                  Apply all
+                </button>
               )}
             </div>
 

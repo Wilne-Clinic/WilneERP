@@ -74,7 +74,7 @@ export interface IEmployeeFormData {
   annualLeaveAllowance: string;
   sickLeaveAllowance: string;
   restdays: string;
-  timezone: string;
+  timezone: number;
   officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
   firstname: string;
   lastname: string;
@@ -198,7 +198,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
 
   const handleWorkdaysChange = (next: {
     officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
-    timezone: string;
+    timezone: number;
   }) => {
     setFormData((prev) => ({
       ...prev,
@@ -269,7 +269,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
       position: formData.position || undefined,
       departmentID: formData.departmentID || undefined,
       managerID: formData.managerID || undefined,
-      timezone: formData.timezone || DEFAULT_TIMEZONE,
+      timezone: formData.timezone ?? DEFAULT_TIMEZONE,
       officeHours: formData.officeHours,
       compensation,
       firstname: formData.firstname || undefined,

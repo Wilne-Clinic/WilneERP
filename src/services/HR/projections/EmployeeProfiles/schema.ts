@@ -13,8 +13,8 @@ export type EmploymentType = typeof EMPLOYMENT_TYPES[number];
 
 export type DayOfWeek = "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
 
-/** Default timezone applied when an employee has no timezone set yet. */
-export const DEFAULT_TIMEZONE = "Asia/Bangkok";
+/** Default timezone (UTC offset in hours) applied when an employee has no timezone set yet. */
+export const DEFAULT_TIMEZONE = 7;
 
 export interface IFixedHours {
   type: "Fixed";

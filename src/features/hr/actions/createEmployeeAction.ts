@@ -27,7 +27,7 @@ export type CreateEmployeeParams = {
   position?: string;
   departmentID?: string;
   managerID?: string;
-  timezone: string;
+  timezone: number;
   officeHours?: Partial<Record<DayOfWeek, WorkingHours>>;
 
   // Compensation (nested: contract details + leave entitlements)

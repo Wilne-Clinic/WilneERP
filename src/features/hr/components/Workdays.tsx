@@ -169,10 +169,10 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 
 interface IWorkdaysProps {
   officeHours: OfficeHours;
-  timezone: string;
+  timezone: number;
   onChange: (next: {
     officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
-    timezone: string;
+    timezone: number;
   }) => void;
   className?: string;
 }
@@ -185,7 +185,7 @@ export const Workdays = ({
 }: IWorkdaysProps) => {
   const committed = fromOfficeHours(officeHours);
   const [draft, setDraft] = useState<Record<DayOfWeek, DayDraft>>(committed);
-  const [draftTimezone, setDraftTimezone] = useState<string>(timezone || DEFAULT_TIMEZONE);
+  const [draftTimezone, setDraftTimezone] = useState<number>(timezone ?? DEFAULT_TIMEZONE);
   const [open, setOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>("Monday");
 
@@ -193,7 +193,7 @@ export const Workdays = ({
     // Seed the draft from committed props each time the dialog opens.
     if (next) {
       setDraft(fromOfficeHours(officeHours));
-      setDraftTimezone(timezone || DEFAULT_TIMEZONE);
+      setDraftTimezone(timezone ?? DEFAULT_TIMEZONE);
       setSelectedDay("Monday");
     }
     setOpen(next);

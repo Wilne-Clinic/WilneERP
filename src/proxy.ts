@@ -15,12 +15,6 @@ const DefaultPage = "/";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // TODO: TEMPORARY — allow /sample/... without authentication for UI previews.
-  // Remove this bypass before shipping.
-  if (pathname.startsWith("/sample")) {
-    return NextResponse.next();
-  }
-
   const isAuthPage = pathname.startsWith("/auth");
   const isSetupPage = pathname === "/setup";
 

@@ -11,16 +11,16 @@ import {
 // Human-friendly label + dot color for each status.
 const STATUS_META: Record<WorkdayStatus, { label: string; dot: string }> = {
   NotArrived: { label: "Not arrived", dot: "bg-muted-foreground/40" },
-  Present: { label: "Present", dot: "bg-emerald-500" },
-  Late: { label: "Late", dot: "bg-amber-500" },
+  OnDuty: { label: "On duty", dot: "bg-emerald-500" },
   OnBreak: { label: "On break", dot: "bg-sky-500" },
-  OffDuty: { label: "Off duty", dot: "bg-muted-foreground" },
-  Leave: { label: "On leave", dot: "bg-violet-500" },
+  CheckedOut: { label: "Checked out", dot: "bg-muted-foreground" },
+  OnLeave: { label: "On leave", dot: "bg-violet-500" },
   Absent: { label: "Absent", dot: "bg-destructive" },
+  DayOff: { label: "Day off", dot: "bg-muted-foreground/40" },
 };
 
 // Statuses where the employee is actively on the clock (total keeps counting).
-const ACTIVE_STATUSES: WorkdayStatus[] = ["Present", "Late", "OnBreak"];
+const ACTIVE_STATUSES: WorkdayStatus[] = ["OnDuty", "OnBreak"];
 
 const formatTime = (date?: Date | null) => {
   if (!date) return "—";
@@ -66,12 +66,19 @@ export const WorkdaySummary = ({ workday }: WorkdaySummaryProps) => {
   }
 
   const meta = STATUS_META[status];
+  // Lateness is independent of the live status, so surface it as its own badge.
+  const showLate = !!workday?.isLate && status !== "NotArrived" && status !== "DayOff";
 
   return (
     <div className="rounded-lg border border-border bg-muted/30">
       <div className="flex items-center gap-2 px-4 pt-3">
         <span className={cn("size-2 rounded-full", meta.dot)} aria-hidden="true" />
         <span className="text-sm font-medium text-foreground">{meta.label}</span>
+        {showLate && (
+          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-600">
+            Late
+          </span>
+        )}
         {isActive && (
           <span className="ml-auto text-xs text-muted-foreground">Live</span>
         )}

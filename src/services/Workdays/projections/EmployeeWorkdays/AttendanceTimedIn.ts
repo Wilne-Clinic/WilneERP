@@ -23,7 +23,7 @@ export const AttendanceTimedInProjection: IProjection<IAttendanceTimedInEvent> =
       $set: {
         employeeName: event.payloads.employeeName,
         department: event.payloads.department,
-        status: "Present",
+        status: "OnDuty",
         timedIn: event.payloads.timedInAt,
         timedOut: undefined,
 

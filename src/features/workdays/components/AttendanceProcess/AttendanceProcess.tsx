@@ -8,7 +8,12 @@ import { verifyAttendanceCodeAction } from "@/features/workdays/actions/verifyAt
 import { InitialProcess } from "./InitialProcess";
 import { VerifyProcess } from "./VerifyProcess";
 
-export const AttendanceProcess = () => {
+type AttendanceProcessProps = {
+  /** Called after a check-in completes, so live views can revalidate. */
+  onCheckedIn?: () => void;
+};
+
+export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) => {
   const [processID, setProcessID] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -76,6 +81,7 @@ export const AttendanceProcess = () => {
       toast.success("Checked in successfully.");
       setProcessID(null);
       setExpiresAt(null);
+      onCheckedIn?.();
     });
   };
 

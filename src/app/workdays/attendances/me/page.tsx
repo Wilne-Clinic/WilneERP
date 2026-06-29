@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { AttendanceProcess } from "@/features/workdays/components/AttendanceProcess";
+import { AttendancePanel } from "@/features/workdays/components/AttendanceProcess";
 import { resolveUserID } from "@/lib/identities/resolveUserID";
 import { getByID as getWorkdayByID } from "@/services/Workdays/projections/EmployeeWorkdays/qr/getByID";
 
@@ -37,7 +37,7 @@ const AttendancesPage = async () => {
             <CardDescription>{today}</CardDescription>
           </CardHeader>
           <CardContent>
-            <AttendanceProcess />
+            <AttendancePanel initialWorkday={workday} />
           </CardContent>
         </Card>
       </main>

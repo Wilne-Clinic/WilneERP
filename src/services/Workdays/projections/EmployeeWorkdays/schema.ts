@@ -6,6 +6,8 @@ export type WorkdayStatus =
   | "NotArrived"
   | "Present"
   | "Late"
+  | "OnBreak"
+  | "OffDuty"
   | "Leave"
   | "Absent"
 
@@ -14,6 +16,7 @@ export interface IEmployeeWorkday {
   employeeName: string;
   department: string;
   status: WorkdayStatus;
+
   timedIn?: Date;
   timedOut?: Date;
 

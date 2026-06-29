@@ -486,8 +486,7 @@ export const Workdays = ({
                   <div className="flex items-start gap-3 rounded-md border border-border bg-muted/40 p-3">
                     <ZapIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                     <p className="text-xs text-muted-foreground">
-                      Results-Only Work Environment — counts as a working day with
-                      no fixed start or end time.
+                      Results-Only Work Environment — counts as a working day with no fixed start or end time.
                     </p>
                   </div>
                 )}

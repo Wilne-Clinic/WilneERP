@@ -24,6 +24,7 @@ export const AttendanceTimedInProjection: IProjection<IAttendanceTimedInEvent> =
         employeeName: event.payloads.employeeName,
         department: event.payloads.department,
         status: "OnDuty",
+        isLate: event.payloads.isLate,
         timedIn: event.payloads.timedInAt,
         timedOut: undefined,
 

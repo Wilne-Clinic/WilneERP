@@ -16,11 +16,8 @@ export interface IEmployeeWorkday {
   employeeName: string;
   department: string;
   status: WorkdayStatus;
-
-  // Lateness is a separate axis from the live status: an employee can be
-  // OnDuty/OnBreak/CheckedOut and still have arrived late.
-  isLate?: boolean;
-
+  isLate: boolean;
+  
   timedIn?: Date;
   timedOut?: Date;
 

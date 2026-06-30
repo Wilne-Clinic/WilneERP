@@ -6,7 +6,7 @@ import { WorkdayStatus } from "../projections/EmployeeWorkdays/schema";
 export interface IAttendanceTimedInEvent extends IEvent<{
   employeeName: string;
   department: string;
-  status: WorkdayStatus;
   timedInAt: Date;
+  isLate: boolean;
   deviceInfo?: string;
 }> { }

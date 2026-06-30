@@ -9,12 +9,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { AttendancePanel } from "@/features/workdays/components/AttendanceProcess";
-import { resolveUserID } from "@/lib/identities/resolveUserID";
-import { getByID as getWorkdayByID } from "@/services/Workdays/projections/EmployeeWorkdays/qr/getByID";
+import { getMyWorkdayAction } from "@/features/workdays/actions/getMyWorkday";
 
 const AttendancesPage = async () => {
-  const userID = await resolveUserID();
-  const workday = await getWorkdayByID({ _id: userID });
+  const workday = await getMyWorkdayAction();
 
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "short",

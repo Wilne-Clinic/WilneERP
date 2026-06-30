@@ -8,10 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { DEFAULT_TIMEZONE } from "@/services/HR/projections/EmployeeProfiles/schema";
 
-// Re-exported for convenience so consumers can grab both from one module.
-export { DEFAULT_TIMEZONE };
+export const DEFAULT_TIMEZONE = 7;
 
 /**
  * UTC offsets (in hours) paired with a representative major city. Stored in the

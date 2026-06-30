@@ -90,8 +90,8 @@ const formatHours = (n: number) => {
 };
 
 const summarize = (d: DayDraft): string => {
-  if (!d.enabled) return "Rest day";
-  if (d.type === "ROWE") return "Rowe";
+  if (!d.enabled) return "- Rest Day -";
+  if (d.type === "ROWE") return "ROWE";
   if (d.type === "Fixed") {
     return `Fixed – ${formatTime(d.start)} (${formatTime(d.late)}) – ${formatTime(d.end)}`;
   }
@@ -100,7 +100,7 @@ const summarize = (d: DayDraft): string => {
 
 // Short status shown in the day rail.
 const railStatus = (d: DayDraft): string => {
-  if (!d.enabled) return "Rest day";
+  if (!d.enabled) return "Rest Day";
   if (d.type === "ROWE") return "ROWE";
   if (d.type === "Fixed") return `${formatTime(d.start)}–${formatTime(d.end)}`;
   return `Flex · ${formatHours(d.hours)}h`;

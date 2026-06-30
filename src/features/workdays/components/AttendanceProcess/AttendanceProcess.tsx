@@ -3,13 +3,16 @@
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { attendanceTimeInAction } from "@/features/workdays/actions/attendanceTimeIn";
 import { requestAttendanceProcessAction } from "@/features/workdays/actions/requestAttendanceProcess";
 import { verifyAttendanceCodeAction } from "@/features/workdays/actions/verifyAttendanceCode";
 import { InitialProcess } from "./InitialProcess";
 import { VerifyProcess } from "./VerifyProcess";
+import { attendanceTimeIn } from "@/services/Workdays/commands/AttendanceTimeIn";
+import { resolveUserID } from "@/lib/identities/resolveUserID";
+import { resolveUser } from "@/lib/identities/resolveUser";
 
 type AttendanceProcessProps = {
-  /** Called after a check-in completes, so live views can revalidate. */
   onCheckedIn?: () => void;
 };
 
@@ -49,6 +52,8 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
 
   const handleStart = () => {
     startRequest(async () => {
+      // temp
+      await attendanceTimeInAction();
       const result = await requestAttendanceProcessAction();
 
       if (!result.success) {
@@ -75,10 +80,17 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
             ? "This code has expired. Please start again."
             : "Incorrect code. Please try again.",
         );
+
+        if (result.reason === "expired") {
+
+        }
+
         return;
       }
 
-      toast.success("Checked in successfully.");
+      await attendanceTimeInAction()
+
+      toast.success("Clocked in successfully.");
       setProcessID(null);
       setExpiresAt(null);
       onCheckedIn?.();

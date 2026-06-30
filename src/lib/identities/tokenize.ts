@@ -14,6 +14,7 @@ export interface IUserData {
   identityID: string;
   email: string;
   name: string;
+  department: string;
   permissions: Record<string, any>;
   roles: string[];
 };

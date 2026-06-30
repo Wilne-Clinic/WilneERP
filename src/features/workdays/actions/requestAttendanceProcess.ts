@@ -3,15 +3,13 @@
 import { resolveUser } from "@/lib/identities/resolveUser";
 import { requestProcess } from "@/services/Workdays/core/AttendanceProcesses/requestProcess";
 
-export type RequestAttendanceProcessResult =
-  | {
-      success: true;
-      processID: string;
-      expiresAt: number;
-    }
-  | {
-      success: false;
-    };
+export type RequestAttendanceProcessResult = {
+  success: true;
+  processID: string;
+  expiresAt: number;
+} | {
+  success: false;
+};
 
 export const requestAttendanceProcessAction =
   async (): Promise<RequestAttendanceProcessResult> => {

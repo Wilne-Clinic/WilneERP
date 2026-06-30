@@ -6,24 +6,15 @@ export type RequestVerifyCodeParams = {
   processID: string;
 };
 
-export type RequestVerifyCodeResult =
-  | {
-      success: true;
-      code: string;
-      name: string;
-      expiresAt: number;
-    }
-  | {
-      success: false;
-    };
+export type RequestVerifyCodeResult = {
+  success: true;
+  code: string;
+  name: string;
+  expiresAt: number;
+} | {
+  success: false;
+};
 
-/**
- * Station-device action. Given a 6-digit Process ID entered on the station,
- * resolves the matching attendance process and returns its verification code
- * (plus the requester's name) so the station can display it back to the user.
- *
- * `requestCode` returns null when the process is missing or already expired.
- */
 export const requestVerifyCodeAction = async ({
   processID,
 }: RequestVerifyCodeParams): Promise<RequestVerifyCodeResult> => {

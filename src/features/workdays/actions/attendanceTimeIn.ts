@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { resolveUser } from "@/lib/identities/resolveUser";
-import { getByID as getEmployeeProfilesByID } from "@/services/HR/projections/EmployeeProfiles/qr/getByID";
 import { DayOfWeek } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { service } from "@/services/service";
 import { attendanceTimeIn } from "@/services/Workdays/commands/AttendanceTimeIn";
@@ -24,11 +23,6 @@ const DAYS: DayOfWeek[] = [
   "Saturday",
 ];
 
-/**
- * Resolve the local weekday for a fixed UTC offset (hours). Using UTC getters on
- * an offset-shifted timestamp avoids the server's own timezone leaking in, and
- * correctly rolls the day over near local midnight.
- */
 const localWeekday = (at: Date, timezone: number): DayOfWeek => {
   const local = new Date(at.getTime() + (timezone * 3600 * 1000));
   return DAYS[local.getUTCDay()];

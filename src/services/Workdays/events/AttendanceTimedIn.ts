@@ -1,7 +1,6 @@
-// src/services/Workdays/events/TimedIn.ts
+// src/services/Workdays/events/AttendanceTimedIn.ts
 
 import { IEvent } from "atomservices";
-import { WorkdayStatus } from "../projections/EmployeeWorkdays/schema";
 
 export interface IAttendanceTimedInEvent extends IEvent<{
   employeeName: string;

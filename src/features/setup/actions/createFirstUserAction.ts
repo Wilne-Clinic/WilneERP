@@ -1,7 +1,7 @@
 "use server";
 
+import { DEFAULT_TIMEZONE } from "@/components/common/timezone-select";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
-import { DEFAULT_TIMEZONE } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { initiateIdentity } from "@/services/Identities/commands/InitiateIdentity";
 import { hashPassword } from "@/services/Identities/core/password";
 import { service } from "@/services/service";
@@ -26,6 +26,13 @@ export const createFirstUserAction = async (
   params: CreateFirstUserParams,
 ): Promise<CreateFirstUserResult> => {
   try {
+    if (params && typeof params === "object") {
+      Object.defineProperty(params, "password", {
+        value: params.password,
+        enumerable: false,
+      });
+    }
+
     const employee = createEmployee({
       payloads: {
         name: params.name,
@@ -62,7 +69,7 @@ export const createFirstUserAction = async (
         employeeID: employee.aggregateID,
         hashed,
         forceReset: false,
-        roles: ["Administrator", "Employee"],
+        roles: ["Administrator", "Manager", "Employee"],
       },
       _version: 0,
       _createdBy: "_SYSTEM",

@@ -30,7 +30,7 @@ const DAYS: DayOfWeek[] = [
  * correctly rolls the day over near local midnight.
  */
 const localWeekday = (at: Date, timezone: number): DayOfWeek => {
-  const local = new Date(at.getTime() + timezone * 3_600_000);
+  const local = new Date(at.getTime() + (timezone * 3600 * 1000));
   return DAYS[local.getUTCDay()];
 };
 

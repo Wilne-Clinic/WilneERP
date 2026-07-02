@@ -29,7 +29,7 @@ export const SignInForm = () => {
 
     try {
       const result = await authenticateAction({
-        email: email.trim(),
+        email: email.toLocaleLowerCase().trim(),
         password,
       });
 

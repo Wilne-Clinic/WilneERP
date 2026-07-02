@@ -34,7 +34,6 @@ import {
   IEmployeeProfile,
   DayOfWeek,
   WorkingHours,
-  DEFAULT_TIMEZONE,
 } from "@/services/HR/projections/EmployeeProfiles/schema";
 import {
   GenderType,
@@ -43,6 +42,7 @@ import {
   MARITAL_STATUS,
   IPersonalProfile,
 } from "@/services/HR/projections/PersonalProfiles/schema";
+import { DEFAULT_TIMEZONE } from "@/components/common/timezone-select";
 
 export interface IEmployeeFormHandle {
   save: () => Promise<void>;

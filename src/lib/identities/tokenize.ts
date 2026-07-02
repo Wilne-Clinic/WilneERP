@@ -11,32 +11,21 @@ const RT_LIFETIME = "9d";
 
 export interface IUserData {
   employeeID: string;
-  identityID: string;
-  email: string;
-  name: string;
-  department: string;
   permissions: Record<string, any>;
   roles: string[];
 };
 
 export const signAccessToken = async ({
   employeeID,
-  identityID,
-  email,
-  name,
   permissions,
   roles,
-  sessionID,
-}: IUserData & { sessionID: string; }) =>
+}: IUserData) =>
   new SignJWT({
     employeeID,
-    identityID,
-    email,
-    name,
     permissions,
     roles,
   })
-    .setSubject(sessionID)
+    .setSubject(employeeID)
     .setProtectedHeader({ alg: ALG })
     .setIssuedAt()
     .setExpirationTime(AT_LIFETIME)

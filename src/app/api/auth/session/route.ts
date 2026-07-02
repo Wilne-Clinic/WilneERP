@@ -6,6 +6,8 @@ import { getByID as getSessionByID } from "@/services/Identities/projections/Ide
 import { signAccessToken, signRefreshToken } from "@/lib/identities/tokenize";
 import { extendExpiresAt } from "@/services/Identities/projections/IdentitySessions/qr/extendExpiresAt";
 
+const ROTATE_REFRESH_TOKEN_DAYS = 2.5;
+
 export const POST = async (request: Request) => {
   try {
     const { sessionID } = await request.json();
@@ -24,21 +26,26 @@ export const POST = async (request: Request) => {
       return NextResponse.json({ authenticated: false, error: "Account access restricted" }, { status: 401 });
     }
 
-    // SESSION EXTEND
+    // :: BEGIN SESSION EXTEND ::
     let refreshToken: string | undefined = undefined;
     const expiresAtMS = new Date(session.expiresAt).getTime();
-    if ((expiresAtMS - Date.now()) < (2 * 24 * 3600 * 1000)) {
-      await extendExpiresAt({ _id: sessionID });
+    if ((expiresAtMS - Date.now()) < (ROTATE_REFRESH_TOKEN_DAYS * 24 * 3600 * 1000)) {
+      await extendExpiresAt({
+        _id: sessionID,
+        _updatedBy: session.employeeID,
+      });
       refreshToken = await signRefreshToken({ sessionID });
     }
+    // :: END SESSION EXTEND ::
 
-    const { employeeID, identityID, email, name, permissions } = session;
-    const roles = credential.roles || [];
-    const user = { employeeID, identityID, email, name, permissions, roles };
-    const accessToken = await signAccessToken({ ...user, sessionID });
+    const { employeeID, permissions, roles } = session;
+    const accessToken = await signAccessToken({
+      employeeID,
+      permissions,
+      roles,
+    });
 
     return NextResponse.json({
-      user,
       token: accessToken,
       ...(refreshToken && { refreshToken })
     }, { status: 200 });

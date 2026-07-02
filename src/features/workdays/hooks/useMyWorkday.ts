@@ -19,7 +19,7 @@ export const useMyWorkday = (fallbackData?: IEmployeeWorkday | null) => {
     getMyWorkdayAction,
     {
       fallbackData,
-      refreshInterval: 15_000,
+      refreshInterval: 15 * 1000,
       revalidateOnFocus: true,
     },
   );

@@ -2,7 +2,7 @@
 
 export const StateType = "IdentityCredentials";
 
-export type IdentityRole = "Administrator" | "Employee" | "Customer";
+export type IdentityRole = "Administrator" | "Employee" | "Manager";
 
 export type IdentityStatus = "Active" | "Locked" | "Suspended";
 

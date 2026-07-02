@@ -32,7 +32,7 @@ const formatTime = (date?: Date | null) => {
 
 const formatDuration = (ms: number) => {
   if (ms <= 0) return "0m";
-  const totalMinutes = Math.floor(ms / 60_000);
+  const totalMinutes = Math.floor(ms / (60 * 1000));
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   if (hours === 0) return `${minutes}m`;
@@ -54,7 +54,7 @@ export const WorkdaySummary = ({ workday }: WorkdaySummaryProps) => {
   useEffect(() => {
     if (!isActive) return;
     setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    const timer = setInterval(() => setNow(Date.now()), 30 * 1000);
     return () => clearInterval(timer);
   }, [isActive]);
 

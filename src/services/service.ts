@@ -11,7 +11,11 @@ import Workdays from "./Workdays";
 export const currentUserID = async (): Promise<string> => {
   const identity = await resolveUserIdentity();
 
-  return identity?.employeeID  || "_SYSTEM";
+  if (!identity) {
+    throw new Error("User Identity could not be resolved.");
+  }
+
+  return identity.employeeID;
 }
 
 const Containers = [

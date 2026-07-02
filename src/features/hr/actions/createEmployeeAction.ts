@@ -108,15 +108,14 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     _version,
   });
 
-  const event = await service.dispatch(command);
+  await service.dispatch(command);
 
-  // Refresh the employees list so the new hire appears on navigation back.
   revalidatePath("/hr/employees");
 
   return {
     success: true,
     data: {
-      _id: event.aggregateID,
+      _id: command.aggregateID,
     },
   };
 };

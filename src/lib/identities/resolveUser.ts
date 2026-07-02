@@ -1,22 +1,53 @@
 // src/lib/identities/resolveUser.ts
 
-import { cookies } from "next/headers";
-import { AccessTokenName } from "@/lib/identities/cookies";
-import { verifyAccessToken, IUserData } from "@/lib/identities/tokenize";
+import { resolveIdentity } from "./resolveIdentity";
+import { getByID as getProfileByID } from "@/services/HR/projections/EmployeeProfiles/qr/getByID";
+import { getByID as getDepartmentByID } from "@/services/HR/projections/Departments/qr/getByID";
+import { DayOfWeek, EmployeeStatus, WorkingHours } from "@/services/HR/projections/EmployeeProfiles/schema";
 
-export const resolveUser = async (): Promise<IUserData | null> => {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(AccessTokenName)?.value;
+export interface IUserProfile {
+  _id: string;
+  name: string;
+  email: string | null;
+  mobile: string | null;
+  status: EmployeeStatus;
+  position: string | null;
+  departmentID: string | null;
+  departmentName: string | null;
+  managerID: string | null;
+  managerName: string | null;
+  timezone: number;
+  officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
+}
 
-    if (!token) {
-      return null;
-    }
+export const resolveUser = async (): Promise<IUserProfile | null> => {
+  const identity = await resolveIdentity();
 
-    const userData = await verifyAccessToken(token);
-    return userData;
-  } catch (error) {
-    console.error("──► Exception encountered inside secure resolveUser handler:", error);
+  if (!identity) {
     return null;
   }
+
+  const profile = await getProfileByID({ _id: identity.employeeID });
+
+  if (!profile) {
+    return null;
+  }
+
+  const department = profile.departmentID ? (await getDepartmentByID({ _id: profile.departmentID }))?.name || null : null;
+  const manager = profile.managerID ? (await getProfileByID({ _id: profile.managerID }))?.name || null : null;
+
+  return {
+    _id: profile._id,
+    name: profile.name,
+    email: profile.email,
+    mobile: profile.mobile,
+    status: profile.status,
+    position: profile.position,
+    departmentID: profile.departmentID,
+    departmentName: department,
+    managerID: profile.managerID,
+    managerName: manager,
+    timezone: profile.timezone,
+    officeHours: profile.officeHours,
+  };
 };

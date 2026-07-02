@@ -9,7 +9,7 @@ const ALG = "HS256";
 const AT_LIFETIME = "1h";
 const RT_LIFETIME = "9d";
 
-export interface IUserData {
+export interface IUserIdentity {
   employeeID: string;
   permissions: Record<string, any>;
   roles: string[];
@@ -19,7 +19,7 @@ export const signAccessToken = async ({
   employeeID,
   permissions,
   roles,
-}: IUserData) =>
+}: IUserIdentity) =>
   new SignJWT({
     employeeID,
     permissions,
@@ -34,7 +34,7 @@ export const signAccessToken = async ({
 export const verifyAccessToken = async (token: string) => {
   try {
     const { payload } = await jwtVerify(token, ACCESS_SECRET);
-    return payload as unknown as IUserData;
+    return payload as unknown as IUserIdentity;
   } catch {
     return null;
   }

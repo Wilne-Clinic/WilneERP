@@ -113,7 +113,7 @@ export const updateEmployeeAction = async (params: UpdateEmployeeParams): Promis
     _version: _version + 1,
   });
 
-  const event = await service.dispatch(command);
+  await service.dispatch(command);
 
   // Refresh the list and this detail page so the edits are reflected on navigation.
   revalidatePath("/hr/employees");
@@ -122,7 +122,7 @@ export const updateEmployeeAction = async (params: UpdateEmployeeParams): Promis
   return {
     success: true,
     data: {
-      _id: event.aggregateID,
+      _id: command.aggregateID,
     },
   };
 };

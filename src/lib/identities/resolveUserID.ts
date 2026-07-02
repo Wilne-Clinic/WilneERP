@@ -1,11 +1,11 @@
-import { resolveUser } from "@/lib/identities/resolveUser";
+import { resolveIdentity } from "@/lib/identities/resolveIdentity";
 
 type ResolveUserIDOptions = {
   strict?: boolean;
 };
 
 export const resolveUserID = async (options?: ResolveUserIDOptions): Promise<string> => {
-  const user = await resolveUser();
+  const user = await resolveIdentity();
 
   if (user) {
     return user.employeeID;

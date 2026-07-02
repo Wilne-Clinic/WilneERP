@@ -14,7 +14,7 @@ export type WorkdayStatus =
 export interface IEmployeeWorkday {
   _id: string;
   employeeName: string;
-  department: string;
+  departmentID: string | null;
   status: WorkdayStatus;
   isLate: boolean;
   

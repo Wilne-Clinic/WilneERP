@@ -8,9 +8,6 @@ import { requestAttendanceProcessAction } from "@/features/workdays/actions/requ
 import { verifyAttendanceCodeAction } from "@/features/workdays/actions/verifyAttendanceCode";
 import { InitialProcess } from "./InitialProcess";
 import { VerifyProcess } from "./VerifyProcess";
-import { attendanceTimeIn } from "@/services/Workdays/commands/AttendanceTimeIn";
-import { resolveUserID } from "@/lib/identities/resolveUserID";
-import { resolveUser } from "@/lib/identities/resolveUser";
 
 type AttendanceProcessProps = {
   onCheckedIn?: () => void;
@@ -53,7 +50,7 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
   const handleStart = () => {
     startRequest(async () => {
       // temp
-      await attendanceTimeInAction();
+      // await attendanceTimeInAction();
       const result = await requestAttendanceProcessAction();
 
       if (!result.success) {
@@ -82,7 +79,9 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
         );
 
         if (result.reason === "expired") {
-
+          // Reset the process if the code has expired
+          setProcessID(null);
+          setExpiresAt(null);
         }
 
         return;

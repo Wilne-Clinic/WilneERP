@@ -1,11 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { resolveUserID } from "@/lib/identities/resolveUserID";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
 import { EmployeeStatus, ICompensation, DayOfWeek, WorkingHours } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
-import { service } from "@/services/service";
+import { currentUserID, service } from "@/services/service";
 
 type CreateEmployeeResult = {
   success: true;
@@ -78,7 +77,7 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     address,
   } = params;
 
-  const _createdBy = await resolveUserID();
+  const _createdBy = await currentUserID();
   const _version = 0;
   const command = createEmployee({
     payloads: {

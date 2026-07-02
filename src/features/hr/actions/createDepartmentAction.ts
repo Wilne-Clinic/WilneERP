@@ -1,8 +1,7 @@
 "use server";
 
-import { resolveUserID } from "@/lib/identities/resolveUserID";
 import { createDepartment } from "@/services/HR/commands/CreateDepartment";
-import { service } from "@/services/service";
+import { currentUserID, service } from "@/services/service";
 
 type CreateDepartmentResult = {
   success: true;
@@ -19,7 +18,7 @@ export type CreateDepartmentParams = {
 export const createDepartmentAction = async (params: CreateDepartmentParams): Promise<CreateDepartmentResult> => {
   const { name, headID } = params;
 
-  const _createdBy = await resolveUserID();
+  const _createdBy = await currentUserID();
   const _version = 0;
   const command = createDepartment({
     payloads: {

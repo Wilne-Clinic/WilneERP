@@ -39,18 +39,12 @@ export const attendanceTimeInAction = async (): Promise<AttendanceTimeInResult> 
     const user = await resolveUser();
     if (!user) return { success: false };
 
-    const profile = await getEmployeeProfilesByID({ _id: user.employeeID });
-    if (!profile) return { success: false };
-
     const now = new Date();
-
-    // Pick today's schedule in the employee's timezone. A missing entry means
-    // it is a rest day, so there is nothing to be late against.
-    const today = localWeekday(now, profile.timezone);
-    const workingHours = profile.officeHours[today];
+    const today = localWeekday(now, user.timezone);
+    const workingHours = user.officeHours[today];
 
     const isLate = workingHours
-      ? isTimeLate({ timezone: profile.timezone, workingHours, at: now })
+      ? isTimeLate({ timezone: user.timezone, workingHours, at: now })
       : false;
 
     const { _version } = await service.getVersion(user.employeeID);
@@ -60,7 +54,7 @@ export const attendanceTimeInAction = async (): Promise<AttendanceTimeInResult> 
       _createdBy: user.employeeID,
       payloads: {
         employeeName: user.name,
-        department: user.department,
+        departmentID: user.departmentID,
         timedInAt: now,
         isLate,
       },

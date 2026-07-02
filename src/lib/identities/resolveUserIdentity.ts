@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { AccessTokenName } from "@/lib/identities/cookies";
 import { verifyAccessToken, IUserIdentity } from "@/lib/identities/tokenize";
 
-export const resolveIdentity = async (): Promise<IUserIdentity | null> => {
+export const resolveUserIdentity = async (): Promise<IUserIdentity | null> => {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(AccessTokenName)?.value;
@@ -13,8 +13,8 @@ export const resolveIdentity = async (): Promise<IUserIdentity | null> => {
       return null;
     }
 
-    const userData = await verifyAccessToken(token);
-    return userData;
+    const userIdentity = await verifyAccessToken(token);
+    return userIdentity;
   } catch (error) {
     console.error("──► Exception encountered inside secure resolveIdentity handler:", error);
     return null;

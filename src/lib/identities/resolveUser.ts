@@ -1,6 +1,6 @@
 // src/lib/identities/resolveUser.ts
 
-import { resolveIdentity } from "./resolveIdentity";
+import { resolveUserIdentity } from "./resolveUserIdentity";
 import { getByID as getProfileByID } from "@/services/HR/projections/EmployeeProfiles/qr/getByID";
 import { getByID as getDepartmentByID } from "@/services/HR/projections/Departments/qr/getByID";
 import { DayOfWeek, EmployeeStatus, WorkingHours } from "@/services/HR/projections/EmployeeProfiles/schema";
@@ -21,7 +21,7 @@ export interface IUserProfile {
 }
 
 export const resolveUser = async (): Promise<IUserProfile | null> => {
-  const identity = await resolveIdentity();
+  const identity = await resolveUserIdentity();
 
   if (!identity) {
     return null;

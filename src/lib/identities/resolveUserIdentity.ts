@@ -1,4 +1,4 @@
-// src/lib/identities/resolveIdentity.ts
+// src/lib/identities/resolveUserIdentity.ts
 
 import { cookies } from "next/headers";
 import { AccessTokenName } from "@/lib/identities/cookies";
@@ -16,7 +16,7 @@ export const resolveUserIdentity = async (): Promise<IUserIdentity | null> => {
     const userIdentity = await verifyAccessToken(token);
     return userIdentity;
   } catch (error) {
-    console.error("──► Exception encountered inside secure resolveIdentity handler:", error);
+    console.error("──► Exception encountered inside secure resolveUserIdentity handler:", error);
     return null;
   }
 };

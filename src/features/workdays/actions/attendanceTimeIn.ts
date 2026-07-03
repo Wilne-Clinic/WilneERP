@@ -1,17 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ActionResult } from "@/features/ActionResult";
 import { resolveUser } from "@/lib/identities/resolveUser";
 import { DayOfWeek } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { service } from "@/services/service";
 import { attendanceTimeIn } from "@/services/Workdays/commands/AttendanceTimeIn";
 import { isTimeLate } from "@/services/Workdays/utils/isTimeLate";
-
-export type AttendanceTimeInResult = {
-  success: true;
-} | {
-  success: false;
-};
 
 const DAYS: DayOfWeek[] = [
   "Sunday",
@@ -28,10 +23,18 @@ const localWeekday = (at: Date, timezone: number): DayOfWeek => {
   return DAYS[local.getUTCDay()];
 };
 
-export const attendanceTimeInAction = async (): Promise<AttendanceTimeInResult> => {
+export const attendanceTimeInAction = async (): Promise<ActionResult> => {
   try {
     const user = await resolveUser();
-    if (!user) return { success: false };
+    if (!user) {
+      return {
+        success: false,
+        error: {
+          code: "UNAUTHENTICATED",
+          message: "Your session has expired. Please sign in again.",
+        },
+      };
+    }
 
     const now = new Date();
     const today = localWeekday(now, user.timezone);
@@ -62,6 +65,12 @@ export const attendanceTimeInAction = async (): Promise<AttendanceTimeInResult> 
     return { success: true };
   } catch (error) {
     console.error("[v0] attendanceTimeInAction failed:", error);
-    return { success: false };
+    return {
+      success: false,
+      error: {
+        code: "UNKNOWN",
+        message: "Could not record your clock-in. Please try again.",
+      },
+    };
   }
 };

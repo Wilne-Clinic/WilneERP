@@ -1,5 +1,6 @@
 "use server";
 
+import { ActionResult } from "@/features/ActionResult";
 import { verifyCode } from "@/services/Workdays/core/AttendanceProcesses/verifyCode";
 
 export type VerifyAttendanceCodeParams = {
@@ -7,17 +8,10 @@ export type VerifyAttendanceCodeParams = {
   code: string;
 };
 
-export type VerifyAttendanceCodeResult = {
-  success: true;
-} | {
-  success: false;
-  reason?: "invalid" | "expired";
-};
-
 export const verifyAttendanceCodeAction = async ({
   code,
   processID,
-}: VerifyAttendanceCodeParams): Promise<VerifyAttendanceCodeResult> => {
+}: VerifyAttendanceCodeParams): Promise<ActionResult> => {
   try {
     const verifiedResult = await verifyCode({
       code,
@@ -26,15 +20,33 @@ export const verifyAttendanceCodeAction = async ({
 
     if (verifiedResult.success) {
       return { success: true };
-    } else {
-      if (verifiedResult.attempts < 0) {
-        return { success: false, reason: "expired" };
-      }
-
-      return { success: false, reason: "invalid" };
     }
+
+    if (verifiedResult.attempts < 0) {
+      return {
+        success: false,
+        error: {
+          code: "EXPIRED",
+          message: "This code has expired. Please start again.",
+        },
+      };
+    }
+
+    return {
+      success: false,
+      error: {
+        code: "VALIDATION",
+        message: "Incorrect code. Please try again.",
+      },
+    };
   } catch (error) {
     console.error("[v0] verifyAttendanceCode failed:", error);
-    return { success: false };
+    return {
+      success: false,
+      error: {
+        code: "UNKNOWN",
+        message: "Could not verify the code. Please try again.",
+      },
+    };
   }
 };

@@ -49,17 +49,19 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
 
   const handleStart = () => {
     startRequest(async () => {
-      // temp
-      // await attendanceTimeInAction();
       const result = await requestAttendanceProcessAction();
 
-      if (!result.success) {
-        toast.error("Could not start attendance. Please try again.");
+      if (!result.success || !result.data) {
+        toast.error(
+          result.success
+            ? "Could not start attendance. Please try again."
+            : result.error.message,
+        );
         return;
       }
 
-      setProcessID(result.processID);
-      setExpiresAt(result.expiresAt);
+      setProcessID(result.data.processID);
+      setExpiresAt(result.data.expiresAt);
     });
   };
 
@@ -72,13 +74,9 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
       const result = await verifyAttendanceCodeAction({ processID, code });
 
       if (!result.success) {
-        toast.error(
-          result.reason === "expired"
-            ? "This code has expired. Please start again."
-            : "Incorrect code. Please try again.",
-        );
+        toast.error(result.error.message);
 
-        if (result.reason === "expired") {
+        if (result.error.code === "EXPIRED") {
           // Reset the process if the code has expired
           setProcessID(null);
           setExpiresAt(null);
@@ -87,7 +85,12 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
         return;
       }
 
-      await attendanceTimeInAction()
+      const timeIn = await attendanceTimeInAction();
+
+      if (!timeIn.success) {
+        toast.error(timeIn.error.message);
+        return;
+      }
 
       toast.success("Clocked in successfully.");
       setProcessID(null);

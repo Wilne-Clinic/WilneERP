@@ -63,6 +63,9 @@ export const SetupForm = () => {
   const [invalidFields, setInvalidFields] = useState<Set<SetupFormField>>(new Set());
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
+
+  const isLocked = isSaving || isCompleted;
 
   const handleInput = (field: SetupFormField, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -126,6 +129,7 @@ export const SetupForm = () => {
       const result = await createFirstUserAction(params);
 
       if (result.success) {
+        setIsCompleted(true);
         toast.success("User created", {
           description: "The first user can now sign in.",
           duration: Infinity,
@@ -165,6 +169,7 @@ export const SetupForm = () => {
               placeholder={field.placeholder}
               autoComplete={field.autoComplete}
               autoFocus={field.autoFocus}
+              disabled={isLocked}
               onChange={(e) => handleInput(field.key, e.target.value)}
             />
           </FormField>
@@ -177,9 +182,9 @@ export const SetupForm = () => {
         </Fragment>
       ))}
 
-      <Button type="submit" className="mt-2 w-full" disabled={isSaving}>
+      <Button type="submit" className="mt-2 w-full" disabled={isLocked}>
         {isSaving && <Spinner />}
-        {isSaving ? "Creating..." : "Create User"}
+        {isCompleted ? "User Created" : isSaving ? "Creating..." : "Create User"}
       </Button>
     </form>
   );

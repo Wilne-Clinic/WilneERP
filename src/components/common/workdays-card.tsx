@@ -12,24 +12,15 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Time } from "@/components/common/time";
+import { Today } from "@/components/common/today";
 import { cn } from "@/lib/utils";
-
-const DEFAULT_DATETIME_FORMAT: Intl.DateTimeFormatOptions = {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hour12: false,
-};
 
 export interface IWorkdaysCardProps extends Omit<React.ComponentProps<"div">, "children"> {
   title: string;
   onTitleClick?: () => void;
   locale?: string;
-  datetimeFormat?: Intl.DateTimeFormatOptions;
+  dateFormat?: Intl.DateTimeFormatOptions;
+  timeFormat?: Intl.DateTimeFormatOptions;
   children?: React.ReactNode | ((now: Date | null) => React.ReactNode);
 }
 
@@ -39,7 +30,8 @@ export const WorkdaysCard = ({
   children,
   onTitleClick,
   locale = "en-US",
-  datetimeFormat,
+  dateFormat,
+  timeFormat,
   ...others
 }: IWorkdaysCardProps) => {
   const [now, setNow] = useState<Date | null>(null);
@@ -49,9 +41,6 @@ export const WorkdaysCard = ({
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
-
-  const resolvedFormat = { ...DEFAULT_DATETIME_FORMAT, ...datetimeFormat };
-  const today = (now ?? new Date()).toLocaleDateString(locale, resolvedFormat);
 
   return (
     <div>
@@ -77,12 +66,8 @@ export const WorkdaysCard = ({
             )}
           </CardTitle>
           <CardDescription className="flex items-center justify-between">
-            <span className="select-none">{today}</span>
-            <Time
-              locale={locale}
-              timeFormat={resolvedFormat}
-              value={now}
-            />
+            <Today locale={locale} dateFormat={dateFormat} value={now} />
+            <Time locale={locale} timeFormat={timeFormat} value={now} />
           </CardDescription>
         </CardHeader>
         <CardContent>

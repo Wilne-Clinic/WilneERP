@@ -15,24 +15,18 @@ export interface ITimeProps extends React.ComponentProps<"time"> {
   locale?: string;
 }
 
-/**
- * Pure presentational component that displays a time value.
- * Owns no state - pass a Date (e.g. from a ticking parent) via `value`.
- */
 export const Time = ({
   value,
   timeFormat = DEFAULT_TIME_FORMAT,
   locale = "en-US",
   className,
   ...props
-}: ITimeProps) => {
-  return (
-    <time
-      suppressHydrationWarning
-      className={cn("tabular-nums select-none", className)}
-      {...props}
-    >
-      {value ? value.toLocaleTimeString(locale, timeFormat) : "--:--:--"}
-    </time>
-  );
-};
+}: ITimeProps) => (
+  <time
+    suppressHydrationWarning
+    className={cn("tabular-nums select-none", className)}
+    {...props}
+  >
+    {value ? value.toLocaleTimeString(locale, timeFormat) : "--:--:--"}
+  </time>
+);

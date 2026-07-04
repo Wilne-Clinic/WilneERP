@@ -14,32 +14,34 @@ import {
 import { Time } from "@/components/common/time";
 import { cn } from "@/lib/utils";
 
-const DEFAULT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+const DEFAULT_DATETIME_FORMAT: Intl.DateTimeFormatOptions = {
   weekday: "long",
   month: "long",
   day: "numeric",
   year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
 };
 
 export interface IWorkdaysCardProps extends Omit<React.ComponentProps<"div">, "children"> {
   title: string;
   onTitleClick?: () => void;
-  dateFormat?: Intl.DateTimeFormatOptions;
   locale?: string;
+  datetimeFormat?: Intl.DateTimeFormatOptions;
   children?: React.ReactNode | ((now: Date | null) => React.ReactNode);
 }
 
-export const WorkdaysCard = (props: IWorkdaysCardProps) => {
-  const {
-    title,
-    className,
-    children,
-    onTitleClick,
-    dateFormat = DEFAULT_DATE_FORMAT,
-    locale = "en-US",
-    ...rest
-  } = props;
-
+export const WorkdaysCard = ({
+  title,
+  className,
+  children,
+  onTitleClick,
+  locale = "en-US",
+  datetimeFormat = DEFAULT_DATETIME_FORMAT,
+  ...others
+}: IWorkdaysCardProps) => {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -48,11 +50,12 @@ export const WorkdaysCard = (props: IWorkdaysCardProps) => {
     return () => clearInterval(timer);
   }, []);
 
-  const today = (now ?? new Date()).toLocaleDateString(locale, dateFormat);
+  const resolvedFormat = datetimeFormat;
+  const today = (now ?? new Date()).toLocaleDateString(locale, resolvedFormat);
 
   return (
     <div>
-      <Card className={cn("w-full max-w-sm", className)} {...rest}>
+      <Card className={cn("w-full max-w-sm", className)} {...others}>
         <CardHeader>
           <Link
             href="/workdays"
@@ -75,7 +78,10 @@ export const WorkdaysCard = (props: IWorkdaysCardProps) => {
           </CardTitle>
           <CardDescription className="flex items-center justify-between">
             <span className="select-none">{today}</span>
-            <Time value={now} />
+            <Time
+              locale={locale}
+              value={now}
+            />
           </CardDescription>
         </CardHeader>
         <CardContent>

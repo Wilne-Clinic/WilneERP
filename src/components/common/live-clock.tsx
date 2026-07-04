@@ -13,25 +13,35 @@ const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
 };
 
 export interface ILiveClockProps extends React.ComponentProps<"time"> {
+  /**
+   * Controlled mode: pass the current time from a parent that owns the tick
+   * (e.g. WorkdaysCard). When omitted, the clock ticks on its own every second.
+   */
+  now?: Date | null;
   /** Locale + options for rendering the running time. Defaults to hh:mm:ss (24h). */
   timeFormat?: Intl.DateTimeFormatOptions;
   locale?: string;
 }
 
 export const LiveClock = ({
+  now: controlledNow,
   timeFormat = DEFAULT_TIME_FORMAT,
   locale = "en-US",
   className,
   ...props
 }: ILiveClockProps) => {
-  const [now, setNow] = useState<Date | null>(null);
+  const isControlled = controlledNow !== undefined;
+  const [internalNow, setInternalNow] = useState<Date | null>(null);
 
   useEffect(() => {
+    if (isControlled) return;
     // Seed on mount (avoids SSR/client hydration mismatch), then tick every second.
-    setNow(new Date());
-    const timer = setInterval(() => setNow(new Date()), 1000);
+    setInternalNow(new Date());
+    const timer = setInterval(() => setInternalNow(new Date()), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isControlled]);
+
+  const now = isControlled ? controlledNow : internalNow;
 
   return (
     <time

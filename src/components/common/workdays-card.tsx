@@ -2,7 +2,7 @@
 
 "use client";
 
-import { PageContent } from "@/components/core/page-content";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -10,22 +10,36 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { AttendancePanel } from "@/features/workdays/components/AttendanceProcess";
-import { getMyWorkdayAction } from "@/features/workdays/actions/getMyWorkday";
 import { LiveClock } from "@/components/common/live-clock";
 import { cn } from "@/lib/utils";
 
-export interface IWorkdaysCardProps extends React.ComponentProps<"div"> {
+export interface IWorkdaysCardProps
+  extends Omit<React.ComponentProps<"div">, "children"> {
   title: string;
-  children?: React.ReactNode;
+  /**
+   * Children receive the ticking current time (refreshed every second),
+   * so process panels (attendance, packing, ...) can render live durations.
+   * `now` is null during SSR/first paint, before the clock is seeded.
+   */
+  children?: React.ReactNode | ((now: Date | null) => React.ReactNode);
 }
 
-export const WorkdaysCard = async (props: IWorkdaysCardProps) => {
+export const WorkdaysCard = (props: IWorkdaysCardProps) => {
   const {
     title,
     className,
     children,
+    ...rest
   } = props;
+
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    // Seed on mount (avoids SSR/client hydration mismatch), then tick every second.
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "short",
@@ -35,7 +49,7 @@ export const WorkdaysCard = async (props: IWorkdaysCardProps) => {
   });
 
   return (
-    <Card className={cn("w-full max-w-sm", className)}>
+    <Card className={cn("w-full max-w-sm", className)} {...rest}>
       <CardHeader>
         <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
           Workdays
@@ -44,12 +58,12 @@ export const WorkdaysCard = async (props: IWorkdaysCardProps) => {
           {title}
         </CardTitle>
         <CardDescription className="flex items-center justify-between">
-          <div>{today}</div>
-          <LiveClock />
+          <span>{today}</span>
+          <LiveClock now={now} />
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {children}
+        {typeof children === "function" ? children(now) : children}
       </CardContent>
     </Card>
   );

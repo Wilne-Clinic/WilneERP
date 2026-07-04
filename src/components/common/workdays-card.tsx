@@ -59,16 +59,16 @@ export const WorkdaysCard = (props: IWorkdaysCardProps) => {
               <button
                 type="button"
                 onClick={onTitleClick}
-                className="text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
+                className="text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer select-none"
               >
                 {title}
               </button>
             ) : (
-              title
+              <span className="select-none">{title}</span>
             )}
           </CardTitle>
           <CardDescription className="flex items-center justify-between">
-            <span>{today}</span>
+            <span className="select-none">{today}</span>
             <LiveClock now={now} />
           </CardDescription>
         </CardHeader>

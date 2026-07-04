@@ -40,7 +40,7 @@ export const LiveClock = ({
   return (
     <time
       suppressHydrationWarning
-      className={cn("tabular-nums", className)}
+      className={cn("tabular-nums select-none", className)}
       {...props}
     >
       {now ? now.toLocaleTimeString(locale, timeFormat) : "--:--:--"}

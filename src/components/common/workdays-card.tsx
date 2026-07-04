@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { AttendancePanel } from "@/features/workdays/components/AttendanceProcess";
 import { getMyWorkdayAction } from "@/features/workdays/actions/getMyWorkday";
+import { LiveClock } from "@/components/common/live-clock";
 import { cn } from "@/lib/utils";
 
 export interface IWorkdaysCardProps extends React.ComponentProps<"div"> {
@@ -43,12 +44,8 @@ export const WorkdaysCard = async (props: IWorkdaysCardProps) => {
           {title}
         </CardTitle>
         <CardDescription className="flex items-center justify-between">
-          <div >
-          {today}
-          </div>
-          <div>
-            // current time with "hh:mm:ss" format
-          </div>
+          <div>{today}</div>
+          <LiveClock />
         </CardDescription>
       </CardHeader>
       <CardContent>

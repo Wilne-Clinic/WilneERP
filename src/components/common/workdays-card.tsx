@@ -14,9 +14,18 @@ import {
 import { LiveClock } from "@/components/common/live-clock";
 import { cn } from "@/lib/utils";
 
+const DEFAULT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+};
+
 export interface IWorkdaysCardProps extends Omit<React.ComponentProps<"div">, "children"> {
   title: string;
   onTitleClick?: () => void;
+  dateFormat?: Intl.DateTimeFormatOptions;
+  locale?: string;
   children?: React.ReactNode | ((now: Date | null) => React.ReactNode);
 }
 
@@ -26,6 +35,8 @@ export const WorkdaysCard = (props: IWorkdaysCardProps) => {
     className,
     children,
     onTitleClick,
+    dateFormat = DEFAULT_DATE_FORMAT,
+    locale = "en-US",
     ...rest
   } = props;
 
@@ -37,12 +48,7 @@ export const WorkdaysCard = (props: IWorkdaysCardProps) => {
     return () => clearInterval(timer);
   }, []);
 
-  const today = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  const today = (now ?? new Date()).toLocaleDateString(locale, dateFormat);
 
   return (
     <div>

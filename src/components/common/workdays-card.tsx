@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { LiveClock } from "@/components/common/live-clock";
+import { Time } from "@/components/common/time";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
@@ -75,7 +75,7 @@ export const WorkdaysCard = (props: IWorkdaysCardProps) => {
           </CardTitle>
           <CardDescription className="flex items-center justify-between">
             <span className="select-none">{today}</span>
-            <LiveClock now={now} />
+            <Time value={now} />
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -80,6 +80,7 @@ export const WorkdaysCard = ({
             <span className="select-none">{today}</span>
             <Time
               locale={locale}
+              timeFormat={resolvedFormat}
               value={now}
             />
           </CardDescription>

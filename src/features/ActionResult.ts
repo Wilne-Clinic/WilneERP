@@ -1,21 +1,14 @@
-export type ActionErrorCode =
-  | "UNAUTHENTICATED"
-  | "FORBIDDEN"
-  | "NOT_FOUND"
-  | "CONFLICT"
-  | "VALIDATION"
-  | "EXPIRED"
-  | "UNKNOWN";
+// src/features/ActionResult.ts
+
+type ActionError = {
+  code: string;
+  message: string;
+  description?: string;
+};
 
 export type ActionSuccessResult<T = unknown> = {
   success: true;
   data?: T;
-};
-
-type ActionError = {
-  code: ActionErrorCode;
-  message: string;
-  description?: string;
 };
 
 export type ActionFailureResult = {

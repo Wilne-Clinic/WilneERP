@@ -26,7 +26,7 @@ export const verifyAttendanceCodeAction = async ({
       return {
         success: false,
         error: {
-          code: "EXPIRED",
+          code: "Expired",
           message: "This code has expired. Please start again.",
         },
       };
@@ -35,7 +35,7 @@ export const verifyAttendanceCodeAction = async ({
     return {
       success: false,
       error: {
-        code: "VALIDATION",
+        code: "Invalid",
         message: "Incorrect code. Please try again.",
       },
     };
@@ -44,7 +44,7 @@ export const verifyAttendanceCodeAction = async ({
     return {
       success: false,
       error: {
-        code: "UNKNOWN",
+        code: "Unknown",
         message: "Could not verify the code. Please try again.",
       },
     };

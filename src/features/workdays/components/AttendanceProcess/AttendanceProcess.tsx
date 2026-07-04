@@ -20,9 +20,6 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
   const [isRequesting, startRequest] = useTransition();
   const [isVerifying, startVerify] = useTransition();
 
-  // Derive remaining time from the server's expiresAt against the wall clock,
-  // so an existing/short-lived process shows the correct countdown and the UI
-  // returns to the Check In button the moment it truly expires.
   useEffect(() => {
     if (processID === null || expiresAt === null) {
       return;
@@ -76,8 +73,7 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
       if (!result.success) {
         toast.error(result.error.message);
 
-        if (result.error.code === "EXPIRED") {
-          // Reset the process if the code has expired
+        if (result.error.code === "") {
           setProcessID(null);
           setExpiresAt(null);
         }

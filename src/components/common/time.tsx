@@ -17,16 +17,20 @@ export interface ITimeProps extends React.ComponentProps<"time"> {
 
 export const Time = ({
   value,
-  timeFormat = DEFAULT_TIME_FORMAT,
+  timeFormat,
   locale = "en-US",
   className,
   ...props
-}: ITimeProps) => (
-  <time
-    suppressHydrationWarning
-    className={cn("tabular-nums select-none", className)}
-    {...props}
-  >
-    {value ? value.toLocaleTimeString(locale, timeFormat) : "--:--:--"}
-  </time>
-);
+}: ITimeProps) => {
+  const resolvedFormat = { ...DEFAULT_TIME_FORMAT, ...timeFormat };
+
+  return (
+    <time
+      suppressHydrationWarning
+      className={cn("tabular-nums select-none", className)}
+      {...props}
+    >
+      {value ? value.toLocaleTimeString(locale, resolvedFormat) : "--:--:--"}
+    </time>
+  );
+};

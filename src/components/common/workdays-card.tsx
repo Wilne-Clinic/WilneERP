@@ -39,7 +39,7 @@ export const WorkdaysCard = ({
   children,
   onTitleClick,
   locale = "en-US",
-  datetimeFormat = DEFAULT_DATETIME_FORMAT,
+  datetimeFormat,
   ...others
 }: IWorkdaysCardProps) => {
   const [now, setNow] = useState<Date | null>(null);
@@ -50,7 +50,7 @@ export const WorkdaysCard = ({
     return () => clearInterval(timer);
   }, []);
 
-  const resolvedFormat = datetimeFormat;
+  const resolvedFormat = { ...DEFAULT_DATETIME_FORMAT, ...datetimeFormat };
   const today = (now ?? new Date()).toLocaleDateString(locale, resolvedFormat);
 
   return (

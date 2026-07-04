@@ -22,47 +22,65 @@ const STATUS_META: Record<WorkdayStatus, { label: string; dot: string }> = {
 // Statuses where the employee is actively on the clock (total keeps counting).
 const ACTIVE_STATUSES: WorkdayStatus[] = ["OnDuty", "OnBreak"];
 
-const formatTime = (date?: Date | null) => {
-  if (!date) return "—";
-  return new Date(date).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-  });
+const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
+  hour: "numeric",
+  minute: "2-digit",
 };
 
-const formatDuration = (ms: number) => {
-  if (ms <= 0) return "0m";
-  const totalMinutes = Math.floor(ms / (60 * 1000));
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  if (hours === 0) return `${minutes}m`;
-  return `${hours}h ${minutes}m`;
+const formatTime = (
+  date: Date | null | undefined,
+  options: Intl.DateTimeFormatOptions,
+  locale: string,
+) => {
+  if (!date) return "—";
+  return new Date(date).toLocaleTimeString(locale, options);
+};
+
+const formatDuration = (ms: number, withSeconds: boolean) => {
+  if (ms <= 0) return withSeconds ? "0s" : "0m";
+  const totalSeconds = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const parts: string[] = [];
+  if (hours > 0) parts.push(`${hours}h`);
+  if (hours > 0 || minutes > 0) parts.push(`${minutes}m`);
+  if (withSeconds || parts.length === 0) parts.push(`${seconds}s`);
+  return parts.join(" ");
 };
 
 type WorkdaySummaryProps = {
   workday: IEmployeeWorkday | null;
+  /** Locale + options for rendering the In/Out clock times. */
+  timeFormat?: Intl.DateTimeFormatOptions;
+  locale?: string;
 };
 
-export const WorkdaySummary = ({ workday }: WorkdaySummaryProps) => {
+export const WorkdaySummary = ({
+  workday,
+  timeFormat = DEFAULT_TIME_FORMAT,
+  locale = "en-US",
+}: WorkdaySummaryProps) => {
   const status: WorkdayStatus = workday?.status ?? "NotArrived";
   const timedIn = workday?.timedIn ? new Date(workday.timedIn) : null;
   const timedOut = workday?.timedOut ? new Date(workday.timedOut) : null;
   const isActive = ACTIVE_STATUSES.includes(status) && !!timedIn && !timedOut;
 
-  // While on the clock, tick once a minute so the live total stays current.
+  // While on the clock, tick once a second so the live total counts in seconds.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!isActive) return;
     setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 30 * 1000);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [isActive]);
 
   let total = "—";
   if (timedIn && timedOut) {
-    total = formatDuration(timedOut.getTime() - timedIn.getTime());
+    total = formatDuration(timedOut.getTime() - timedIn.getTime(), false);
   } else if (timedIn && isActive) {
-    total = formatDuration(now - timedIn.getTime());
+    total = formatDuration(now - timedIn.getTime(), true);
   }
 
   const meta = STATUS_META[status];
@@ -85,8 +103,12 @@ export const WorkdaySummary = ({ workday }: WorkdaySummaryProps) => {
       </div>
 
       <div className="grid grid-cols-3 px-2 py-3">
-        <Stat label="In" value={formatTime(timedIn)} />
-        <Stat label="Out" value={formatTime(timedOut)} className="border-x border-border" />
+        <Stat label="In" value={formatTime(timedIn, timeFormat, locale)} />
+        <Stat
+          label="Out"
+          value={formatTime(timedOut, timeFormat, locale)}
+          className="border-x border-border"
+        />
         <Stat
           label="Total"
           value={total}

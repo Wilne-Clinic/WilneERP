@@ -3,6 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -47,13 +48,24 @@ export const WorkdaysCard = (props: IWorkdaysCardProps) => {
     <div>
       <Card className={cn("w-full max-w-sm", className)} {...rest}>
         <CardHeader>
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase select-none">
+          <Link
+            href="/workdays"
+            className="text-xs font-medium tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm w-fit"
+          >
             Workdays
-            // Redirect to the workdays (/workdays)
-          </p>
+          </Link>
           <CardTitle className="text-2xl font-semibold tracking-tight text-balance">
-            {title}
-            // provide event on click
+            {onTitleClick ? (
+              <button
+                type="button"
+                onClick={onTitleClick}
+                className="text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
+              >
+                {title}
+              </button>
+            ) : (
+              title
+            )}
           </CardTitle>
           <CardDescription className="flex items-center justify-between">
             <span>{today}</span>

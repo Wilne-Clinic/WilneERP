@@ -18,12 +18,12 @@ const AttendancesPage = async () => {
   });
 
   return (
-    <PageContent>
-      <main className="flex justify-center mt-8">
-        <WorkdaysCard title="Attendance">
-          <AttendancePanel initialWorkday={workday} />
-        </WorkdaysCard>
-      </main>
+    <PageContent className="flex flex-col items-center py-8">
+      <WorkdaysCard
+        title="Attendance"
+      >
+        <AttendancePanel initialWorkday={workday} />
+      </WorkdaysCard>
     </PageContent>
   );
 };

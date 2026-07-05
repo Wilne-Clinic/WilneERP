@@ -2,7 +2,7 @@
 
 import { IEmployeeWorkday } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
 import { AttendanceProcess } from "./AttendanceProcess";
-import { AttendanceSummary } from "./AttendanceSummary";
+import { AttendanceStatus } from "./AttendanceStatus";
 import { WorkdaysCard } from "@/components/common/workdays-card";
 
 interface IAttendancePanelProps {
@@ -17,7 +17,7 @@ export const AttendancePanel = ({ workday }: IAttendancePanelProps) => {
     >
       {(now) => (
         <div className="flex flex-col gap-6">
-          <AttendanceSummary
+          <AttendanceStatus
             now={now}
             workday={workday}
           />

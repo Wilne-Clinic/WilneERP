@@ -1,4 +1,4 @@
-// src/features/workdays/components/AttendanceProcess/AttendanceSummary.tsx
+// src/features/workdays/components/AttendancePanel/AttendanceStatus.tsx
 
 "use client";
 
@@ -6,21 +6,13 @@ import { WorkdaysProcessTime } from "@/components/common/workdays-process-time";
 import { cn } from "@/lib/utils";
 import { IEmployeeWorkday, WorkdayStatus } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
 
-/* Old Ones
-const STATUS_META: Record<WorkdayStatus, { label: string; dot: string }> = {
-  NotArrived: { label: "Not arrived", dot: "bg-muted-foreground/40" },
-  OnDuty: { label: "On duty", dot: "bg-emerald-500" },
-  OnBreak: { label: "On break", dot: "bg-sky-500" },
-  CheckedOut: { label: "Checked out", dot: "bg-muted-foreground" },
-  OnLeave: { label: "On leave", dot: "bg-violet-500" },
-  Absent: { label: "Absent", dot: "bg-destructive" },
-  DayOff: { label: "Day off", dot: "bg-muted-foreground/40" },
-*/
-
-
 const STATUS_META: Record<WorkdayStatus, { label: string; dot: string }> = {
   Scheduled: { label: "Not Clocked In", dot: "bg-muted-foreground/40" },
   OnDuty: { label: "Working", dot: "bg-emerald-500" },
+  Completed: { label: "Completed", dot: "bg-muted-foreground" },
+  OnLeave: { label: "On Leave", dot: "bg-violet-500" },
+  Absent: { label: "Absent", dot: "bg-destructive" },
+  DayOff: { label: "Day Off", dot: "bg-muted-foreground/40" },
 };
 
 const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
@@ -42,19 +34,19 @@ const formatDuration = (ms: number) => {
   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 };
 
-export interface IAttendanceSummaryProps {
+export interface IAttendanceStatusProps {
   workday: IEmployeeWorkday | null;
   now: Date | null;
   timeFormat?: Intl.DateTimeFormatOptions;
   locale?: string;
 }
 
-export const AttendanceSummary = ({
+export const AttendanceStatus = ({
   workday,
   now,
   timeFormat = DEFAULT_TIME_FORMAT,
   locale = "en-US",
-}: IAttendanceSummaryProps) => {
+}: IAttendanceStatusProps) => {
   const status: WorkdayStatus = workday?.status ?? "Scheduled";
   const meta = STATUS_META[status];
   const showLate = !!workday?.isLate && status !== "Scheduled" && status !== "DayOff";

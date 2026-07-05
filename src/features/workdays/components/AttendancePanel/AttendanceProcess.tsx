@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { IEmployeeWorkday } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
 import { attendanceTimeInAction } from "@/features/workdays/actions/attendanceTimeIn";
 import { requestAttendanceProcessAction } from "@/features/workdays/actions/requestAttendanceProcess";
 import { verifyAttendanceCodeAction } from "@/features/workdays/actions/verifyAttendanceCode";
@@ -10,39 +11,30 @@ import { InitialProcess } from "./InitialProcess";
 import { VerifyProcess } from "./VerifyProcess";
 
 type AttendanceProcessProps = {
-  onCheckedIn?: () => void;
+  workday?: IEmployeeWorkday | null;
+  now?: Date;
+  onStart?: () => void;
 };
 
-export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) => {
+export const AttendanceProcess = ({
+  workday,
+  now = new Date(),
+  onStart
+}: AttendanceProcessProps = {}) => {
   const [processID, setProcessID] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(0);
   const [isRequesting, startRequest] = useTransition();
   const [isVerifying, startVerify] = useTransition();
 
+  const secondsLeft =
+    expiresAt !== null ? Math.max(0, Math.round((expiresAt - now.getTime()) / 1000)) : 0;
+
   useEffect(() => {
-    if (processID === null || expiresAt === null) {
-      return;
-    }
-
-    const tick = () => {
-      const remaining = Math.round((expiresAt - Date.now()) / 1000);
-
-      if (remaining <= 0) {
-        setSecondsLeft(0);
-        toast.error("Your attendance code expired. Please start again.");
-        setProcessID(null);
-        setExpiresAt(null);
-        return;
-      }
-
-      setSecondsLeft(remaining);
-    };
-
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [processID, expiresAt]);
+    if (expiresAt === null || secondsLeft > 0) return;
+    toast.error("Your attendance code expired. Please start again.");
+    setProcessID(null);
+    setExpiresAt(null);
+  }, [expiresAt, secondsLeft]);
 
   const handleStart = () => {
     startRequest(async () => {
@@ -91,9 +83,15 @@ export const AttendanceProcess = ({ onCheckedIn }: AttendanceProcessProps = {}) 
       toast.success("Clocked in successfully.");
       setProcessID(null);
       setExpiresAt(null);
-      onCheckedIn?.();
+      onStart?.();
     });
   };
+
+  const status = workday?.status ?? "Scheduled";
+
+  if (status !== "Scheduled") {
+    return null;
+  }
 
   return (
     <div className="flex flex-col items-center gap-6">

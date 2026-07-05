@@ -3,6 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LayoutGridIcon } from "lucide-react";
 import Link from "next/link";
 import {
   Card,
@@ -13,28 +14,29 @@ import {
 } from "@/components/ui/card";
 import { Time } from "@/components/common/time";
 import { Today } from "@/components/common/today";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export interface IWorkdaysCardProps extends Omit<React.ComponentProps<"div">, "children"> {
   title: string;
-  onTitleClick?: () => void;
+  titleLink?: string;
   locale?: string;
   dateFormat?: Intl.DateTimeFormatOptions;
   timeFormat?: Intl.DateTimeFormatOptions;
-  children?: React.ReactNode | ((now: Date | null) => React.ReactNode);
+  children?: React.ReactNode | ((now: Date) => React.ReactNode);
 }
 
 export const WorkdaysCard = ({
   title,
   className,
   children,
-  onTitleClick,
+  titleLink,
   locale = "en-US",
   dateFormat,
   timeFormat,
   ...others
 }: IWorkdaysCardProps) => {
-  const [now, setNow] = useState<Date | null>(null);
+  const [now, setNow] = useState<Date>(new Date());
 
   useEffect(() => {
     setNow(new Date());
@@ -43,24 +45,35 @@ export const WorkdaysCard = ({
   }, []);
 
   return (
-    <div>
-      <Card className={cn("w-full max-w-sm", className)} {...others}>
+    <div className="w-full max-w-sm">
+      <Card className={cn("pt-3", className)} {...others}>
         <CardHeader>
-          <Link
-            href="/workdays"
-            className="text-xs font-medium tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm w-fit"
-          >
-            Workdays
-          </Link>
+          <div className="flex items-center justify-between">
+            <Link
+              href="/workdays"
+              className="text-xs font-medium tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm w-fit"
+            >
+              Workdays
+            </Link>
+            <Button
+              variant="ghost"
+              size="sm"
+              render={<Link href="/" />}
+              nativeButton={false}
+              aria-label="All Applications"
+              className="hidden md:flex size-7 p-0 shrink-0"
+            >
+              <LayoutGridIcon className="size-5" />
+            </Button>
+          </div>
           <CardTitle className="text-2xl font-semibold tracking-tight text-balance">
-            {onTitleClick ? (
-              <button
-                type="button"
-                onClick={onTitleClick}
-                className="text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer select-none"
+            {titleLink ? (
+              <Link
+                href={titleLink}
+                className="text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm select-none"
               >
                 {title}
-              </button>
+              </Link>
             ) : (
               <span className="select-none">{title}</span>
             )}

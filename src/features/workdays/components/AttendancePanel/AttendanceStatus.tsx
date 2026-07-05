@@ -58,11 +58,20 @@ export const AttendanceStatus = ({
     : undefined;
 
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       <WorkdaysProcessTime
         startTime={formatTime(timedIn, timeFormat, locale)}
         endTime={duration}
       />
+      <div className="flex items-center gap-2">
+        <span className={cn("size-2 rounded-full", meta.dot)} aria-hidden="true" />
+        <span className="text-sm font-medium text-foreground">{meta.label}</span>
+        {showLate && (
+          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-600">
+            Late
+          </span>
+        )}
+      </div>
     </div>
   );
 };

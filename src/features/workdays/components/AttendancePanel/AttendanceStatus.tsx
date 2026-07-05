@@ -2,7 +2,8 @@
 
 "use client";
 
-import { WorkdaysProcessTime } from "@/components/common/workdays-process-time";
+import { ProcessTime } from "@/components/common/process-time";
+import { IProcessTime } from "@/lib/dt";
 import { cn } from "@/lib/utils";
 import { IEmployeeWorkday, WorkdayStatus } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
 
@@ -20,23 +21,17 @@ const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
   minute: "2-digit",
 };
 
-const formatTime = (
-  date: Date | null | undefined,
-  options: Intl.DateTimeFormatOptions,
-  locale: string,
-) => (date ? date.toLocaleTimeString(locale, options) : undefined);
-
-const formatDuration = (ms: number) => {
-  if (ms <= 0) return "0m";
-  const totalMinutes = Math.floor(ms / 60000);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+const toProcessTime = (workday: IEmployeeWorkday | null): IProcessTime | null => {
+  if (!workday?.timedIn) return null;
+  return {
+    start: new Date(workday.timedIn),
+    end: workday.timedOut ? new Date(workday.timedOut) : undefined,
+  };
 };
 
 export interface IAttendanceStatusProps {
   workday: IEmployeeWorkday | null;
-  now: Date | null;
+  now: Date;
   timeFormat?: Intl.DateTimeFormatOptions;
   locale?: string;
 }
@@ -51,17 +46,13 @@ export const AttendanceStatus = ({
   const meta = STATUS_META[status];
   const showLate = !!workday?.isLate && status !== "Scheduled" && status !== "DayOff";
 
-  const timedIn = workday?.timedIn ? new Date(workday.timedIn) : null;
-  const timedOut = workday?.timedOut ? new Date(workday.timedOut) : null;
-  const duration = timedIn
-    ? formatDuration((timedOut ?? now ?? timedIn).getTime() - timedIn.getTime())
-    : undefined;
-
   return (
     <div className="flex flex-col gap-3">
-      <WorkdaysProcessTime
-        startTime={formatTime(timedIn, timeFormat, locale)}
-        endTime={duration}
+      <ProcessTime
+        process={toProcessTime(workday)}
+        now={now}
+        timeFormat={timeFormat}
+        locale={locale}
       />
       <div className="flex items-center gap-2">
         <span className={cn("size-2 rounded-full", meta.dot)} aria-hidden="true" />

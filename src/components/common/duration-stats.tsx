@@ -1,9 +1,9 @@
-// src/components/common/process-time.tsx
+// src/components/common/duration-stats.tsx
 
 "use client";
 
 import { cn } from "@/lib/utils";
-import { formatDuration, getActiveDuration, IProcessTime } from "@/lib/dt";
+import { formatDuration, getActiveDuration, ITimeIntervals } from "@/lib/dt";
 
 interface IStatProps {
   label: string;
@@ -25,11 +25,12 @@ const Stat = ({ label, value, className }: IStatProps) => (
 const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
   hour: "numeric",
   minute: "2-digit",
+  hour12: true,
 };
 
-export interface IProcessTimeProps {
-  process?: IProcessTime | null;
+export interface IDurationStatsProps {
   now: Date;
+  timeIntervals: ITimeIntervals | null;
   startLabel?: string;
   durationLabel?: string;
   withSeconds?: boolean;
@@ -38,22 +39,22 @@ export interface IProcessTimeProps {
   locale?: string;
 }
 
-export const ProcessTime = ({
-  process,
+export const DurationStats = ({
   now,
+  timeIntervals,
   startLabel = "Start",
   durationLabel = "Duration",
   withSeconds = true,
   className,
   timeFormat = DEFAULT_TIME_FORMAT,
   locale = "en-US",
-}: IProcessTimeProps) => {
-  const startTime = process
-    ? process.start.toLocaleTimeString(locale, timeFormat)
+}: IDurationStatsProps) => {
+  const startTime = timeIntervals?.start
+    ? timeIntervals.start.toLocaleTimeString(locale, timeFormat)
     : "--:--";
 
-  const duration = process
-    ? formatDuration(getActiveDuration(process, now), withSeconds)
+  const duration = timeIntervals
+    ? formatDuration(getActiveDuration(timeIntervals, now), withSeconds)
     : "--:--:--";
 
   return (

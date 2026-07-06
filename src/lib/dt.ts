@@ -1,4 +1,5 @@
 // src/lib/dt.ts
+
 // Date Time Utilities
 
 export const transformToUTCDate = (localDate: Date): Date => new Date(Date.UTC(
@@ -11,28 +12,49 @@ export const transformToUTCDate = (localDate: Date): Date => new Date(Date.UTC(
 export const toUTCDateString = (d: Date): string =>
   `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 
-export interface IProcessTime {
+export interface ITimeIntervals {
   start: Date;
+  msIntervals: number[]; // Intervals in Milliseconds
   end?: Date;
-  pauses?: { start: Date; end?: Date; }[];
+  isActive?: boolean; // Optional, indicates if the first interval is active
 }
 
-// Elapsed time minus any paused time, capped at `process.end` (or `now` if
-// the process is still running). Each pause is capped the same way, so an
-// unclosed pause on a finished process doesn't count past that process's end.
-export const getActiveDuration = (process: IProcessTime, now: Date): number => {
-  const end = process.end ?? now;
-  const elapsed = end.getTime() - process.start.getTime();
+export const reduceTimeIntervals = (intervals: ITimeIntervals): {
+  isActive: boolean;
+  start: Date;
+  end?: Date;
+}[] => {
+  const reduced = intervals.msIntervals.reduce((result: { isActive: boolean; start: Date; end?: Date; }[], ms) => {
+    const lastInterval = result[result.length - 1];
+    const nextIntervalStart = new Date(lastInterval.start.getTime() + ms);
+    lastInterval.end = nextIntervalStart;
 
-  const paused = (process.pauses ?? []).reduce((sum, pause) => {
-    const pauseEnd = pause.end ?? end;
-    return sum + Math.max(0, pauseEnd.getTime() - pause.start.getTime());
+    result.push({
+      start: nextIntervalStart,
+      isActive: !lastInterval.isActive,
+    });
+    return result;
+  }, [{ start: intervals.start, isActive: intervals.isActive ?? true }]);
+
+  if (intervals.end) {
+    const lastInterval = reduced[reduced.length - 1];
+    lastInterval.end = intervals.end;
+  }
+
+  return reduced;
+}
+
+export const getActiveDuration = (timeIntervals: ITimeIntervals, now: Date = new Date()): number => {
+  const segments = reduceTimeIntervals(timeIntervals);
+
+  return segments.reduce((total, segment) => {
+    if (!segment.isActive) return total;
+    const end = segment.end ?? now;
+    return total + Math.max(0, end.getTime() - segment.start.getTime());
   }, 0);
-
-  return Math.max(0, elapsed - paused);
 };
 
-export const formatDuration = (ms: number, withSeconds = false): string => {
+export const formatDuration = (ms: number, withSeconds = true): string => {
   if (ms <= 0) return withSeconds ? "0s" : "0m";
 
   const totalSeconds = Math.floor(ms / 1000);

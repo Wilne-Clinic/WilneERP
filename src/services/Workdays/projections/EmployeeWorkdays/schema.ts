@@ -19,6 +19,7 @@ export interface IEmployeeWorkday {
 
   timedIn?: Date;
   timedOut?: Date;
+  msIntervals: number[];
 
   _version: number;
   _createdAt: Date;

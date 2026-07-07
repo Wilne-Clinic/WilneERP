@@ -18,8 +18,11 @@ export const InitialActivity = ({ isLoading, onSubmit }: IInitialActivityProps) 
 
   const handleChange = (value: string) => {
     setActivityID(value);
+
     if (value.length === ActivityIDLength) {
       onSubmit(value);
+
+      setActivityID("");
     }
   };
 

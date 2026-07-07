@@ -36,17 +36,17 @@ export const VerifyCode = ({
   };
 
   return (
-    <div className="flex w-full flex-col items-center gap-6 py-2">
-      <div className="flex w-full flex-col items-center gap-2 py-2">
+    <div className="flex w-full flex-col items-center gap-10 py-2">
+      <div className="flex w-full flex-col items-center gap-1.5 rounded-md border border-border bg-muted/30 px-4 py-4">
         <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase select-none">
           Activity ID
         </p>
-        <p className="font-mono text-4xl font-bold tracking-[0.3em] select-none">
+        <p className="font-mono text-2xl font-semibold tracking-[0.5em] select-none">
           {activityID}
         </p>
       </div>
 
-      <div className="flex w-full flex-col items-center gap-6">
+      <div className="flex w-full flex-col items-center gap-4">
         <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase select-none">
           Verify Code
         </p>

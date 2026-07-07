@@ -22,6 +22,18 @@ export const AttendanceActivity = ({ now }: IAttendanceActivityProps) => {
   const handleRequestActivity = (activityID: string) => {
     startRequest(async () => {
       const result = await requestVerifyCodeAction({ activityID });
+
+      if (result.success) {
+        setActivity({
+          code: result.code,
+          name: result.name,
+          expiresAt: result.expiresAt,
+        });
+      } else {
+        // The way to handle error is incorrect.
+        toast.error(result.message || "Failed to verify activity ID");
+      }
+
       console.log("requestVerifyCodeAction result", result);
     });
   };

@@ -1,7 +1,7 @@
 // src/proxy.ts
 
 import { NextResponse, type NextRequest } from "next/server";
-import { IUserData, verifyAccessToken, verifyRefreshToken } from "@/lib/identities/tokenize";
+import { IUserIdentity, verifyAccessToken, verifyRefreshToken } from "@/lib/identities/tokenize";
 import { AccessTokenConfig, AccessTokenName, RefreshTokenConfig, RefreshTokenName } from "@/lib/identities/cookies";
 
 export const config = {
@@ -14,13 +14,14 @@ const DefaultPage = "/";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
   const isAuthPage = pathname.startsWith("/auth");
   const isSetupPage = pathname === "/setup";
 
   const accessToken = request.cookies.get(AccessTokenName)?.value;
   const refreshToken = request.cookies.get(RefreshTokenName)?.value;
 
-  let userData: IUserData | null = null;
+  let userData: IUserIdentity | null = null;
   let isAuthenticated = false;
 
   if (accessToken) {

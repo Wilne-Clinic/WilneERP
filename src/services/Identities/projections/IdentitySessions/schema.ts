@@ -8,9 +8,12 @@ export interface IIdentitySessions {
   _id: string;
   employeeID: string;
   identityID: string;
-  name: string;
-  email: string;
-  permissions: Record<string, any>;
   roles: IdentityRole[];
+  permissions: Record<string, any>;
   expiresAt: Date;
+  _createdBy: string;
+  _createdAt: Date;
+  _updatedAt: Date;
+  _updatedBy: string;
+  _version: number;
 }

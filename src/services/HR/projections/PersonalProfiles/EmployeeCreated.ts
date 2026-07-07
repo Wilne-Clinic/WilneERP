@@ -4,14 +4,14 @@ import { IProjection, } from "atomservices";
 import { connectStateStore } from "@/lib/data/connectStateStore";
 import { IEmployeeCreatedEvent } from "../../events/EmployeeCreated";
 import { AggregateType, EventNames } from "../../types";
-import { StateType } from "./schema";
+import { IPersonalProfile, StateType } from "./schema";
 
 export const PersonalProfileCreatedProjection: IProjection<IEmployeeCreatedEvent> = {
   name: EventNames.EmployeeCreated,
   aggregateType: AggregateType,
   stateType: StateType,
   project: async (event) => {
-    const StateStore = await connectStateStore(StateType);
+    const StateStore = await connectStateStore<IPersonalProfile>(StateType);
 
     await StateStore.updateOne(
       { _id: event.aggregateID },

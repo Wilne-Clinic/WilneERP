@@ -9,33 +9,23 @@ const ALG = "HS256";
 const AT_LIFETIME = "1h";
 const RT_LIFETIME = "9d";
 
-export interface IUserData {
+export interface IUserIdentity {
   employeeID: string;
-  identityID: string;
-  email: string;
-  name: string;
   permissions: Record<string, any>;
   roles: string[];
 };
 
 export const signAccessToken = async ({
   employeeID,
-  identityID,
-  email,
-  name,
   permissions,
   roles,
-  sessionID,
-}: IUserData & { sessionID: string; }) =>
+}: IUserIdentity) =>
   new SignJWT({
     employeeID,
-    identityID,
-    email,
-    name,
     permissions,
     roles,
   })
-    .setSubject(sessionID)
+    .setSubject(employeeID)
     .setProtectedHeader({ alg: ALG })
     .setIssuedAt()
     .setExpirationTime(AT_LIFETIME)
@@ -44,7 +34,7 @@ export const signAccessToken = async ({
 export const verifyAccessToken = async (token: string) => {
   try {
     const { payload } = await jwtVerify(token, ACCESS_SECRET);
-    return payload as unknown as IUserData;
+    return payload as unknown as IUserIdentity;
   } catch {
     return null;
   }

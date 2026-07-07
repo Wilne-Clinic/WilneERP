@@ -2,15 +2,14 @@
 
 "use server";
 
+import { cookies } from "next/headers";
+import { RefreshTokenConfig, RefreshTokenName } from "@/lib/identities/cookies";
 import { signRefreshToken } from "@/lib/identities/tokenize";
 import { getByEmail } from "@/services/HR/projections/EmployeeProfiles/qr/getByEmail";
 import { initiateSession } from "@/services/Identities/commands/InitiateSession";
 import { authenticate } from "@/services/Identities/projections/IdentityCredentials/qr/authenticate";
-import { service } from "@/services/service";
-import { cookies } from "next/headers";
-import { RefreshTokenConfig, RefreshTokenName } from "@/lib/identities/cookies";
-import { connectStateStore } from "@/lib/data/connectStateStore";
 import { StateType } from "@/services/Identities/projections/IdentitySessions/schema";
+import { service } from "@/services/service";
 
 export type AuthenticateParams = {
   email: string;
@@ -43,39 +42,21 @@ export const authenticateAction = async (
 
     if (authen.isAuthenticated) {
       const { identity } = authen;
-      const identityID = identity._id;
       const employeeID = employee._id;
 
       const session = initiateSession({
         payloads: {
           employeeID,
-          identityID,
-          email,
-          name: employee.name,
-          managerID: employee.managerID,
+          identityID: employee.identityID,
           permissions: identity.permissions,
-          roles: identity.roles || [],
+          roles: identity.roles,
         },
         _createdBy: employeeID,
         _version: 0,
       });
 
-      await service.dispatch(session);
-
-      const SessionStore = await connectStateStore(StateType);
-
-      let isProjected = false;
-      const startTime = Date.now();
-      const MAX_TIMEOUT_MS = 2000;
-
-      while (!isProjected && (Date.now() - startTime) < MAX_TIMEOUT_MS) {
-        const doc = await SessionStore.findOne({ _id: session.aggregateID });
-        if (doc) {
-          isProjected = true;
-        } else {
-          await new Promise((resolve) => setTimeout(resolve, 100));
-        }
-      }
+      const { afterProjections } = await service.dispatch(session);
+      await afterProjections[StateType];
 
       const refresh = await signRefreshToken({ sessionID: session.aggregateID });
       const cookieStore = await cookies();

@@ -1,22 +1,31 @@
 // src/lib/identities/resolveUser.ts
 
-import { cookies } from "next/headers";
-import { AccessTokenName } from "@/lib/identities/cookies";
-import { verifyAccessToken, IUserData } from "@/lib/identities/tokenize";
+import { resolveUserIdentity } from "./resolveUserIdentity";
+import { getByID as getProfileByID } from "@/services/HR/projections/EmployeeProfiles/qr/getByID";
 
-export const resolveUser = async (): Promise<IUserData | null> => {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(AccessTokenName)?.value;
+export const resolveUser = async () => {
+  const identity = await resolveUserIdentity();
 
-    if (!token) {
-      return null;
-    }
-
-    const userData = await verifyAccessToken(token);
-    return userData;
-  } catch (error) {
-    console.error("──► Exception encountered inside secure resolveUser handler:", error);
+  if (!identity) {
     return null;
   }
+
+  const profile = await getProfileByID({ _id: identity.employeeID });
+
+  if (!profile) {
+    return null;
+  }
+
+  return {
+    employeeID: profile._id,
+    name: profile.name,
+    email: profile.email,
+    mobile: profile.mobile,
+    status: profile.status,
+    position: profile.position,
+    departmentID: profile.departmentID,
+    managerID: profile.managerID,
+    timezone: profile.timezone,
+    officeHours: profile.officeHours,
+  };
 };

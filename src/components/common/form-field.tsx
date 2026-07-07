@@ -14,8 +14,10 @@ interface IFormFieldProps {
 export const FormField = ({ label, htmlFor, required, invalid, children, className }: IFormFieldProps) => (
   <Field className={cn("grid grid-cols-[140px_1fr] items-center gap-2", className)} data-invalid={invalid}>
     <FieldLabel htmlFor={htmlFor} className="text-sm font-medium text-foreground">
-      {label}
-      {required && <span className="text-destructive ml-0.5">*</span>}
+      <span>
+        {label}
+        {required && <span className="text-destructive ml-0.5">*</span>}
+      </span>
     </FieldLabel>
     <div className="min-w-0">
       {children}

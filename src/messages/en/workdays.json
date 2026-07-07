@@ -1,0 +1,14 @@
+{
+  "modular": "Workdays",
+  "pages": {
+    "attendances": {
+      "title": "Attendances",
+      "me": {
+        "OnDuty": "On Duty"
+      },
+      "stations": {
+        "title": "Stations"
+      }
+    }
+  }
+}

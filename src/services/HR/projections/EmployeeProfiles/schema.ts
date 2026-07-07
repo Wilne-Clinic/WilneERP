@@ -11,6 +11,44 @@ export type PayCyclesType = typeof PAY_CYCLES[number];
 export const EMPLOYMENT_TYPES = ["FullTime", "Contract", "Internship"] as const;
 export type EmploymentType = typeof EMPLOYMENT_TYPES[number];
 
+export type DayOfWeek = "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
+
+export interface IFixedHours {
+  type: "Fixed";
+  start: string;
+  late: string;
+  end: string;
+}
+
+export interface IFlexibleHours {
+  type: "Flexible";
+  start: string;
+  late: string;
+  hours: number;
+}
+
+// Result-Only Work Environment
+export interface IROWE {
+  type: "ROWE";
+}
+
+export type WorkingHours = IFixedHours | IFlexibleHours | IROWE;
+
+export interface ICompensation {
+  contact: {
+    type: EmploymentType;
+    rate: number;
+    cycle: PayCyclesType;
+    start: Date;
+    end?: Date;
+  };
+  leaves: {
+    annualLeaveAllowance: number;
+    sickLeaveAllowance: number;
+    restdays: number;
+  };
+}
+
 export interface IEmployeeProfile {
   _id: string;
 
@@ -22,19 +60,10 @@ export interface IEmployeeProfile {
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
+  timezone: number;
+  officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
 
-  compensation: {
-    type: EmploymentType;
-    rate: number;
-    cycle: PayCyclesType;
-    contractStart: Date;
-    contractEnd?: Date;
-  } | null;
-
-  leaveAllowances: {
-    annualLeaveAllowance: number;
-    sickLeaveAllowance: number;
-  } | null;
+  compensation: ICompensation | null;
 
   identityID: string | null;
 

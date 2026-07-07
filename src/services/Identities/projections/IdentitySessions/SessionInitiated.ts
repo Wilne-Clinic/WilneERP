@@ -17,11 +17,14 @@ export const SessionInitiatedProjection: IProjection<ISessionInitiatedEvent> = {
       _id: event.aggregateID,
       employeeID: event.payloads.employeeID,
       identityID: event.payloads.identityID,
-      name: event.payloads.name,
-      email: event.payloads.email,
-      permissions: event.payloads.permissions,
       roles: event.payloads.roles,
+      permissions: event.payloads.permissions,
       expiresAt: event.payloads.expiresAt,
+      _createdAt: event._createdAt,
+      _createdBy: event._createdBy,
+      _updatedAt: event._createdAt,
+      _updatedBy: event._createdBy,
+      _version: event._version,
     });
   },
 };

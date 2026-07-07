@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { ActionResult } from "@/features/ActionResult";
 import { resolveUser } from "@/lib/identities/resolveUser";
+import { toLocalDate } from "@/lib/dt";
 import { DayOfWeek } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { service } from "@/services/service";
 import { attendanceTimeIn } from "@/services/Workdays/commands/AttendanceTimeIn";
@@ -20,10 +21,8 @@ const DAYS: DayOfWeek[] = [
   "Saturday",
 ];
 
-const localWeekday = (at: Date, timezone: number): DayOfWeek => {
-  const local = new Date(at.getTime() + (timezone * 3600 * 1000));
-  return DAYS[local.getUTCDay()];
-};
+const localWeekday = (at: Date, timezone: number): DayOfWeek =>
+  DAYS[toLocalDate(at, timezone).getUTCDay()];
 
 export const attendanceTimeInAction = async (): Promise<ActionResult> => {
   try {
@@ -67,6 +66,7 @@ export const attendanceTimeInAction = async (): Promise<ActionResult> => {
         employeeName: user.name,
         departmentID: user.departmentID,
         timedInAt: now,
+        timezone: user.timezone,
         isLate,
       },
       _version: _version + 1,

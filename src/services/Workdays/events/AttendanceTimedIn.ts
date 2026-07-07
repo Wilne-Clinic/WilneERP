@@ -6,6 +6,7 @@ export interface IAttendanceTimedInEvent extends IEvent<{
   employeeName: string;
   departmentID: string | null;
   timedInAt: Date;
+  timezone: number;
   isLate: boolean;
   deviceInfo?: string;
 }> { }

@@ -12,6 +12,11 @@ export const transformToUTCDate = (localDate: Date): Date => new Date(Date.UTC(
 export const toUTCDateString = (d: Date): string =>
   `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 
+// Shifts an instant by a timezone offset (in hours) so its UTC getters read as
+// local time. Used to bucket events by an employee's local calendar day.
+export const toLocalDate = (at: Date, timezoneOffsetHours: number): Date =>
+  new Date(at.getTime() + timezoneOffsetHours * 3600 * 1000);
+
 export interface ITimeIntervals {
   start: Date;
   msIntervals: number[]; // Intervals in Milliseconds

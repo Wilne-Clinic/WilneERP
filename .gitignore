@@ -11,6 +11,9 @@ pnpm-lock.yaml
 !.yarn/releases
 !.yarn/versions
 
+# temp
+/.temp
+
 # testing
 /coverage
 

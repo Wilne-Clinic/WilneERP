@@ -2,8 +2,20 @@
 "use client";
 
 import { useState } from "react";
+import { ScanQrCodeIcon } from "lucide-react";
+import { toast } from "sonner";
+
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { QrScanner } from "@/components/common/qr-scanner";
 
 const CodeLength = 6;
 
@@ -27,12 +39,26 @@ export const VerifyCode = ({
   onSubmit,
 }: IVerifyCodeProps) => {
   const [code, setCode] = useState("");
+  const [isScanning, setIsScanning] = useState(false);
 
   const handleChange = (value: string) => {
     setCode(value);
     if (value.length === CodeLength) {
       onSubmit(value);
     }
+  };
+
+  const handleScan = (value: string) => {
+    const scannedCode = value.trim();
+
+    if (scannedCode.length !== CodeLength) {
+      toast.error("That QR code isn't a valid verification code.");
+      return;
+    }
+
+    setIsScanning(false);
+    setCode(scannedCode);
+    onSubmit(scannedCode);
   };
 
   return (
@@ -83,7 +109,32 @@ export const VerifyCode = ({
             </span>
           )}
         </div>
+
+        <div className="flex w-full justify-center">
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            disabled={isLoading || secondsLeft <= 0}
+            onClick={() => setIsScanning(true)}
+          >
+            <ScanQrCodeIcon />
+            Scan QR Code
+          </Button>
+        </div>
       </div>
+
+      <Dialog open={isScanning} onOpenChange={setIsScanning}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Scan Verification Code</DialogTitle>
+            <DialogDescription>
+              Point your camera at the QR code shown on the station.
+            </DialogDescription>
+          </DialogHeader>
+          {isScanning && <QrScanner onScan={handleScan} />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

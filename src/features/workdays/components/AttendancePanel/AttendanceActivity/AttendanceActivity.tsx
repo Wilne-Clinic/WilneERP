@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { IEmployeeWorkday, WorkdayStatus } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
 import { attendanceTimeInAction } from "@/features/workdays/actions/attendanceTimeIn";
+import { attendanceTimeOutAction } from "@/features/workdays/actions/attendanceTimeOut";
 import { requestActivityAction } from "@/features/workdays/actions/requestActivity";
 import { verifyAttendanceCodeAction } from "@/features/workdays/actions/verifyAttendanceCode";
 import { InitialActivity } from "./InitialActivity";
@@ -25,6 +26,9 @@ export const AttendanceActivity = ({
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [isRequesting, startRequest] = useTransition();
   const [isVerifying, startVerify] = useTransition();
+
+  const status: WorkdayStatus = workday?.status ?? "Scheduled";
+  const isClockingOut = status === "OnDuty";
 
   const secondsLeft = expiresAt !== null ? Math.max(0, Math.round((expiresAt - now.getTime()) / 1000)) : 0;
 
@@ -62,21 +66,27 @@ export const AttendanceActivity = ({
         return;
       }
 
-      const timedIn = await attendanceTimeInAction();
-      if (!timedIn.success) {
-        toast.error(timedIn.error.message);
+      const result = isClockingOut
+        ? await attendanceTimeOutAction()
+        : await attendanceTimeInAction();
+
+      if (!result.success) {
+        toast.error(result.error.message);
         return;
       }
 
-      toast.success("Attendance verified successfully.");
+      toast.success(isClockingOut ? "Clocked out successfully." : "Attendance verified successfully.");
       setActivityID(null);
       setExpiresAt(null);
     });
   };
 
-  const status: WorkdayStatus = workday?.status ?? "Scheduled";
+  const handleCancel = () => {
+    setActivityID(null);
+    setExpiresAt(null);
+  };
 
-  if (status !== "Scheduled") {
+  if (status !== "Scheduled" && status !== "OnDuty") {
     return null;
   }
 
@@ -86,6 +96,7 @@ export const AttendanceActivity = ({
         <InitialActivity
           onStart={handleStart}
           isLoading={isRequesting}
+          mode={isClockingOut ? "stop" : "start"}
         />
       ) : (
         <VerifyCode
@@ -93,6 +104,7 @@ export const AttendanceActivity = ({
           secondsLeft={secondsLeft}
           isLoading={isVerifying}
           onSubmit={handleVerify}
+          onCancel={handleCancel}
         />
       )}
     </div>

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { ScanQrCodeIcon } from "lucide-react";
+import { ArrowLeftIcon, ScanQrCodeIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -30,6 +30,7 @@ interface IVerifyCodeProps {
   secondsLeft: number;
   isLoading?: boolean;
   onSubmit: (code: string) => void;
+  onCancel: () => void;
 }
 
 export const VerifyCode = ({
@@ -37,6 +38,7 @@ export const VerifyCode = ({
   secondsLeft,
   isLoading,
   onSubmit,
+  onCancel,
 }: IVerifyCodeProps) => {
   const [code, setCode] = useState("");
   const [isScanning, setIsScanning] = useState(false);
@@ -110,7 +112,7 @@ export const VerifyCode = ({
           )}
         </div>
 
-        <div className="flex w-full justify-center">
+        <div className="flex flex-col justify-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -120,6 +122,16 @@ export const VerifyCode = ({
           >
             <ScanQrCodeIcon />
             Scan QR Code
+          </Button>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="default"
+            disabled={isLoading}
+            onClick={onCancel}
+          >
+            <ArrowLeftIcon /> Back
           </Button>
         </div>
       </div>

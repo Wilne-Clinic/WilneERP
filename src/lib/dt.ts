@@ -68,3 +68,14 @@ export const formatDuration = (ms: number, withSeconds = true): string => {
   if (withSeconds || parts.length === 0) parts.push(`${seconds}s`);
   return parts.join(" ");
 };
+
+export const formatClock = (ms: number): string => {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return [hours, minutes, seconds]
+    .map((value) => value.toString().padStart(2, "0"))
+    .join(":");
+};

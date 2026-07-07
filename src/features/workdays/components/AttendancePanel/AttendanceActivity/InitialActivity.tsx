@@ -8,21 +8,37 @@ import { Spinner } from "@/components/ui/spinner";
 type InitialActivityProps = {
   onStart: () => void;
   isLoading: boolean;
+  mode?: "start" | "stop";
 };
 
-export const InitialActivity = ({ onStart, isLoading }: InitialActivityProps) => {
+const States = {
+  start: {
+    label: "Start",
+    ariaLabel: "Clock in",
+    hint: "Tap to clock in your attendance.",
+  },
+  stop: {
+    label: "Stop",
+    ariaLabel: "Clock out",
+    hint: "Tap to clock out your attendance.",
+  },
+};
+
+export const InitialActivity = ({ onStart, isLoading, mode = "start" }: InitialActivityProps) => {
+  const state = States[mode];
+
   return (
     <div className="flex flex-col items-center gap-6 py-4">
-      <HaloButton onClick={onStart} disabled={isLoading} aria-label="Check in">
+      <HaloButton onClick={onStart} disabled={isLoading} aria-label={state.ariaLabel}>
         {isLoading ? (
           <Spinner className="text-primary-foreground size-8" />
         ) : (
-          <span className="text-lg">Start</span>
+          <span className="text-lg">{state.label}</span>
         )}
       </HaloButton>
 
-      <p className="text-sm text-muted-foreground text-balance text-center">
-        Tap to start your attendance activity.
+      <p className="text-sm text-muted-foreground text-balance text-center select-none">
+        {state.hint}
       </p>
     </div>
   );

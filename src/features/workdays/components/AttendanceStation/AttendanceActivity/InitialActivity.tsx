@@ -21,8 +21,6 @@ export const InitialActivity = ({ isLoading, onSubmit }: IInitialActivityProps) 
 
     if (value.length === ActivityIDLength) {
       onSubmit(value);
-
-      setActivityID("");
     }
   };
 

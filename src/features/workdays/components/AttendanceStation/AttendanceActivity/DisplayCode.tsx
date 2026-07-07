@@ -111,7 +111,12 @@ export const DisplayCode = ({
         </p>
       </div>
 
-      <Button variant="outline" onClick={onDone} className="w-full">
+      <Button
+        variant="outline"
+        onClick={onDone}
+        size="lg"
+        className="w-full"
+      >
         Close
       </Button>
     </div>

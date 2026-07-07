@@ -1,38 +1,52 @@
 "use server";
 
+import { ActionWithResult } from "@/features/ActionResult";
 import { requestCode } from "@/services/Workdays/core/AttendanceActivities/requestCode";
 
 export type RequestVerifyCodeParams = {
   activityID: string;
 };
 
-export type RequestVerifyCodeResult = {
-  success: true;
+export type RequestVerifyCodeData = {
+  activityID: string;
   code: string;
   name: string;
   expiresAt: number;
-} | {
-  success: false;
 };
 
 export const requestVerifyCodeAction = async ({
   activityID,
-}: RequestVerifyCodeParams): Promise<RequestVerifyCodeResult> => {
+}: RequestVerifyCodeParams): Promise<ActionWithResult<RequestVerifyCodeData>> => {
   try {
     const result = await requestCode({ activityID });
 
     if (!result) {
-      return { success: false };
+      return {
+        success: false,
+        error: {
+          code: "NOT_FOUND",
+          message: "Invalid or expired Activity ID. Please try again.",
+        },
+      };
     }
 
     return {
       success: true,
-      code: result.code,
-      name: result.name,
-      expiresAt: result.expiresAt.getTime(),
+      data: {
+        activityID,
+        code: result.code,
+        name: result.name,
+        expiresAt: result.expiresAt.getTime(),
+      },
     };
   } catch (error) {
     console.error("[v0] requestVerifyCode failed:", error);
-    return { success: false };
+    return {
+      success: false,
+      error: {
+        code: "UNKNOWN",
+        message: "Could not verify the Activity ID. Please try again.",
+      },
+    };
   }
 };

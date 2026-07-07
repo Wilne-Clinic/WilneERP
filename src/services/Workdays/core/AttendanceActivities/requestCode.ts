@@ -11,6 +11,7 @@ export type RequestCodeParams = {
 };
 
 export type RequestCodeResult = {
+  activityID: string;
   code: string;
   name: string;
   expiresAt: Date;
@@ -18,7 +19,12 @@ export type RequestCodeResult = {
 
 const toResult = (activity: IAttendanceActivities | null): RequestCodeResult | null =>
   activity?.verifyCode
-    ? { code: activity.verifyCode, name: activity.name, expiresAt: activity.expiresAt }
+    ? {
+      activityID: activity._id,
+      code: activity.verifyCode,
+      name: activity.name,
+      expiresAt: activity.expiresAt
+    }
     : null;
 
 export const requestCode = async (params: RequestCodeParams): Promise<RequestCodeResult | null> => {

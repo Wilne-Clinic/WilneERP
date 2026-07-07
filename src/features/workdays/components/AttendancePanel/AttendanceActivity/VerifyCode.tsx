@@ -37,7 +37,7 @@ export const VerifyCode = ({
 
   return (
     <div className="flex w-full flex-col items-center gap-10 py-2">
-      <div className="flex w-full flex-col items-center gap-1.5 rounded-md border border-border bg-muted/30 px-4 py-4">
+      <div className="flex w-full flex-col items-center gap-1.5 rounded-md border border-border bg-muted/30 p-2">
         <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase select-none">
           Activity ID
         </p>
@@ -48,7 +48,7 @@ export const VerifyCode = ({
 
       <div className="flex w-full flex-col items-center gap-4">
         <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase select-none">
-          Verify Code
+          Verification Code
         </p>
         <InputOTP
           maxLength={CodeLength}

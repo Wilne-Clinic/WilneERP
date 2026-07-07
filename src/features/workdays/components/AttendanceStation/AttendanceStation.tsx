@@ -1,14 +1,14 @@
 "use client";
 
 import { WorkdaysCard } from "@/components/common/workdays-card";
-import { AttendanceProcess } from "./AttendanceProcess";
+import { AttendanceActivity } from "./AttendanceActivity";
 
 export const AttendanceStation = () => (
   <WorkdaysCard
     title="Attendance Station"
   >
     {(now) => (
-      <AttendanceProcess now={now} />
+      <AttendanceActivity now={now} />
     )}
   </WorkdaysCard>
 );

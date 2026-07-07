@@ -2,8 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { InitialActivity } from "./InitialActivity";
+import { requestVerifyCodeAction } from "@/features/workdays/actions/requestVerifyCode";
+import { toast } from "sonner";
 
-interface IAttendanceProcessProps {
+interface IAttendanceActivityProps {
   now: Date;
 }
 
@@ -13,14 +15,14 @@ type ActivityState = {
   expiresAt: number;
 };
 
-export const AttendanceProcess = ({ now }: IAttendanceProcessProps) => {
+export const AttendanceActivity = ({ now }: IAttendanceActivityProps) => {
   const [activity, setActivity] = useState<ActivityState | null>(null);
   const [isLoading, startRequest] = useTransition();
 
   const handleRequestActivity = (activityID: string) => {
     startRequest(async () => {
-      // Simulate an API call to request activity data
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const result = await requestVerifyCodeAction({ activityID });
+      console.log("requestVerifyCodeAction result", result);
     });
   };
 

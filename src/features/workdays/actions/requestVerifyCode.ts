@@ -3,7 +3,7 @@
 import { requestCode } from "@/services/Workdays/core/AttendanceActivities/requestCode";
 
 export type RequestVerifyCodeParams = {
-  processID: string;
+  activityID: string;
 };
 
 export type RequestVerifyCodeResult = {
@@ -16,10 +16,10 @@ export type RequestVerifyCodeResult = {
 };
 
 export const requestVerifyCodeAction = async ({
-  processID,
+  activityID,
 }: RequestVerifyCodeParams): Promise<RequestVerifyCodeResult> => {
   try {
-    const result = await requestCode({ processID });
+    const result = await requestCode({ activityID });
 
     if (!result) {
       return { success: false };

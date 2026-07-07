@@ -7,7 +7,7 @@ import { IAttendanceActivities, StateType } from "./schema";
 const VerifyCodeLength = 6;
 
 export type RequestCodeParams = {
-  processID: string;
+  activityID: string;
 };
 
 export type RequestCodeResult = {
@@ -23,7 +23,7 @@ const toResult = (activity: IAttendanceActivities | null): RequestCodeResult | n
 
 export const requestCode = async (params: RequestCodeParams): Promise<RequestCodeResult | null> => {
   const StateStore = await connectStateStore<IAttendanceActivities>(StateType);
-  const activity = await StateStore.findOne({ _id: params.processID });
+  const activity = await StateStore.findOne({ _id: params.activityID });
 
   if (!activity || activity.expiresAt <= new Date()) {
     return null;
@@ -33,14 +33,10 @@ export const requestCode = async (params: RequestCodeParams): Promise<RequestCod
     return toResult(activity);
   }
 
-  // Set the code only if it hasn't been set yet, so a concurrent request
-  // can't generate a second, different code for the same process. If this
-  // one loses the race, fall through and read back the winner's code.
   const updated = await StateStore.findOneAndUpdate(
-    { _id: params.processID, verifyCode: { $exists: false } },
+    { _id: params.activityID, verifyCode: { $exists: false } },
     { $set: { verifyCode: generateCode(VerifyCodeLength) } },
     { returnDocument: "after" },
   );
-
-  return toResult(updated ?? await StateStore.findOne({ _id: params.processID }));
+  return toResult(updated ?? await StateStore.findOne({ _id: params.activityID }));
 };

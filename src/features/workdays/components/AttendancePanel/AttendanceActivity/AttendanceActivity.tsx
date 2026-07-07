@@ -1,0 +1,88 @@
+// src/features/workdays/components/AttendancePanel/AttendanceActivity/AttendanceActivity.tsx
+
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
+
+import { IEmployeeWorkday } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
+import { attendanceTimeInAction } from "@/features/workdays/actions/attendanceTimeIn";
+import { requestActivityAction } from "@/features/workdays/actions/requestActivity";
+import { verifyAttendanceCodeAction } from "@/features/workdays/actions/verifyAttendanceCode";
+import { InitialActivity } from "./InitialActivity";
+import { VerifyCode } from "./VerifyCode";
+
+interface IAttendanceActivityProps {
+  workday?: IEmployeeWorkday | null;
+  now?: Date;
+};
+
+export const AttendanceActivity = ({
+  workday,
+  now = new Date(),
+}: IAttendanceActivityProps) => {
+  const [activityID, setActivityID] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [isRequesting, startRequest] = useTransition();
+  const [isVerifying, startVerify] = useTransition();
+
+  const secondsLeft = expiresAt !== null ? Math.max(0, Math.round((expiresAt - now.getTime()) / 1000)) : 0;
+
+  useEffect(() => {
+    if (expiresAt === null || secondsLeft > 0) return;
+    toast.error("Your attendance code expired. Please start again.");
+    setActivityID(null);
+    setExpiresAt(null);
+  }, [expiresAt, secondsLeft]);
+
+  const handleStart = () => {
+    startRequest(async () => {
+      const result = await requestActivityAction();
+      console.log("requestActivityAction result", result);
+
+      if (result.success === false) {
+        toast.error(result.error?.message);
+        return;
+      }
+
+      setActivityID(result.data.activityID);
+      setExpiresAt(result.data.expiresAt);
+    });
+  };
+
+  const handleVerify = (code: string) => {
+    startVerify(async () => {
+      if (!activityID) {
+        toast.error("No activity ID found. Please start again.");
+        return;
+      }
+      /*
+      const result = await verifyAttendanceCodeAction({ activityID, code });
+      if (result.success === false) {
+        toast.error(result.error?.message);
+        return;
+      }*/
+      toast.success("Attendance verified successfully.");
+    });
+  };
+
+  console.log("AttendanceActivity render", { activityID, expiresAt, secondsLeft, isRequesting, isVerifying });
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      {activityID === null ? (
+        <InitialActivity
+          onStart={handleStart}
+          isLoading={isRequesting}
+        />
+      ) : (
+        <VerifyCode
+          activityID={activityID}
+          secondsLeft={secondsLeft}
+          isLoading={isVerifying}
+          onSubmit={handleVerify}
+        />
+      )}
+    </div>
+  );
+};

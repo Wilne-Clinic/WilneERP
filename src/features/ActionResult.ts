@@ -6,9 +6,13 @@ type ActionError = {
   description?: string;
 };
 
-export type ActionSuccessResult<T = unknown> = {
+export type ActionSuccessWithResult<T = unknown> = {
   success: true;
-  data?: T;
+  data: T;
+};
+
+export type ActionSuccessResult = {
+  success: true;
 };
 
 export type ActionFailureResult = {
@@ -16,4 +20,5 @@ export type ActionFailureResult = {
   error: ActionError;
 };
 
-export type ActionResult<T = unknown> = ActionSuccessResult<T> | ActionFailureResult;
+export type ActionWithResult<T> = ActionSuccessWithResult<T> | ActionFailureResult;
+export type ActionResult = ActionSuccessResult | ActionFailureResult;

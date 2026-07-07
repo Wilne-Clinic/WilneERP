@@ -13,10 +13,10 @@ interface IStatProps {
 
 const Stat = ({ label, value, className }: IStatProps) => (
   <div className="flex flex-col gap-1 px-4 py-3">
-    <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+    <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground select-none">
       {label}
     </span>
-    <span className={cn("text-sm font-semibold text-foreground", className)}>
+    <span className={cn("text-sm font-semibold text-foreground select-none", className)}>
       {value}
     </span>
   </div>

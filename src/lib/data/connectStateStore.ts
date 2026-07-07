@@ -14,22 +14,22 @@ const StateStoreInitializers: Record<string, (col: Collection<any>) => Promise<v
     }, {
       unique: true,
       partialFilterExpression: { email: { $type: "string" } },
-      name: "_idx_unique_email",
+      name: "_idx_unique_email_",
     });
   },
   IdentitySessions: async (collection) => {
     await collection.createIndex({
       "expiresAt": 1
     }, {
-      name: "_idx_ttl_expires_at",
+      name: "_idx_ttl_expires_at_",
       expireAfterSeconds: 0,
     });
   },
-  AttendanceProcesses: async (collection) => {
+  _AttendanceActivities: async (collection) => {
     await collection.createIndex({
       "expiresAt": 1
     }, {
-      name: "_idx_ttl_expires_at",
+      name: "_idx_ttl_expires_at_",
       expireAfterSeconds: 0,
     });
   },

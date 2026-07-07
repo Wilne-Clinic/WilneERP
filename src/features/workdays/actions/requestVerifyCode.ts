@@ -1,6 +1,6 @@
 "use server";
 
-import { requestCode } from "@/services/Workdays/core/AttendanceProcesses/requestCode";
+import { requestCode } from "@/services/Workdays/core/AttendanceActivities/requestCode";
 
 export type RequestVerifyCodeParams = {
   processID: string;

@@ -1,7 +1,7 @@
 "use server";
 
 import { ActionResult } from "@/features/ActionResult";
-import { verifyCode } from "@/services/Workdays/core/AttendanceProcesses/verifyCode";
+import { verifyCode } from "@/services/Workdays/core/AttendanceActivities/verifyCode";
 
 export type VerifyAttendanceCodeParams = {
   processID: string;

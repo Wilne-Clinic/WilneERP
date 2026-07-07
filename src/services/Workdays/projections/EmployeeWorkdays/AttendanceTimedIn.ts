@@ -26,6 +26,7 @@ export const AttendanceTimedInProjection: IProjection<IAttendanceTimedInEvent> =
         status: "OnDuty",
         isLate: event.payloads.isLate,
         timedIn: event.payloads.timedInAt,
+        msIntervals: [],
 
         _version: event._version,
         _updatedAt: event._createdAt,

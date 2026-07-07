@@ -1,3 +1,4 @@
+// src/features/workdays/actions/attendanceTimeIn.ts
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -6,6 +7,7 @@ import { resolveUser } from "@/lib/identities/resolveUser";
 import { DayOfWeek } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { service } from "@/services/service";
 import { attendanceTimeIn } from "@/services/Workdays/commands/AttendanceTimeIn";
+import { getByID as getWorkdayByID } from "@/services/Workdays/projections/EmployeeWorkdays/qr/getByID";
 import { isTimeLate } from "@/services/Workdays/utils/isTimeLate";
 
 const DAYS: DayOfWeek[] = [
@@ -32,6 +34,18 @@ export const attendanceTimeInAction = async (): Promise<ActionResult> => {
         error: {
           code: "UNAUTHENTICATED",
           message: "Your session has expired. Please sign in again.",
+        },
+      };
+    }
+
+    const workday = await getWorkdayByID({ _id: user.employeeID });
+
+    if (workday?.status === "OnDuty") {
+      return {
+        success: false,
+        error: {
+          code: "ALREADY_ON_DUTY",
+          message: "You're already clocked in.",
         },
       };
     }
@@ -64,7 +78,7 @@ export const attendanceTimeInAction = async (): Promise<ActionResult> => {
 
     return { success: true };
   } catch (error) {
-    console.error("[v0] attendanceTimeInAction failed:", error);
+    console.error("[attendanceTimeInAction] error:", error);
     return {
       success: false,
       error: {

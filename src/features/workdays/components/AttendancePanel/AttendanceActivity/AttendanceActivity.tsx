@@ -5,7 +5,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { IEmployeeWorkday } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
+import { IEmployeeWorkday, WorkdayStatus } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
 import { attendanceTimeInAction } from "@/features/workdays/actions/attendanceTimeIn";
 import { requestActivityAction } from "@/features/workdays/actions/requestActivity";
 import { verifyAttendanceCodeAction } from "@/features/workdays/actions/verifyAttendanceCode";
@@ -38,7 +38,6 @@ export const AttendanceActivity = ({
   const handleStart = () => {
     startRequest(async () => {
       const result = await requestActivityAction();
-      console.log("requestActivityAction result", result);
 
       if (result.success === false) {
         toast.error(result.error?.message);
@@ -56,17 +55,30 @@ export const AttendanceActivity = ({
         toast.error("No activity ID found. Please start again.");
         return;
       }
-      /*
-      const result = await verifyAttendanceCodeAction({ activityID, code });
-      if (result.success === false) {
-        toast.error(result.error?.message);
+
+      const verified = await verifyAttendanceCodeAction({ activityID, code });
+      if (!verified.success) {
+        toast.error(verified.error.message);
         return;
-      }*/
+      }
+
+      const timedIn = await attendanceTimeInAction();
+      if (!timedIn.success) {
+        toast.error(timedIn.error.message);
+        return;
+      }
+
       toast.success("Attendance verified successfully.");
+      setActivityID(null);
+      setExpiresAt(null);
     });
   };
 
-  console.log("AttendanceActivity render", { activityID, expiresAt, secondsLeft, isRequesting, isVerifying });
+  const status: WorkdayStatus = workday?.status ?? "Scheduled";
+
+  if (status !== "Scheduled") {
+    return null;
+  }
 
   return (
     <div className="flex flex-col items-center gap-6">

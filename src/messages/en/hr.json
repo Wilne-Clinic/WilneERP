@@ -13,21 +13,27 @@
   "pages": {
     "employees": {
       "title": "Employees",
-      "emptyTitle": "No Employees",
-      "emptySubtitle": "Get started by creating a new employee.",
       "columns": {
         "name": "Name",
         "email": "Email",
         "mobile": "Mobile",
         "manager": "Manager",
         "position": "Position"
+      },
+      "empty": {
+        "title": "No Employees",
+        "subtitle": "Get started by creating a new employee."
+      }
+    },
+    "employeeDetails": {
+      "tabs": {
+        "work": "Profile",
+        "compensation": "Compensation",
+        "personal": "Personal"
       }
     },
     "departments": {
       "title": "Departments"
-    },
-    "attendants": {
-      "title": "Attendances"
     }
   }
 }

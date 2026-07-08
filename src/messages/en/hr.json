@@ -18,7 +18,8 @@
         "email": "Email",
         "mobile": "Mobile",
         "manager": "Manager",
-        "position": "Position"
+        "position": "Position",
+        "department": "Department"
       },
       "empty": {
         "title": "No Employees",
@@ -33,7 +34,16 @@
       }
     },
     "departments": {
-      "title": "Departments"
+      "title": "Departments",
+      "columns": {
+        "name": "Name",
+        "head": "Head",
+        "asstHead": "Assistant Head"
+      },
+      "empty": {
+        "title": "No Departments",
+        "subtitle": "Get started by creating a new department."
+      }
     }
   }
 }

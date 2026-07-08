@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useEmployees } from "@/features/hr/hooks/useHrData";
+import { useEmployees } from "@/features/hr/hooks/useHRData";
 
 const NONE = "none";
 

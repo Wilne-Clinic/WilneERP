@@ -1,7 +1,7 @@
 "use client";
 
 import { NetworkIcon } from "lucide-react";
-import { useEmployees } from "@/features/hr/hooks/useHrData";
+import { useEmployees } from "@/features/hr/hooks/useHRData";
 import { cn } from "@/lib/utils";
 
 interface IOrganizationChartProps {

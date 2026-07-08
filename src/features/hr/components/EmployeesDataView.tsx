@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 import { toCommon } from "@/lib/i18n/toCommon";
+import { useDepartments } from "@/features/hr/hooks/useHRData";
 
 interface IEmployeesDataViewProps {
   employees: IEmployeesListItem[];
@@ -18,8 +19,14 @@ export const EmployeesDataView = ({ employees }: IEmployeesDataViewProps) => {
   const c = toCommon();
   const t = toTranslations("hr").pages("employees");
   const router = useRouter();
+  const { departments } = useDepartments();
 
   const managers = employees.reduce((result, each) => {
+    result[each._id] = each.name;
+    return result;
+  }, {} as Record<string, string>);
+
+  const departmentNames = departments.reduce((result, each) => {
     result[each._id] = each.name;
     return result;
   }, {} as Record<string, string>);
@@ -42,6 +49,11 @@ export const EmployeesDataView = ({ employees }: IEmployeesDataViewProps) => {
     key: "position",
     label: t("columns.position"),
     render: (i) => i.position,
+    defaultVisible: true,
+  }, {
+    key: "department",
+    label: t("columns.department"),
+    render: (i) => i.departmentID ? departmentNames[i.departmentID] : null,
     defaultVisible: true,
   }, {
     key: "manager",

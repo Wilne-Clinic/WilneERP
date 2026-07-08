@@ -15,11 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { toUTCDateString, transformToUTCDate } from "@/lib/dt";
+import { transformToUTCDate } from "@/lib/dt";
+import { serializeFormData } from "@/lib/serializeFormData";
 import { updateEmployeeAction } from "@/features/hr/actions/updateEmployeeAction";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
 import { type IDepartment } from "@/features/hr/actions/getAllDepartmentsAction";
-import { useDepartments } from "@/features/hr/hooks/useHrData";
+import { useDepartments } from "@/features/hr/hooks/useHRData";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "./EmployeeSelect";
 import { OrganizationChart } from "./OrganizationChart";
@@ -133,35 +134,8 @@ export const buildInitialData = (
 
 export type SerializedEmployeeData = Record<keyof IEmployeeFormData, string | number>;
 
-// Deterministic JSON with recursively sorted keys, so object fields (officeHours)
-// compare equal regardless of key insertion order during dirty-checking.
-const stableStringify = (value: unknown): string => {
-  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "";
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
-  const entries = Object.keys(value as Record<string, unknown>)
-    .sort()
-    .map((k) => `${JSON.stringify(k)}:${stableStringify((value as Record<string, unknown>)[k])}`);
-  return `{${entries.join(",")}}`;
-};
-
-export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData => {
-  const serialized = {} as SerializedEmployeeData;
-
-  Object.keys(data).forEach((key) => {
-    const field = key as keyof IEmployeeFormData;
-    const value = data[field];
-
-    if (value instanceof Date) {
-      serialized[field] = toUTCDateString(value);
-    } else if (value !== null && typeof value === "object") {
-      serialized[field] = stableStringify(value);
-    } else {
-      serialized[field] = value ?? "";
-    }
-  });
-
-  return serialized;
-};
+export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData =>
+  serializeFormData(data);
 
 const MOBILE_PATTERN = /^\d+$/;
 
@@ -171,6 +145,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
   const [activeTab, setActiveTab] = useState("work");
   const [showCreateDepartment, setShowCreateDepartment] = useState(false);
   const { departments, mutate: mutateDepartments } = useDepartments();
+  const selectedDepartment = departments.find((dept) => dept._id === formData.departmentID);
 
   const handleInput = (field: keyof IEmployeeFormData, value: string) => {
     setFormData((prev) => {
@@ -293,7 +268,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
     if (result.success) {
       onSaved?.();
     } else {
-      console.error(`[v0] Failed to ${mode} employee`);
+      console.error(`[EmployeeDetail] Failed to ${mode} employee`);
     }
   };
 
@@ -407,7 +382,9 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                         <SelectValue
                           className="min-w-36"
                           placeholder="Select department"
-                        />
+                        >
+                          {selectedDepartment?.name}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {departments.map((dept) => (
@@ -416,7 +393,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                         <SelectItem value="__new__" className="text-primary">
                           <span className="flex items-center gap-1">
                             <PlusIcon className="size-3" />
-                            New
+                            New department
                           </span>
                         </SelectItem>
                       </SelectContent>
@@ -454,7 +431,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
 
         {/* ── Compensation Tab ── */}
         <TabsContent value="compensation" className="space-y-8 px-6">
-          <FormSection title="Compensation">
+          <FormSection title="Contract & Pay">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                 <FormField label="Employment Type">
@@ -465,7 +442,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                     <SelectTrigger>
                       <SelectValue
                         className="min-w-36"
-                        placeholder="Select type"
+                        placeholder="Select employment type"
                       />
                     </SelectTrigger>
                     <SelectContent>
@@ -482,7 +459,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                   <SelectTrigger>
                     <SelectValue
                       className="min-w-36"
-                      placeholder="Select cycle"
+                      placeholder="Select pay cycle"
                     />
                   </SelectTrigger>
                   <SelectContent>
@@ -548,7 +525,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                 />
               </FormField>
 
-              <FormField label="Rest Days">
+              <FormField label="Monthly Rest Days">
                 <Input
                   name="restdays"
                   type="number"

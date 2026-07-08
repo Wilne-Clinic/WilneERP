@@ -82,7 +82,7 @@ export const NewDepartmentForm = ({
       const result = await createDepartmentAction(params);
 
       if (result.success) {
-        onSuccess?.({ _id: result._id, name: formData.name.trim() });
+        onSuccess?.({ _id: result.data._id, name: formData.name.trim() });
         return true;
       } else {
         onError?.();

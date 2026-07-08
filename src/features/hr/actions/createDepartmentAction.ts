@@ -1,38 +1,51 @@
 "use server";
 
+import { ActionWithResult } from "@/features/ActionResult";
 import { createDepartment } from "@/services/HR/commands/CreateDepartment";
 import { currentUserID, service } from "@/services/service";
-
-type CreateDepartmentResult = {
-  success: true;
-  _id: string;
-} | {
-  success: false;
-};
 
 export type CreateDepartmentParams = {
   name: string;
   headID?: string;
+  asstHeadID?: string;
 };
 
-export const createDepartmentAction = async (params: CreateDepartmentParams): Promise<CreateDepartmentResult> => {
-  const { name, headID } = params;
+export type CreateDepartmentData = {
+  _id: string;
+};
 
-  const _createdBy = await currentUserID();
-  const _version = 0;
-  const command = createDepartment({
-    payloads: {
-      name,
-      headID: headID || null,
-    },
-    _createdBy,
-    _version,
-  });
+export const createDepartmentAction = async (params: CreateDepartmentParams): Promise<ActionWithResult<CreateDepartmentData>> => {
+  const { name, headID, asstHeadID } = params;
 
-  await service.dispatch(command);
+  try {
+    const _createdBy = await currentUserID();
+    const _version = 0;
+    const command = createDepartment({
+      payloads: {
+        name,
+        headID: headID || null,
+        asstHeadID: asstHeadID || null,
+      },
+      _createdBy,
+      _version,
+    });
 
-  return {
-    success: true,
-    _id: command.aggregateID,
-  };
+    await service.dispatch(command);
+
+    return {
+      success: true,
+      data: {
+        _id: command.aggregateID,
+      },
+    };
+  } catch (error) {
+    console.error("[createDepartmentAction] error:", error);
+    return {
+      success: false,
+      error: {
+        code: "UNKNOWN",
+        message: "Could not create the department. Please try again.",
+      },
+    };
+  }
 };

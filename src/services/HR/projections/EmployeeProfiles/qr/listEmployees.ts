@@ -4,7 +4,7 @@ import { IEmployeeProfile } from "@/services/HR/projections/EmployeeProfiles/sch
 import { connectStateStoreDB } from "@/lib/data/connectStateStore";
 import { StateType } from "../schema";
 
-export interface IEmployeesListItem extends Omit<IEmployeeProfile, "compensation" | "leaveAllowances"> { }
+export interface IEmployeesListItem extends Omit<IEmployeeProfile, "compensation" | "officeHours"> { }
 
 export async function listEmployees() {
   const db = await connectStateStoreDB();

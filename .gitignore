@@ -11,6 +11,9 @@ pnpm-lock.yaml
 !.yarn/releases
 !.yarn/versions
 
+# temp
+/.temp
+
 # testing
 /coverage
 
@@ -40,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# agent-browser verification screenshots (root-level only)
+/*.png

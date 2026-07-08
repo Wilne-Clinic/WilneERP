@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, MenuIcon } from "lucide-react";
+import { LayoutGridIcon, MenuIcon } from "lucide-react";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IModular } from "@/lib/core/modular";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ export function ModularNavigations({ modular }: IModularNavigationsProps) {
         aria-label="All Applications"
         className="hidden md:flex size-8 p-0 shrink-0"
       >
-        <LayoutGrid className="size-5" />
+        <LayoutGridIcon className="size-5" />
       </Button>
       <Button
         variant="ghost"

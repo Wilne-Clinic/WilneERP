@@ -1,21 +1,17 @@
 "use client";
 
-import { Network } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { NetworkIcon } from "lucide-react";
 import { useEmployees } from "@/features/hr/hooks/useHrData";
+import { cn } from "@/lib/utils";
 
-interface OrgChartProps {
-  /** The current employee's id (omit in create mode). */
+interface IOrganizationChartProps {
   employeeID?: string;
-  /** Current employee's display name. */
   name: string;
-  /** Current employee's job position. */
   position?: string;
-  /** Selected manager id (kept in sync with the Manager field). */
   managerID?: string;
 }
 
-export function OrganizationChart({ employeeID, name, position, managerID }: OrgChartProps) {
+export const OrganizationChart = ({ employeeID, name, position, managerID }: IOrganizationChartProps) => {
   const { employees } = useEmployees();
 
   const manager = managerID ? employees.find((e) => e._id === managerID) : undefined;
@@ -30,27 +26,27 @@ export function OrganizationChart({ employeeID, name, position, managerID }: Org
           Organization Chart
         </h2>
         <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-          <Network className="size-3.5" />
+          <NetworkIcon className="size-3.5" />
           Reporting line
         </span>
       </div>
 
       <div className="flex flex-col items-center">
         {/* Manager on top — blank placeholder labeled "Manager" when none */}
-        <OrgBox name={manager?.name ?? null} role={manager?.position ?? "Manager"} />
+        <OrganizationBox name={manager?.name ?? null} role={manager?.position ?? "Manager"} />
 
-        <OrgConnector />
+        <Connector />
 
         {/* Current employee */}
-        <OrgBox name={name || "—"} role={position || "No position"} current />
+        <OrganizationBox name={name || "—"} role={position || "No position"} current />
 
         {/* Direct reports — responsive grid that wraps cleanly for many reports */}
         {reports.length > 0 && (
           <>
-            <OrgConnector />
+            <Connector />
             <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {reports.map((r) => (
-                <OrgBox key={r._id} name={r.name} role={r.position ?? "No position"} />
+                <OrganizationBox key={r._id} name={r.name} role={r.position ?? "No position"} />
               ))}
             </div>
           </>
@@ -60,11 +56,9 @@ export function OrganizationChart({ employeeID, name, position, managerID }: Org
   );
 }
 
-function OrgConnector() {
-  return <div className="h-5 w-px bg-border" aria-hidden="true" />;
-}
+const Connector = () => (<div className="h-5 w-px bg-border" aria-hidden="true" />);
 
-function OrgBox({
+const OrganizationBox = ({
   name,
   role,
   current,
@@ -72,7 +66,7 @@ function OrgBox({
   name: string | null;
   role: string;
   current?: boolean;
-}) {
+}) => {
   const empty = !name;
   return (
     <div
@@ -102,4 +96,4 @@ function OrgBox({
       )}
     </div>
   );
-}
+};

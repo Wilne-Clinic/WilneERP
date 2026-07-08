@@ -6,12 +6,12 @@ import { Input } from "@/components/ui/input";
 import { EmployeeSelect } from "@/features/hr/components/EmployeeSelect";
 import { createDepartmentAction, CreateDepartmentParams } from "@/features/hr/actions/createDepartmentAction";
 
-export interface DepartmentFormData {
+export interface IDepartmentFormData {
   name: string;
   headID: string;
 }
 
-export interface NewDepartmentFormProps {
+export interface INewDepartmentFormProps {
   onSaveStart?: () => void;
   onSaveEnd?: () => void;
   onSuccess?: (result: { _id: string; name: string; }) => void;
@@ -19,20 +19,20 @@ export interface NewDepartmentFormProps {
   formRef?: React.RefObject<{ save: () => Promise<boolean>; reset: () => void; } | null>;
 }
 
-export function NewDepartmentForm({
+export const NewDepartmentForm = ({
   onSaveStart,
   onSaveEnd,
   onSuccess,
   onError,
   formRef,
-}: NewDepartmentFormProps) {
-  const [formData, setFormData] = useState<DepartmentFormData>({
+}: INewDepartmentFormProps) => {
+  const [formData, setFormData] = useState<IDepartmentFormData>({
     name: "",
     headID: "",
   });
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
 
-  const handleInput = (field: keyof DepartmentFormData, value: string) => {
+  const handleInput = (field: keyof IDepartmentFormData, value: string) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value
@@ -93,7 +93,6 @@ export function NewDepartmentForm({
     }
   };
 
-  // Expose save and reset methods via ref
   if (formRef) {
     formRef.current = { save, reset };
   }
@@ -120,4 +119,4 @@ export function NewDepartmentForm({
       </FormField>
     </div>
   );
-}
+};

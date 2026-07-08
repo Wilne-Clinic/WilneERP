@@ -2,7 +2,7 @@
 
 import { IEvent } from "atomservices";
 import { GenderType, MaritalStatus } from "../projections/PersonalProfiles/schema";
-import { EmployeeStatus, EmploymentType, PayCyclesType } from "../projections/EmployeeProfiles/schema";
+import { DayOfWeek, EmployeeStatus, ICompensation, WorkingHours } from "@/services/HR/projections/EmployeeProfiles/schema";
 
 export interface IEmployeeCreatedEvent extends IEvent<{
   name: string;
@@ -13,19 +13,10 @@ export interface IEmployeeCreatedEvent extends IEvent<{
   position: string | null;
   departmentID: string | null;
   managerID: string | null;
+  timezone: number;
+  officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
 
-  compensation: {
-    type: EmploymentType;
-    rate: number;
-    cycle: PayCyclesType;
-    contractStart: Date;
-    contractEnd?: Date;
-  } | null;
-
-  leaveAllowances: {
-    annualLeaveAllowance: number;
-    sickLeaveAllowance: number;
-  } | null;
+  compensation: ICompensation | null;
 
   firstname: string | null;
   lastname: string | null;

@@ -1,11 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { resolveIdentityID } from "@/lib/identities/resolveIdentityID";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
-import { EmployeeStatus, PayCyclesType, EmploymentType } from "@/services/HR/projections/EmployeeProfiles/schema";
+import { EmployeeStatus, ICompensation, DayOfWeek, WorkingHours } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
-import { service } from "@/services/service";
+import { currentUserID, service } from "@/services/service";
 
 type CreateEmployeeResult = {
   success: true;
@@ -27,19 +26,11 @@ export type CreateEmployeeParams = {
   position?: string;
   departmentID?: string;
   managerID?: string;
+  timezone: number;
+  officeHours?: Partial<Record<DayOfWeek, WorkingHours>>;
 
-  // Compensation
-  compensation?: {
-    type: EmploymentType;
-    rate: number;
-    cycle: PayCyclesType;
-    contractStart: Date;
-    contractEnd?: Date;
-  };
-  leaveAllowances?: {
-    annualLeaveAllowance: number;
-    sickLeaveAllowance: number;
-  };
+  // Compensation (nested: contract details + leave entitlements)
+  compensation?: ICompensation;
 
   // Personal
   firstname?: string;
@@ -70,8 +61,9 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     position,
     departmentID,
     managerID,
+    timezone,
+    officeHours,
     compensation,
-    leaveAllowances,
     firstname,
     lastname,
     birthdate,
@@ -85,7 +77,7 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     address,
   } = params;
 
-  const _createdBy = await resolveIdentityID();
+  const _createdBy = await currentUserID();
   const _version = 0;
   const command = createEmployee({
     payloads: {
@@ -96,8 +88,9 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
       position: position ?? null,
       departmentID: departmentID ?? null,
       managerID: managerID ?? null,
+      timezone,
+      officeHours: officeHours ?? {},
       compensation: compensation ?? null,
-      leaveAllowances: leaveAllowances ?? null,
       firstname: firstname ?? null,
       lastname: lastname ?? null,
       birthdate: birthdate ?? null,
@@ -114,15 +107,14 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     _version,
   });
 
-  const event = await service.dispatch(command);
+  await service.dispatch(command);
 
-  // Refresh the employees list so the new hire appears on navigation back.
   revalidatePath("/hr/employees");
 
   return {
     success: true,
     data: {
-      _id: event.aggregateID,
+      _id: command.aggregateID,
     },
   };
 };

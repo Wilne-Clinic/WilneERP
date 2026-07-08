@@ -8,29 +8,28 @@ declare global {
 }
 
 const StateStoreInitializers: Record<string, (col: Collection<any>) => Promise<void>> = {
-  Users: async (col) => {
-    await col.createIndex({
+  EmployeeProfiles: async (collection) => {
+    await collection.createIndex({
       email: 1,
     }, {
       unique: true,
-      name: "_idx_unique_email",
+      partialFilterExpression: { email: { $type: "string" } },
+      name: "_idx_unique_email_",
     });
   },
-
-  IdentitySessions: async (col) => {
-    await col.createIndex({
-      expiresAt: 1
+  IdentitySessions: async (collection) => {
+    await collection.createIndex({
+      "expiresAt": 1
     }, {
-      name: "_idx_ttl_session_expires_at",
+      name: "_idx_ttl_expires_at_",
       expireAfterSeconds: 0,
     });
   },
-
-  IdentityVerifications: async (col) => {
-    await col.createIndex({
-      expiresAt: 1,
+  _AttendanceActivities: async (collection) => {
+    await collection.createIndex({
+      "expiresAt": 1
     }, {
-      name: "_idx_ttl_verification_expires_at",
+      name: "_idx_ttl_expires_at_",
       expireAfterSeconds: 0,
     });
   },

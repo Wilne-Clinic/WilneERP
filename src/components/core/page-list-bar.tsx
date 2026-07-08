@@ -4,9 +4,9 @@ import { ReactNode, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { AddNewButton, IAddNewButtonProps } from "@/components/common/add-new-button";
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
-import { AddNewButton, IAddNewButtonProps } from "../add-new-button";
 
 const SearchBox = ({
   placeholder = "Search...",

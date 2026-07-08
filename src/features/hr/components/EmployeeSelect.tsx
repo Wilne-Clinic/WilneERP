@@ -11,7 +11,9 @@ import {
 } from "@/components/ui/select";
 import { useEmployees } from "@/features/hr/hooks/useHrData";
 
-export interface EmployeeSelectProps {
+const NONE = "none";
+
+export interface IEmployeeSelectProps {
   value: string;
   onChange: (employeeID: string) => void;
   placeholder?: string;
@@ -19,21 +21,22 @@ export interface EmployeeSelectProps {
   className?: string;
 }
 
-export function EmployeeSelect({
+export const EmployeeSelect = ({
   value,
   onChange,
   placeholder = "Select employee",
   excludeID = [],
   className
-}: EmployeeSelectProps) {
+}: IEmployeeSelectProps) => {
   const { employees, isLoading } = useEmployees();
 
+  const excludeKey = excludeID.join(",");
   const options = useMemo(
     () => employees.filter((e) => !excludeID.includes(e._id)),
-    [employees, excludeID],
+    [employees, excludeKey],
   );
   const isEmpty = options.length === 0;
-  const selectValue = value === "" ? "none" : value;
+  const selectValue = value === "" ? NONE : value;
   const selected = options.find((emp) => emp._id === value);
 
   return (
@@ -41,7 +44,7 @@ export function EmployeeSelect({
       value={selectValue}
       disabled={isLoading || isEmpty}
       onValueChange={(v) => {
-        if (v === "none") {
+        if (v === NONE) {
           onChange("");
         } else if (v) {
           onChange(v);
@@ -50,12 +53,12 @@ export function EmployeeSelect({
     >
       <SelectTrigger className={className}>
         <SelectValue placeholder={isLoading ? "Loading.." : placeholder}>
-          {value && selected ? selected.name : undefined}
+          {value && selected ? selected.name : "None"}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {!isLoading && !isEmpty && (
-          <SelectItem value="none" className="text-muted-foreground italic">
+          <SelectItem value={NONE} className="text-muted-foreground italic">
             None
           </SelectItem>
         )}
@@ -70,4 +73,4 @@ export function EmployeeSelect({
       </SelectContent>
     </Select>
   );
-}
+};

@@ -23,6 +23,7 @@ import { useDepartments } from "@/features/hr/hooks/useHrData";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "./EmployeeSelect";
 import { OrganizationChart } from "./OrganizationChart";
+import { Workdays } from "./Workdays";
 import {
   EmployeeStatus,
   EMPLOYEE_STATUSES,
@@ -31,6 +32,8 @@ import {
   EmploymentType,
   EMPLOYMENT_TYPES,
   IEmployeeProfile,
+  DayOfWeek,
+  WorkingHours,
 } from "@/services/HR/projections/EmployeeProfiles/schema";
 import {
   GenderType,
@@ -39,6 +42,7 @@ import {
   MARITAL_STATUS,
   IPersonalProfile,
 } from "@/services/HR/projections/PersonalProfiles/schema";
+import { DEFAULT_TIMEZONE } from "@/components/common/timezone-select";
 
 export interface IEmployeeFormHandle {
   save: () => Promise<void>;
@@ -69,6 +73,9 @@ export interface IEmployeeFormData {
   contractEnd: Date | undefined;
   annualLeaveAllowance: string;
   sickLeaveAllowance: string;
+  restdays: string;
+  timezone: number;
+  officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
   firstname: string;
   lastname: string;
   birthdate: Date | undefined;
@@ -97,13 +104,16 @@ export const buildInitialData = (
   position: employee?.position ?? "",
   departmentID: employee?.departmentID ?? "",
   managerID: employee?.managerID ?? "",
-  employmentType: employee?.compensation?.type ?? "",
-  rate: employee?.compensation ? String(employee.compensation.rate) : "",
-  cycle: employee?.compensation?.cycle ?? "",
-  contractStart: employee?.compensation?.contractStart ? new Date(employee.compensation.contractStart) : undefined,
-  contractEnd: employee?.compensation?.contractEnd ? new Date(employee.compensation.contractEnd) : undefined,
-  annualLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.annualLeaveAllowance) : "",
-  sickLeaveAllowance: employee?.leaveAllowances ? String(employee.leaveAllowances.sickLeaveAllowance) : "",
+  employmentType: employee?.compensation?.contact.type ?? "",
+  rate: employee?.compensation ? String(employee.compensation.contact.rate) : "",
+  cycle: employee?.compensation?.contact.cycle ?? "",
+  contractStart: employee?.compensation?.contact.start ? new Date(employee.compensation.contact.start) : undefined,
+  contractEnd: employee?.compensation?.contact.end ? new Date(employee.compensation.contact.end) : undefined,
+  annualLeaveAllowance: employee?.compensation ? String(employee.compensation.leaves.annualLeaveAllowance) : "",
+  sickLeaveAllowance: employee?.compensation ? String(employee.compensation.leaves.sickLeaveAllowance) : "",
+  restdays: employee?.compensation ? String(employee.compensation.leaves.restdays) : "",
+  timezone: employee?.timezone ?? DEFAULT_TIMEZONE,
+  officeHours: employee?.officeHours ?? {},
   firstname: personal?.firstname ?? "",
   lastname: personal?.lastname ?? "",
   birthdate: personal?.birthdate ? new Date(personal.birthdate) : undefined,
@@ -123,6 +133,17 @@ export const buildInitialData = (
 
 export type SerializedEmployeeData = Record<keyof IEmployeeFormData, string | number>;
 
+// Deterministic JSON with recursively sorted keys, so object fields (officeHours)
+// compare equal regardless of key insertion order during dirty-checking.
+const stableStringify = (value: unknown): string => {
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "";
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  const entries = Object.keys(value as Record<string, unknown>)
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${stableStringify((value as Record<string, unknown>)[k])}`);
+  return `{${entries.join(",")}}`;
+};
+
 export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData => {
   const serialized = {} as SerializedEmployeeData;
 
@@ -132,6 +153,8 @@ export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmploy
 
     if (value instanceof Date) {
       serialized[field] = toUTCDateString(value);
+    } else if (value !== null && typeof value === "object") {
+      serialized[field] = stableStringify(value);
     } else {
       serialized[field] = value ?? "";
     }
@@ -173,6 +196,18 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
     onChanged?.();
   };
 
+  const handleWorkdaysChange = (next: {
+    officeHours: Partial<Record<DayOfWeek, WorkingHours>>;
+    timezone: number;
+  }) => {
+    setFormData((prev) => ({
+      ...prev,
+      officeHours: next.officeHours,
+      timezone: next.timezone,
+    }));
+    onChanged?.();
+  };
+
   const validate = (): boolean => {
     const invalid = new Set<string>();
     if (!formData.name.trim()) invalid.add("name");
@@ -199,6 +234,11 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
         : undefined;
 
     const rate = Number(formData.rate);
+    const annual = Number(formData.annualLeaveAllowance);
+    const sick = Number(formData.sickLeaveAllowance);
+    const restdays = Number(formData.restdays);
+
+    // Compensation now nests contract details and leave entitlements together.
     const compensation =
       formData.rate.trim() &&
         !Number.isNaN(rate) &&
@@ -206,21 +246,18 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
         formData.employmentType &&
         formData.contractStart
         ? {
-          type: formData.employmentType as EmploymentType,
-          rate,
-          cycle: formData.cycle as PayCyclesType,
-          contractStart: transformToUTCDate(formData.contractStart),
-          contractEnd: formData.contractEnd ? transformToUTCDate(formData.contractEnd) : undefined,
-        }
-        : undefined;
-
-    const annual = Number(formData.annualLeaveAllowance);
-    const sick = Number(formData.sickLeaveAllowance);
-    const leaveAllowances =
-      formData.annualLeaveAllowance.trim() || formData.sickLeaveAllowance.trim()
-        ? {
-          annualLeaveAllowance: Number.isNaN(annual) ? 0 : annual,
-          sickLeaveAllowance: Number.isNaN(sick) ? 0 : sick,
+          contact: {
+            type: formData.employmentType as EmploymentType,
+            rate,
+            cycle: formData.cycle as PayCyclesType,
+            start: transformToUTCDate(formData.contractStart),
+            end: formData.contractEnd ? transformToUTCDate(formData.contractEnd) : undefined,
+          },
+          leaves: {
+            annualLeaveAllowance: Number.isNaN(annual) ? 0 : annual,
+            sickLeaveAllowance: Number.isNaN(sick) ? 0 : sick,
+            restdays: Number.isNaN(restdays) ? 0 : restdays,
+          },
         }
         : undefined;
 
@@ -232,8 +269,9 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
       position: formData.position || undefined,
       departmentID: formData.departmentID || undefined,
       managerID: formData.managerID || undefined,
+      timezone: formData.timezone ?? DEFAULT_TIMEZONE,
+      officeHours: formData.officeHours,
       compensation,
-      leaveAllowances,
       firstname: formData.firstname || undefined,
       lastname: formData.lastname || undefined,
       birthdate: formData.birthdate ? transformToUTCDate(formData.birthdate) : undefined,
@@ -325,75 +363,84 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
         {/* ── Work Tab ── */}
         <TabsContent value="work" className="px-6">
           <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2">
-            <FormSection title="Work Information">
-              <div className="grid grid-cols-1 gap-4">
-                <FormField label="Position">
-                  <Input
-                    name="position"
-                    placeholder="Position"
-                    value={formData.position}
-                    onChange={(e) => handleInput("position", e.target.value)}
-                  />
-                </FormField>
+            {/* Left column: Work Information + Workdays */}
+            <div className="flex flex-col gap-8">
+              <FormSection title="Work Information">
+                <div className="grid grid-cols-1 gap-4">
+                  <FormField label="Position">
+                    <Input
+                      name="position"
+                      placeholder="Position"
+                      value={formData.position}
+                      onChange={(e) => handleInput("position", e.target.value)}
+                    />
+                  </FormField>
 
-                <FormField label="Status">
-                  <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
-                    <SelectTrigger>
-                      <SelectValue
-                        className="w-32"
-                        placeholder="Select status"
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EMPLOYEE_STATUSES.map((s) => (
-                        <SelectItem key={s} value={s}>{s}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormField>
+                  <FormField label="Status">
+                    <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
+                      <SelectTrigger>
+                        <SelectValue
+                          className="w-32"
+                          placeholder="Select status"
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {EMPLOYEE_STATUSES.map((s) => (
+                          <SelectItem key={s} value={s}>{s}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormField>
 
-                <FormField label="Department">
-                  <Select
-                    value={formData.departmentID}
-                    onValueChange={(v) => {
-                      if (v === "__new__") {
-                        setShowCreateDepartment(true);
-                      } else if (v) {
-                        handleInput("departmentID", v);
-                      }
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue
-                        className="min-w-36"
-                        placeholder="Select department"
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {departments.map((dept) => (
-                        <SelectItem key={dept._id} value={dept._id}>{dept.name}</SelectItem>
-                      ))}
-                      <SelectItem value="__new__" className="text-primary">
-                        <span className="flex items-center gap-1">
-                          <PlusIcon className="size-3" />
-                          New
-                        </span>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormField>
+                  <FormField label="Department">
+                    <Select
+                      value={formData.departmentID}
+                      onValueChange={(v) => {
+                        if (v === "__new__") {
+                          setShowCreateDepartment(true);
+                        } else if (v) {
+                          handleInput("departmentID", v);
+                        }
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue
+                          className="min-w-36"
+                          placeholder="Select department"
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {departments.map((dept) => (
+                          <SelectItem key={dept._id} value={dept._id}>{dept.name}</SelectItem>
+                        ))}
+                        <SelectItem value="__new__" className="text-primary">
+                          <span className="flex items-center gap-1">
+                            <PlusIcon className="size-3" />
+                            New
+                          </span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormField>
 
-                <FormField label="Manager">
-                  <EmployeeSelect
-                    value={formData.managerID}
-                    placeholder="Select manager"
-                    excludeID={employee ? [employee._id] : []}
-                    onChange={(id) => handleInput("managerID", id)}
-                    className="min-w-36"
-                  />
-                </FormField>
-              </div>
-            </FormSection>
+                  <FormField label="Manager">
+                    <EmployeeSelect
+                      value={formData.managerID}
+                      placeholder="Select manager"
+                      excludeID={employee ? [employee._id] : []}
+                      onChange={(id) => handleInput("managerID", id)}
+                      className="min-w-36"
+                    />
+                  </FormField>
+                </div>
+              </FormSection>
+
+              <Workdays
+                officeHours={formData.officeHours}
+                timezone={formData.timezone}
+                onChange={handleWorkdaysChange}
+              />
+            </div>
 
             {/* Organization chart */}
             <OrganizationChart
@@ -498,6 +545,17 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                   placeholder="0"
                   value={formData.sickLeaveAllowance}
                   onChange={(e) => handleInput("sickLeaveAllowance", e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Rest Days">
+                <Input
+                  name="restdays"
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={formData.restdays}
+                  onChange={(e) => handleInput("restdays", e.target.value)}
                 />
               </FormField>
             </div>

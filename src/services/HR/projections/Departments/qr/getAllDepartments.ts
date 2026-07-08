@@ -1,3 +1,5 @@
+// src/services/HR/projections/Departments/qr/getAllDepartments.ts
+
 import { connectStateStore } from "@/lib/data/connectStateStore";
 import { IDepartment } from "@/services/HR/projections/Departments/schema";
 import { StateType } from "../schema";

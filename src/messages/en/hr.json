@@ -19,7 +19,8 @@
         "name": "Name",
         "email": "Email",
         "mobile": "Mobile",
-        "manager": "Manager"
+        "manager": "Manager",
+        "position": "Position"
       }
     },
     "departments": {

@@ -1,18 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ActionWithResult } from "@/features/ActionResult";
 import { updateEmployee } from "@/services/HR/commands/UpdateEmployee";
 import { EmployeeStatus, ICompensation, DayOfWeek, WorkingHours } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
 import { currentUserID, service } from "@/services/service";
 
-type UpdateEmployeeResult = {
-  success: true;
-  data: {
-    _id: string;
-  };
-} | {
-  success: false;
+export type UpdateEmployeeData = {
+  _id: string;
 };
 
 export type UpdateEmployeeParams = {
@@ -52,7 +48,7 @@ export type UpdateEmployeeParams = {
   };
 };
 
-export const updateEmployeeAction = async (params: UpdateEmployeeParams): Promise<UpdateEmployeeResult> => {
+export const updateEmployeeAction = async (params: UpdateEmployeeParams): Promise<ActionWithResult<UpdateEmployeeData>> => {
   const {
     _id,
     name,
@@ -78,50 +74,61 @@ export const updateEmployeeAction = async (params: UpdateEmployeeParams): Promis
     address,
   } = params;
 
-  const _createdBy = await currentUserID();
+  try {
+    const _createdBy = await currentUserID();
 
-  // Optimistic-concurrency: target the next version of the existing aggregate.
-  const { _version } = await service.getVersion(_id);
+    // Optimistic-concurrency: target the next version of the existing aggregate.
+    const { _version } = await service.getVersion(_id);
 
-  const command = updateEmployee({
-    aggregateID: _id,
-    payloads: {
-      name,
-      email: email ?? null,
-      mobile: mobile ?? null,
-      status,
-      position: position ?? null,
-      departmentID: departmentID ?? null,
-      managerID: managerID ?? null,
-      timezone,
-      officeHours: officeHours ?? {},
-      compensation: compensation ?? null,
-      firstname: firstname ?? null,
-      lastname: lastname ?? null,
-      birthdate: birthdate ?? null,
-      gender: gender ?? null,
-      marital: marital ?? null,
-      nationality: nationality ?? null,
-      citizenID: citizenID ?? null,
-      passport: passport ?? null,
-      personalEmail: personalEmail ?? null,
-      personalMobile: personalMobile ?? null,
-      address: address ?? null,
-    },
-    _createdBy,
-    _version: _version + 1,
-  });
+    const command = updateEmployee({
+      aggregateID: _id,
+      payloads: {
+        name,
+        email: email ?? null,
+        mobile: mobile ?? null,
+        status,
+        position: position ?? null,
+        departmentID: departmentID ?? null,
+        managerID: managerID ?? null,
+        timezone,
+        officeHours: officeHours ?? {},
+        compensation: compensation ?? null,
+        firstname: firstname ?? null,
+        lastname: lastname ?? null,
+        birthdate: birthdate ?? null,
+        gender: gender ?? null,
+        marital: marital ?? null,
+        nationality: nationality ?? null,
+        citizenID: citizenID ?? null,
+        passport: passport ?? null,
+        personalEmail: personalEmail ?? null,
+        personalMobile: personalMobile ?? null,
+        address: address ?? null,
+      },
+      _createdBy,
+      _version: _version + 1,
+    });
 
-  await service.dispatch(command);
+    await service.dispatch(command);
 
-  // Refresh the list and this detail page so the edits are reflected on navigation.
-  revalidatePath("/hr/employees");
-  revalidatePath(`/hr/employees/${_id}`);
+    // Refresh the list and this detail page so the edits are reflected on navigation.
+    revalidatePath("/hr/employees");
+    revalidatePath(`/hr/employees/${_id}`);
 
-  return {
-    success: true,
-    data: {
-      _id: command.aggregateID,
-    },
-  };
+    return {
+      success: true,
+      data: {
+        _id: command.aggregateID,
+      },
+    };
+  } catch (error) {
+    console.error("[updateEmployeeAction] error:", error);
+    return {
+      success: false,
+      error: {
+        code: "UNKNOWN",
+        message: "Could not update the employee. Please try again.",
+      },
+    };
+  }
 };

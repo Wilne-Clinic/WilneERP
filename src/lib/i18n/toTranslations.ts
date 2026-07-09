@@ -3,21 +3,25 @@
 import { useTranslations } from "next-intl";
 
 export const toTranslations = (modular: string) => {
-  const t = useTranslations(modular);
+  const m = useTranslations(modular);
 
   return {
     title: () =>
-      t("title"),
+      m("title"),
     modular: () =>
-      t("modular"),
+      m("modular"),
     navigations: () => ({
-      link: (key: string) => t(`navigations.${key}`),
+      link: (key: string) => m(`navigations.${key}`),
       section: (section: string) => ({
-        key: () => t(`navigations.${section}.key`),
-        link: (key: string) => t(`navigations.${section}.${key}`),
+        key: () => m(`navigations.${section}.key`),
+        link: (key: string) => m(`navigations.${section}.${key}`),
       }),
     }),
-    pages: (page: string) => (key: string, values?: Record<string, string | number | Date> | undefined) =>
-      t(`pages.${page}.${key}`, values),
+    zone: (zone: string) => {
+      const z = useTranslations(`${modular}.zones.${zone}`);
+
+      return (key: string, values?: Record<string, string | number | Date> | undefined) =>
+        z(key, values);
+    },
   };
 };

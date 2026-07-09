@@ -2,7 +2,7 @@
 
 import { IEmployeeWorkday, WorkdayStatus } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
 import { AttendanceActivity } from "./AttendanceActivity";
-import { WorkdaysCard } from "@/components/common/workdays-card";
+import { WorkdaysCard } from "@/features/workdays/components/WorkdaysCard";
 import { DurationStats } from "@/components/common/duration-stats";
 import { cn } from "@/lib/utils";
 

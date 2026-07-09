@@ -1,0 +1,12 @@
+{
+  "modular": "ทรัพยากรบุคคล",
+  "title": "ทรัพยากรบุคคล",
+  "navigations": {
+    "employees": "พนักงาน",
+    "departments": "แผนก",
+    "reports": {
+      "key": "การรายงาน",
+      "attendants": "การลงเวลา"
+    }
+  }
+}

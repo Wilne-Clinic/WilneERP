@@ -1,0 +1,14 @@
+{
+  "departments": {
+    "title": "Departments",
+    "columns": {
+      "name": "Name",
+      "head": "Head",
+      "asstHead": "Assistant Head"
+    },
+    "empty": {
+      "title": "No Departments",
+      "subtitle": "Get started by creating a new department."
+    }
+  }
+}

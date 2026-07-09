@@ -1,0 +1,48 @@
+{
+  "employees": {
+    "title": "Employees",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "mobile": "Mobile",
+      "manager": "Manager",
+      "position": "Position",
+      "department": "Department"
+    },
+    "empty": {
+      "title": "No Employees",
+      "subtitle": "Get started by creating a new employee."
+    }
+  },
+  "employeeDetails": {
+    "tabs": {
+      "work": {
+        "title": "Work",
+        "fields": {
+          "work-information": "Work Information",
+          "position": "Position",
+          "status": "Status",
+          "department": "Department",
+          "manager": "Manager",
+          "workdays": "Workdays",
+          "monday": "MON",
+          "tuesday": "TUE",
+          "wednesday": "WED",
+          "thursday": "THU",
+          "friday": "FRI",
+          "saturday": "SAT",
+          "sunday": "SUN",
+          "restday": "Rest Day",
+          "edit-workdays": "Edit Workdays",
+          "edit-workdays-description": "Pick a day on the left, then set how its hours are tracked.",
+          "edit-workdays-timezone": "Timezone",
+          "edit-workdays-timezone-description": "Used to evaluate arrival and working hours.",
+          "edit-workdays-empty-message": "{day} is a rest day.",
+          "edit-workdays-empty-button": "Set as working day"
+        }
+      },
+      "compensation": "Compensation",
+      "personal": "Personal"
+    }
+  }
+}

@@ -20,7 +20,7 @@ interface IEmployeesDetailContainerProps {
 }
 
 export const EmployeesDetailContainer = ({ mode = "edit", employee, personal }: IEmployeesDetailContainerProps) => {
-  const t = toTranslations("hr").pages("employees");
+  const t = toTranslations("hr").zone("employees");
   const c = toCommon();
   const router = useRouter();
   const formRef = useRef<IEmployeeFormHandle>(null);

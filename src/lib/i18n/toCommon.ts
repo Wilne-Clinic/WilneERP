@@ -13,6 +13,8 @@ export const toCommon = () => {
       processing: () => t("actions.processing"),
       new: () => t("actions.new"),
       save: () => t("actions.save"),
+      saveChanges: () => t("actions.saveChanges"),
+      cancel: () => t("actions.cancel"),
       discard: () => t("actions.discard"),
     }
   };

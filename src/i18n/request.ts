@@ -6,6 +6,16 @@ import { defaultLocale, isLocale, type Locale } from "./locales";
 // gets its own message file (e.g. "sales").
 const namespaces = ["common", "hr"] as const;
 
+// Modules listed here are split into per-zone source files under
+// messages/<locale>/<namespace>/ instead of a single <namespace>.json.
+// Each zone file's top-level keys are merged into that namespace's `zones`
+// object, so the resulting shape is identical to the flat-file form:
+// { modular, title, navigations, zones: { <zone>: {...}, ... } }.
+// A zone's file must exist for every locale in `locales`.
+const zonesByNamespace: Partial<Record<(typeof namespaces)[number], readonly string[]>> = {
+  hr: ["employees", "departments", "reports"],
+};
+
 export default getRequestConfig(async () => {
   const store = await cookies();
   const cookieLocale = store.get("NEXT_LOCALE")?.value;
@@ -15,8 +25,18 @@ export default getRequestConfig(async () => {
   // namespaced messages object: { common: {...}, hr: {...} }.
   const entries = await Promise.all(
     namespaces.map(async (ns) => {
-      const mod = await import(`../messages/${locale}/${ns}.json`);
-      return [ns, mod.default] as const;
+      const zones = zonesByNamespace[ns];
+      if (!zones) {
+        const mod = await import(`../messages/${locale}/${ns}.json`);
+        return [ns, mod.default] as const;
+      }
+
+      const [moduleMod, ...zoneMods] = await Promise.all([
+        import(`../messages/${locale}/${ns}/_module.json`),
+        ...zones.map((zone) => import(`../messages/${locale}/${ns}/${zone}.json`)),
+      ]);
+      const zoneMessages = Object.assign({}, ...zoneMods.map((mod) => mod.default));
+      return [ns, { ...moduleMod.default, zones: zoneMessages }] as const;
     }),
   );
 

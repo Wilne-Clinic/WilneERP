@@ -1,0 +1,13 @@
+{
+  "modular": "HR",
+  "title": "Human Resources",
+  "navigations": {
+    "employees": "Employees",
+    "departments": "Departments",
+    "reports": {
+      "key": "Reporting",
+      "attendants": "Attendances",
+      "compensation": "Compensation"
+    }
+  }
+}

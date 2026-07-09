@@ -19,6 +19,8 @@ import { Switch } from "@/components/ui/switch";
 import { TimePicker } from "@/components/common/time-picker";
 import { DEFAULT_TIMEZONE, TimezoneSelect } from "@/components/common/timezone-select";
 import { cn } from "@/lib/utils";
+import { toTranslations } from "@/lib/i18n/toTranslations";
+import { toCommon } from "@/lib/i18n/toCommon";
 import type {
   DayOfWeek,
   WorkingHours,
@@ -48,16 +50,6 @@ const DAYS: DayOfWeek[] = [
   "Saturday",
   "Sunday",
 ];
-
-const DAY_ABBR: Record<DayOfWeek, string> = {
-  Monday: "MON",
-  Tuesday: "TUE",
-  Wednesday: "WED",
-  Thursday: "THU",
-  Friday: "FRI",
-  Saturday: "SAT",
-  Sunday: "SUN",
-};
 
 const TYPE_OPTIONS: { value: HoursType; label: string }[] = [
   { value: "Fixed", label: "Fixed" },
@@ -89,8 +81,8 @@ const formatHours = (n: number) => {
   return `${h}:${pad(m)}`;
 };
 
-const summarize = (d: DayDraft): string => {
-  if (!d.enabled) return "- Rest Day -";
+const summarize = (d: DayDraft, restDayLabel: string): string => {
+  if (!d.enabled) return `- ${restDayLabel} -`;
   if (d.type === "ROWE") return "ROWE";
   if (d.type === "Fixed") {
     return `Fixed – ${formatTime(d.start)} (${formatTime(d.late)}) – ${formatTime(d.end)}`;
@@ -99,8 +91,8 @@ const summarize = (d: DayDraft): string => {
 };
 
 // Short status shown in the day rail.
-const railStatus = (d: DayDraft): string => {
-  if (!d.enabled) return "Rest Day";
+const railStatus = (d: DayDraft, restDayLabel: string): string => {
+  if (!d.enabled) return restDayLabel;
   if (d.type === "ROWE") return "ROWE";
   if (d.type === "Fixed") return `${formatTime(d.start)}–${formatTime(d.end)}`;
   return `Flex · ${formatHours(d.hours)}h`;
@@ -183,6 +175,21 @@ export const Workdays = ({
   onChange,
   className,
 }: IWorkdaysProps) => {
+  const t = toTranslations("hr").zone("employeeDetails");
+  const c = toCommon();
+  const f = (key: string, values?: Record<string, string | number | Date>) =>
+    t(`tabs.work.fields.${key}`, values);
+  const dayAbbr: Record<DayOfWeek, string> = {
+    Monday: f("monday"),
+    Tuesday: f("tuesday"),
+    Wednesday: f("wednesday"),
+    Thursday: f("thursday"),
+    Friday: f("friday"),
+    Saturday: f("saturday"),
+    Sunday: f("sunday"),
+  };
+  const restDayLabel = f("restday");
+
   const committed = fromOfficeHours(officeHours);
   const [draft, setDraft] = useState<Record<DayOfWeek, DayDraft>>(committed);
   const [draftTimezone, setDraftTimezone] = useState<number>(timezone ?? DEFAULT_TIMEZONE);
@@ -229,7 +236,7 @@ export const Workdays = ({
       <section className={cn("space-y-4", className)}>
         <div className="flex items-center justify-between border-b border-border pb-2">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Workdays
+            {f("workdays")}
           </h2>
           <DialogTrigger
             render={
@@ -260,7 +267,7 @@ export const Workdays = ({
               return (
                 <div key={day} className="flex items-baseline gap-3 text-sm">
                   <dt className="w-10 shrink-0 font-medium text-muted-foreground">
-                    {DAY_ABBR[day]}
+                    {dayAbbr[day]}
                   </dt>
                   <dd
                     className={cn(
@@ -268,7 +275,7 @@ export const Workdays = ({
                       d.enabled ? "text-foreground" : "text-muted-foreground",
                     )}
                   >
-                    {summarize(d)}
+                    {summarize(d, restDayLabel)}
                   </dd>
                 </div>
               );
@@ -279,18 +286,18 @@ export const Workdays = ({
 
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Edit Workdays</DialogTitle>
+          <DialogTitle>{f("edit-workdays")}</DialogTitle>
           <DialogDescription>
-            Pick a day on the left, then set how its hours are tracked.
+            {f("edit-workdays-description")}
           </DialogDescription>
         </DialogHeader>
 
         {/* Timezone */}
         <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
-            <FieldLabel>Timezone</FieldLabel>
+            <FieldLabel>{f("edit-workdays-timezone")}</FieldLabel>
             <span className="text-xs text-muted-foreground">
-              Used to evaluate arrival and working hours.
+              {f("edit-workdays-timezone-description")}
             </span>
           </div>
           <TimezoneSelect
@@ -325,7 +332,7 @@ export const Workdays = ({
                         active ? "text-accent-foreground" : "text-foreground",
                       )}
                     >
-                      {DAY_ABBR[day]}
+                      {dayAbbr[day]}
                     </span>
                     <span
                       className={cn(
@@ -335,7 +342,7 @@ export const Workdays = ({
                           : "text-muted-foreground/60",
                       )}
                     >
-                      {railStatus(d)}
+                      {railStatus(d, restDayLabel)}
                     </span>
                   </button>
                   <Switch
@@ -371,14 +378,14 @@ export const Workdays = ({
               <div className="mt-4 flex flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border py-10 text-center">
                 <CoffeeIcon className="size-6 text-muted-foreground" />
                 <p className="text-xs text-muted-foreground">
-                  {selectedDay} is a rest day.
+                  {f("edit-workdays-empty-message", { day: selectedDay })}
                 </p>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => updateDraft(selectedDay, { enabled: true })}
                 >
-                  Set as working day
+                  {f("edit-workdays-empty-button")}
                 </Button>
               </div>
             ) : (
@@ -496,8 +503,8 @@ export const Workdays = ({
         </div>
 
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-          <Button onClick={handleSave}>Save changes</Button>
+          <DialogClose render={<Button variant="outline" />}>{c.actions.cancel()}</DialogClose>
+          <Button onClick={handleSave}>{c.actions.saveChanges()}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

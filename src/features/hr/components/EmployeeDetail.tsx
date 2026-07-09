@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { transformToUTCDate } from "@/lib/dt";
 import { serializeFormData } from "@/lib/serializeFormData";
+import { toTranslations } from "@/lib/i18n/toTranslations";
 import { updateEmployeeAction } from "@/features/hr/actions/updateEmployeeAction";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
 import { type IDepartment } from "@/features/hr/actions/getAllDepartmentsAction";
@@ -141,6 +142,7 @@ const MOBILE_PATTERN = /^\d+$/;
 const COMPENSATION_FIELDS = ["employmentType", "cycle", "rate", "contractStart"] as const;
 
 export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved, onChanged }, ref) => {
+  const t = toTranslations("hr").zone("employeeDetails");
   const [formData, setFormData] = useState<IEmployeeFormData>(() => buildInitialData(employee, personal));
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("work");
@@ -303,7 +305,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
     if (result.success) {
       onSaved?.();
     } else {
-      console.error(`[EmployeeDetail] Failed to ${mode} employee`);
+      console.error(`[EmployeeDetail] Failed to ${mode} employee:`, result.error.message);
     }
   };
 
@@ -365,14 +367,14 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4 w-full gap-6">
         <TabsList variant="line" className="w-full justify-start border-b border-border">
-          <TabsTrigger value="work">Work</TabsTrigger>
+          <TabsTrigger value="work">{t("tabs.work.title")}</TabsTrigger>
           <TabsTrigger value="compensation" className="relative">
-            Compensation
+            {t("tabs.compensation")}
             {COMPENSATION_FIELDS.some((field) => invalidFields.has(field)) && (
               <span className="absolute top-1 -right-1.5 size-1.5 rounded-full bg-destructive" aria-hidden="true" />
             )}
           </TabsTrigger>
-          <TabsTrigger value="personal">Personal</TabsTrigger>
+          <TabsTrigger value="personal">{t("tabs.personal")}</TabsTrigger>
         </TabsList>
 
         {/* ── Work Tab ── */}
@@ -380,18 +382,18 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
           <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2">
             {/* Left column: Work Information + Workdays */}
             <div className="flex flex-col gap-8">
-              <FormSection title="Work Information">
+              <FormSection title={t("tabs.work.fields.work-information")}>
                 <div className="grid grid-cols-1 gap-4">
-                  <FormField label="Position">
+                  <FormField label={t("tabs.work.fields.position")}>
                     <Input
                       name="position"
-                      placeholder="Position"
+                      placeholder={t("tabs.work.fields.position")}
                       value={formData.position}
                       onChange={(e) => handleInput("position", e.target.value)}
                     />
                   </FormField>
 
-                  <FormField label="Status">
+                  <FormField label={t("tabs.work.fields.status")}>
                     <Select value={formData.status} onValueChange={(v) => v && handleInput("status", v)}>
                       <SelectTrigger>
                         <SelectValue
@@ -407,7 +409,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                     </Select>
                   </FormField>
 
-                  <FormField label="Department">
+                  <FormField label={t("tabs.work.fields.department")}>
                     <Select
                       value={formData.departmentID}
                       onValueChange={(v) => {
@@ -440,7 +442,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                     </Select>
                   </FormField>
 
-                  <FormField label="Manager">
+                  <FormField label={t("tabs.work.fields.manager")}>
                     <EmployeeSelect
                       value={formData.managerID}
                       placeholder="Select manager"

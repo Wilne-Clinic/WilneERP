@@ -1,6 +1,6 @@
 "use client";
 
-import { WorkdaysCard } from "@/components/common/workdays-card";
+import { WorkdaysCard } from "@/features/workdays/components/WorkdaysCard";
 import { AttendanceActivity } from "./AttendanceActivity";
 
 export const AttendanceStation = () => (

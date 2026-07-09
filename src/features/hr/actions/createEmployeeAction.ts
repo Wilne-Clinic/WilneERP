@@ -1,18 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ActionWithResult } from "@/features/ActionResult";
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
 import { EmployeeStatus, ICompensation, DayOfWeek, WorkingHours } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { GenderType, MaritalStatus } from "@/services/HR/projections/PersonalProfiles/schema";
 import { currentUserID, service } from "@/services/service";
 
-type CreateEmployeeResult = {
-  success: true;
-  data: {
-    _id: string;
-  };
-} | {
-  success: false;
+export type CreateEmployeeData = {
+  _id: string;
 };
 
 export type CreateEmployeeParams = {
@@ -52,7 +48,7 @@ export type CreateEmployeeParams = {
   };
 };
 
-export const createEmployeeAction = async (params: CreateEmployeeParams): Promise<CreateEmployeeResult> => {
+export const createEmployeeAction = async (params: CreateEmployeeParams): Promise<ActionWithResult<CreateEmployeeData>> => {
   const {
     name,
     email,
@@ -77,44 +73,55 @@ export const createEmployeeAction = async (params: CreateEmployeeParams): Promis
     address,
   } = params;
 
-  const _createdBy = await currentUserID();
-  const _version = 0;
-  const command = createEmployee({
-    payloads: {
-      name,
-      email: email ?? null,
-      mobile: mobile ?? null,
-      status,
-      position: position ?? null,
-      departmentID: departmentID ?? null,
-      managerID: managerID ?? null,
-      timezone,
-      officeHours: officeHours ?? {},
-      compensation: compensation ?? null,
-      firstname: firstname ?? null,
-      lastname: lastname ?? null,
-      birthdate: birthdate ?? null,
-      gender: gender ?? null,
-      marital: marital ?? null,
-      nationality: nationality ?? null,
-      citizenID: citizenID ?? null,
-      passport: passport ?? null,
-      personalEmail: personalEmail ?? null,
-      personalMobile: personalMobile ?? null,
-      address: address ?? null,
-    },
-    _createdBy,
-    _version,
-  });
+  try {
+    const _createdBy = await currentUserID();
+    const _version = 0;
+    const command = createEmployee({
+      payloads: {
+        name,
+        email: email ?? null,
+        mobile: mobile ?? null,
+        status,
+        position: position ?? null,
+        departmentID: departmentID ?? null,
+        managerID: managerID ?? null,
+        timezone,
+        officeHours: officeHours ?? {},
+        compensation: compensation ?? null,
+        firstname: firstname ?? null,
+        lastname: lastname ?? null,
+        birthdate: birthdate ?? null,
+        gender: gender ?? null,
+        marital: marital ?? null,
+        nationality: nationality ?? null,
+        citizenID: citizenID ?? null,
+        passport: passport ?? null,
+        personalEmail: personalEmail ?? null,
+        personalMobile: personalMobile ?? null,
+        address: address ?? null,
+      },
+      _createdBy,
+      _version,
+    });
 
-  await service.dispatch(command);
+    await service.dispatch(command);
 
-  revalidatePath("/hr/employees");
+    revalidatePath("/hr/employees");
 
-  return {
-    success: true,
-    data: {
-      _id: command.aggregateID,
-    },
-  };
+    return {
+      success: true,
+      data: {
+        _id: command.aggregateID,
+      },
+    };
+  } catch (error) {
+    console.error("[createEmployeeAction] error:", error);
+    return {
+      success: false,
+      error: {
+        code: "UNKNOWN",
+        message: "Could not create the employee. Please try again.",
+      },
+    };
+  }
 };

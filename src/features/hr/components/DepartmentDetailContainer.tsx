@@ -17,7 +17,7 @@ interface IDepartmentDetailContainerProps {
 }
 
 export const DepartmentDetailContainer = ({ mode = "edit", department }: IDepartmentDetailContainerProps) => {
-  const t = toTranslations("hr").pages("departments");
+  const t = toTranslations("hr").zone("departments");
   const c = toCommon();
   const router = useRouter();
   const formRef = useRef<IDepartmentFormHandle>(null);

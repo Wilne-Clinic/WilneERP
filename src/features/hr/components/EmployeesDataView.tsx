@@ -17,7 +17,7 @@ interface IEmployeesDataViewProps {
 
 export const EmployeesDataView = ({ employees }: IEmployeesDataViewProps) => {
   const c = toCommon();
-  const t = toTranslations("hr").pages("employees");
+  const t = toTranslations("hr").zone("employees");
   const router = useRouter();
   const { departments } = useDepartments();
 

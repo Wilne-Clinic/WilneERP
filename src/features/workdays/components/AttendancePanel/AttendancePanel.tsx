@@ -3,7 +3,7 @@
 import { IEmployeeWorkday, WorkdayStatus } from "@/services/Workdays/projections/EmployeeWorkdays/schema";
 import { AttendanceActivity } from "./AttendanceActivity";
 import { WorkdaysCard } from "@/features/workdays/components/WorkdaysCard";
-import { DurationStats } from "@/components/common/duration-stats";
+import { DurationStats } from "@wilne/ui";
 import { cn } from "@/lib/utils";
 
 const STATUS_META: Record<WorkdayStatus, { label: string; dot: string }> = {

@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { PageContainer } from "@/components/core/page-container";
 import { PageContent } from "@/components/core/page-content";
 import { PageListBar } from "@/components/core/page-list-bar";
-import { DataList, IDataListColumn } from "@/components/common/data-list";
-import { EmptyState } from "@/components/common/empty-state";
+import { DataList, IDataListColumn, EmptyState } from "@wilne/ui";
+
+
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeesListItem } from "@/services/HR/projections/EmployeeProfiles/qr/listEmployees";
 import { toCommon } from "@/lib/i18n/toCommon";

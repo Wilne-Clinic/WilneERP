@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { FormField } from "@/components/common/form-field";
-import { Input } from "@/components/ui/input";
+import { FormField, Input } from "@wilne/ui";
+
+
 import { EmployeeSelect } from "@/features/hr/components/EmployeeSelect";
 import { createDepartmentAction, CreateDepartmentParams } from "@/features/hr/actions/createDepartmentAction";
 

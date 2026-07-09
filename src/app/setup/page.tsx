@@ -1,13 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@wilne/ui";
+
 import { SetupForm } from "@/features/setup/components/SetupForm";
 import { countIdentities } from "@/services/Identities/projections/IdentityCredentials/qr/countIdentities";
 

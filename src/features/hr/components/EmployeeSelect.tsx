@@ -2,13 +2,8 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@wilne/ui";
+
 import { useEmployees } from "@/features/hr/hooks/useHRData";
 
 const NONE = "none";

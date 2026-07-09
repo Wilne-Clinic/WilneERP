@@ -2,11 +2,19 @@
 
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { Button, Spinner, AddNewButton, CoreBackButton, IAddNewButtonProps, IBackButtonProps } from "@wilne/ui";
+
 import { toCommon } from "@/lib/i18n/toCommon";
-import { AddNewButton, IAddNewButtonProps } from "@/components/common/add-new-button";
-import { CoreBackButton, IBackButtonProps } from "@/components//common/back-button";
+
+interface INewButtonRequest {
+  href: string;
+  label?: string;
+}
+
+interface IBackButtonRequest {
+  href?: string;
+  disabled?: boolean;
+}
 
 interface IPageEditBarProps {
   header: {
@@ -17,9 +25,9 @@ interface IPageEditBarProps {
   isChanging: boolean;
   isProcessing: boolean;
   NewButton?: React.ComponentType<IAddNewButtonProps>;
-  NewButtonProps: IAddNewButtonProps;
+  NewButtonProps: INewButtonRequest;
   BackButton?: React.ComponentType<IBackButtonProps>;
-  BackButtonProps?: IBackButtonProps;
+  BackButtonProps?: IBackButtonRequest;
   onSave: () => void;
   onDiscard: () => void;
   children?: ReactNode;
@@ -46,17 +54,26 @@ export const PageEditBar = ({
     if (header.href) router.push(header.href);
   };
 
+  const handleBackClick = () => {
+    if (BackButtonProps?.href) {
+      router.push(BackButtonProps.href);
+    } else {
+      router.back();
+    }
+  };
+
   return (
     <div className="flex w-full flex-col border-b border-border bg-background shrink-0 py-1.5 gap-1.5">
       <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
         <div className="col-span-3 flex items-center gap-1.5 min-w-0">
           <BackButtonComponent
-            {...BackButtonProps}
+            onClick={handleBackClick}
             disabled={isProcessing || isChanging || BackButtonProps?.disabled}
           />
           <NewButtonComponent
-            {...NewButtonProps}
-            disabled={isProcessing || isChanging || NewButtonProps.disabled}
+            label={NewButtonProps.label ?? c.actions.new()}
+            onClick={() => router.push(NewButtonProps.href)}
+            disabled={isProcessing || isChanging}
           />
           <div className="flex flex-col gap-0">
             <h1

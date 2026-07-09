@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { LayoutGridIcon, MenuIcon } from "lucide-react";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IModular } from "@/lib/core/modular";
-import { Button } from "@/components/ui/button";
+import { Button } from "@wilne/ui";
+
 import { NavigationsTopbar } from "./navigations-topbar";
 import { NavigationsSidebar } from "./navigations-sidebar";
 

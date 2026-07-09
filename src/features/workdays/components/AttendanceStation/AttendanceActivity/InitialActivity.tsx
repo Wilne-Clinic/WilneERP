@@ -3,8 +3,9 @@
 "use client";
 
 import { useState } from "react";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { Spinner } from "@/components/ui/spinner";
+import { InputOTP, InputOTPGroup, InputOTPSlot, Spinner } from "@wilne/ui";
+
+
 
 const ActivityIDLength = 6;
 

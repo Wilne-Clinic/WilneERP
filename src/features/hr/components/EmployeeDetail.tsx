@@ -2,19 +2,14 @@
 
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { MailIcon, PlusIcon, SmartphoneIcon } from "lucide-react";
-import { TextInput } from "@/components/ui/text-input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FormSection } from "@/components/common/form-section";
-import { FormField } from "@/components/common/form-field";
-import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/common/date-picker";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { TextInput, Tabs, TabsContent, TabsList, TabsTrigger, FormSection, FormField, Input, DatePicker, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, DEFAULT_TIMEZONE } from "@wilne/ui";
+
+
+
+
+
+
+
 import { transformToUTCDate } from "@/lib/dt";
 import { serializeFormData } from "@/lib/serializeFormData";
 import { toTranslations } from "@/lib/i18n/toTranslations";
@@ -44,7 +39,7 @@ import {
   MARITAL_STATUS,
   IPersonalProfile,
 } from "@/services/HR/projections/PersonalProfiles/schema";
-import { DEFAULT_TIMEZONE } from "@/components/common/timezone-select";
+
 
 export interface IEmployeeFormHandle {
   save: () => Promise<void>;

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ChevronDown as ChevronDownIcon } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@wilne/ui";
+
 import { IModular } from "@/lib/core/modular";
 import { INavigationLink, INavigationSection } from "@/lib/core/navigation";
 import { cn } from "@/lib/utils";

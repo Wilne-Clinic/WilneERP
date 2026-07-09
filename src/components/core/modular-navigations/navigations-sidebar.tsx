@@ -8,14 +8,9 @@ import {
   LayoutGrid,
   X as XIcon
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle
-} from "@/components/ui/sheet";
+import { Button, Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@wilne/ui";
+
+
 import { IModular } from "@/lib/core/modular";
 import { INavigationLink, INavigationSection } from "@/lib/core/navigation";
 import { cn } from "@/lib/utils";

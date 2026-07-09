@@ -2,8 +2,9 @@
 
 "use client";
 
-import { HaloButton } from "@/components/common/halo-button";
-import { Spinner } from "@/components/ui/spinner";
+import { HaloButton, Spinner } from "@wilne/ui";
+
+
 
 type InitialActivityProps = {
   onStart: () => void;

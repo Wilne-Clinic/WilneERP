@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@wilne/ui";
 import { cn } from "@/lib/utils";
 
 type DisplayCodeProps = {

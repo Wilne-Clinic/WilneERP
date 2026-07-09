@@ -1,14 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Button } from "@wilne/ui";
+
+
 import { NewDepartmentForm } from "./NewDepartmentForm";
 import { toCommon } from "@/lib/i18n/toCommon";
 

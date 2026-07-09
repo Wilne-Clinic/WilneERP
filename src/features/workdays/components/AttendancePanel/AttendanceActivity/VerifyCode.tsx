@@ -5,17 +5,12 @@ import { useState } from "react";
 import { ArrowLeftIcon, ScanQrCodeIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { Spinner } from "@/components/ui/spinner";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { QrScanner } from "@/components/common/qr-scanner";
+import { InputOTP, InputOTPGroup, InputOTPSlot, Spinner, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, QrScanner } from "@wilne/ui";
+
+
+
+
+
 
 const CodeLength = 6;
 

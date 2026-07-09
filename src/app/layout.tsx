@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Sarabun } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@wilne/ui";
+
 import { UserProvider } from "@/components/providers/UserProvider";
 import { resolveUserIdentity } from "@/lib/identities/resolveUserIdentity";
 import { cn } from "@/lib/utils";

@@ -3,10 +3,11 @@
 import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { FormField } from "@/components/common/form-field";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { FormField, Input, Button, Spinner } from "@wilne/ui";
+
+
+
+
 import {
   createFirstUserAction,
   CreateFirstUserParams,

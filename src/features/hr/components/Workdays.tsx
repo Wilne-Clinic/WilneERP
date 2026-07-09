@@ -3,21 +3,13 @@
 import { useState } from "react";
 import { CoffeeIcon, PencilIcon, ZapIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { TimePicker } from "@/components/common/time-picker";
-import { DEFAULT_TIMEZONE, TimezoneSelect } from "@/components/common/timezone-select";
+import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Input, Switch, TimePicker, DEFAULT_TIMEZONE, TimezoneSelect } from "@wilne/ui";
+
+
+
+
+
+
 import { cn } from "@/lib/utils";
 import { toTranslations } from "@/lib/i18n/toTranslations";
 import { toCommon } from "@/lib/i18n/toCommon";

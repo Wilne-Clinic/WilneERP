@@ -1,9 +1,7 @@
 "use client";
 
 import { forwardRef, useImperativeHandle, useState } from "react";
-import { FormSection } from "@/components/common/form-section";
-import { FormField } from "@/components/common/form-field";
-import { Input } from "@/components/ui/input";
+import { FormSection, FormField, Input } from "@wilne/ui";
 import { EmployeeSelect } from "@/features/hr/components/EmployeeSelect";
 import { updateDepartmentAction } from "@/features/hr/actions/updateDepartmentAction";
 import { createDepartmentAction } from "@/features/hr/actions/createDepartmentAction";

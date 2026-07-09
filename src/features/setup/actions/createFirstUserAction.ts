@@ -1,6 +1,7 @@
 "use server";
 
-import { DEFAULT_TIMEZONE } from "@/components/common/timezone-select";
+import { DEFAULT_TIMEZONE } from "@wilne/ui";
+
 import { createEmployee } from "@/services/HR/commands/CreateEmployee";
 import { initiateIdentity } from "@/services/Identities/commands/InitiateIdentity";
 import { hashPassword } from "@/services/Identities/core/password";

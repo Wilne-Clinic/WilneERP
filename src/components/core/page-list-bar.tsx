@@ -2,11 +2,16 @@
 
 import { ReactNode, useState } from "react";
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { AddNewButton, IAddNewButtonProps } from "@/components/common/add-new-button";
+import { useRouter } from "next/navigation";
+import { Input, Button, AddNewButton } from "@wilne/ui";
+
 import { toCommon } from "@/lib/i18n/toCommon";
 import { cn } from "@/lib/utils";
+
+interface INewButtonRequest {
+  href: string;
+  label?: string;
+}
 
 const SearchBox = ({
   placeholder = "Search...",
@@ -35,7 +40,7 @@ const SearchBox = ({
 
 interface PageListBarProps {
   title: string;
-  NewButtonProps: IAddNewButtonProps;
+  NewButtonProps: INewButtonRequest;
   search?: {
     placeholder?: string;
     onSearch: (query: string) => void;
@@ -52,6 +57,7 @@ export function PageListBar({
   children,
 }: PageListBarProps) {
   const c = toCommon();
+  const router = useRouter();
   const [showSearch, setShowSearch] = useState(false);
   const handleSearch = (query: string) => search?.onSearch(query);
 
@@ -60,7 +66,8 @@ export function PageListBar({
       <div className="grid w-full grid-cols-6 items-center gap-2 px-2">
         <div className="col-span-3 lg:col-span-2 flex items-center justify-start gap-2 min-w-0">
           <AddNewButton
-            {...NewButtonProps}
+            label={NewButtonProps.label ?? c.actions.new()}
+            onClick={() => router.push(NewButtonProps.href)}
           />
           <h1 className="text-sm font-semibold text-foreground truncate select-none">
             {title}

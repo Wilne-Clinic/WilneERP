@@ -5,16 +5,11 @@
 import { useEffect, useState } from "react";
 import { LayoutGridIcon } from "lucide-react";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Time } from "@/components/common/time";
-import { Today } from "@/components/common/today";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Time, Today, Button } from "@wilne/ui";
+
+
+
+
 import { cn } from "@/lib/utils";
 
 export interface IWorkdaysCardProps extends Omit<React.ComponentProps<"div">, "children"> {

@@ -6,6 +6,7 @@ export interface IDepartment {
   _id: string;
   name: string;
   headID: string | null;
+  asstHeadID: string | null;
 
   _version: number;
   _createdAt: Date;

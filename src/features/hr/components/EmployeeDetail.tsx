@@ -15,11 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { toUTCDateString, transformToUTCDate } from "@/lib/dt";
+import { transformToUTCDate } from "@/lib/dt";
+import { serializeFormData } from "@/lib/serializeFormData";
 import { updateEmployeeAction } from "@/features/hr/actions/updateEmployeeAction";
 import { createEmployeeAction } from "@/features/hr/actions/createEmployeeAction";
 import { type IDepartment } from "@/features/hr/actions/getAllDepartmentsAction";
-import { useDepartments } from "@/features/hr/hooks/useHrData";
+import { useDepartments } from "@/features/hr/hooks/useHRData";
 import { NewDepartmentDialog } from "@/features/hr/components/NewDepartmentDialog";
 import { EmployeeSelect } from "./EmployeeSelect";
 import { OrganizationChart } from "./OrganizationChart";
@@ -133,37 +134,11 @@ export const buildInitialData = (
 
 export type SerializedEmployeeData = Record<keyof IEmployeeFormData, string | number>;
 
-// Deterministic JSON with recursively sorted keys, so object fields (officeHours)
-// compare equal regardless of key insertion order during dirty-checking.
-const stableStringify = (value: unknown): string => {
-  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "";
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
-  const entries = Object.keys(value as Record<string, unknown>)
-    .sort()
-    .map((k) => `${JSON.stringify(k)}:${stableStringify((value as Record<string, unknown>)[k])}`);
-  return `{${entries.join(",")}}`;
-};
-
-export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData => {
-  const serialized = {} as SerializedEmployeeData;
-
-  Object.keys(data).forEach((key) => {
-    const field = key as keyof IEmployeeFormData;
-    const value = data[field];
-
-    if (value instanceof Date) {
-      serialized[field] = toUTCDateString(value);
-    } else if (value !== null && typeof value === "object") {
-      serialized[field] = stableStringify(value);
-    } else {
-      serialized[field] = value ?? "";
-    }
-  });
-
-  return serialized;
-};
+export const serializeEmployeeData = (data: IEmployeeFormData): SerializedEmployeeData =>
+  serializeFormData(data);
 
 const MOBILE_PATTERN = /^\d+$/;
+const COMPENSATION_FIELDS = ["employmentType", "cycle", "rate", "contractStart"] as const;
 
 export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailProps>(({ mode = "edit", employee, personal, onSaved, onChanged }, ref) => {
   const [formData, setFormData] = useState<IEmployeeFormData>(() => buildInitialData(employee, personal));
@@ -171,6 +146,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
   const [activeTab, setActiveTab] = useState("work");
   const [showCreateDepartment, setShowCreateDepartment] = useState(false);
   const { departments, mutate: mutateDepartments } = useDepartments();
+  const selectedDepartment = departments.find((dept) => dept._id === formData.departmentID);
 
   const handleInput = (field: keyof IEmployeeFormData, value: string) => {
     setFormData((prev) => {
@@ -194,6 +170,14 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
       return next;
     });
     onChanged?.();
+
+    if (date) {
+      setInvalidFields((prev) => {
+        const next = new Set(prev);
+        next.delete(field);
+        return next;
+      });
+    }
   };
 
   const handleWorkdaysChange = (next: {
@@ -208,17 +192,43 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
     onChanged?.();
   };
 
-  const validate = (): boolean => {
+  const validate = (): Set<string> => {
     const invalid = new Set<string>();
     if (!formData.name.trim()) invalid.add("name");
     if (formData.mobile.trim() && !MOBILE_PATTERN.test(formData.mobile.trim())) invalid.add("mobile");
 
+    // Leave allowances live nested inside `compensation`, so if any
+    // compensation-tab field has data, the contract fields that gate
+    // `compensation` being saved at all must be complete too — otherwise
+    // the leave values would be silently discarded on save.
+    const hasCompensationData = !!(
+      formData.rate.trim() ||
+      formData.cycle ||
+      formData.employmentType ||
+      formData.contractStart ||
+      formData.contractEnd ||
+      formData.annualLeaveAllowance.trim() ||
+      formData.sickLeaveAllowance.trim() ||
+      formData.restdays.trim()
+    );
+
+    if (hasCompensationData) {
+      if (!formData.rate.trim() || Number.isNaN(Number(formData.rate))) invalid.add("rate");
+      if (!formData.cycle) invalid.add("cycle");
+      if (!formData.employmentType) invalid.add("employmentType");
+      if (!formData.contractStart) invalid.add("contractStart");
+    }
+
     setInvalidFields(invalid);
-    return invalid.size === 0;
+    return invalid;
   };
 
   const save = async () => {
-    if (!validate()) {
+    const invalid = validate();
+    if (invalid.size > 0) {
+      if (COMPENSATION_FIELDS.some((field) => invalid.has(field))) {
+        setActiveTab("compensation");
+      }
       return;
     }
 
@@ -293,7 +303,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
     if (result.success) {
       onSaved?.();
     } else {
-      console.error(`[v0] Failed to ${mode} employee`);
+      console.error(`[EmployeeDetail] Failed to ${mode} employee`);
     }
   };
 
@@ -356,7 +366,12 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4 w-full gap-6">
         <TabsList variant="line" className="w-full justify-start border-b border-border">
           <TabsTrigger value="work">Work</TabsTrigger>
-          <TabsTrigger value="compensation">Compensation</TabsTrigger>
+          <TabsTrigger value="compensation" className="relative">
+            Compensation
+            {COMPENSATION_FIELDS.some((field) => invalidFields.has(field)) && (
+              <span className="absolute top-1 -right-1.5 size-1.5 rounded-full bg-destructive" aria-hidden="true" />
+            )}
+          </TabsTrigger>
           <TabsTrigger value="personal">Personal</TabsTrigger>
         </TabsList>
 
@@ -407,7 +422,9 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                         <SelectValue
                           className="min-w-36"
                           placeholder="Select department"
-                        />
+                        >
+                          {selectedDepartment?.name}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {departments.map((dept) => (
@@ -416,7 +433,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                         <SelectItem value="__new__" className="text-primary">
                           <span className="flex items-center gap-1">
                             <PlusIcon className="size-3" />
-                            New
+                            New department
                           </span>
                         </SelectItem>
                       </SelectContent>
@@ -454,18 +471,18 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
 
         {/* ── Compensation Tab ── */}
         <TabsContent value="compensation" className="space-y-8 px-6">
-          <FormSection title="Compensation">
+          <FormSection title="Contract">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
-                <FormField label="Employment Type">
+                <FormField label="Employment Type" invalid={invalidFields.has("employmentType")}>
                   <Select
                     value={formData.employmentType}
                     onValueChange={(v) => v && handleInput("employmentType", v)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-invalid={invalidFields.has("employmentType")}>
                       <SelectValue
                         className="min-w-36"
-                        placeholder="Select type"
+                        placeholder="Select employment type"
                       />
                     </SelectTrigger>
                     <SelectContent>
@@ -477,12 +494,12 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                 </FormField>
               </div>
 
-              <FormField label="Pay Cycle">
+              <FormField label="Pay Cycle" invalid={invalidFields.has("cycle")}>
                 <Select value={formData.cycle} onValueChange={(v) => v && handleInput("cycle", v)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-invalid={invalidFields.has("cycle")}>
                     <SelectValue
                       className="min-w-36"
-                      placeholder="Select cycle"
+                      placeholder="Select pay cycle"
                     />
                   </SelectTrigger>
                   <SelectContent>
@@ -493,22 +510,24 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                 </Select>
               </FormField>
 
-              <FormField label="Pay Rate">
+              <FormField label="Pay Rate" invalid={invalidFields.has("rate")}>
                 <Input
                   name="rate"
                   type="number"
                   inputMode="decimal"
                   placeholder="0.00"
+                  aria-invalid={invalidFields.has("rate")}
                   value={formData.rate}
                   onChange={(e) => handleInput("rate", e.target.value)}
                 />
               </FormField>
 
-              <FormField label="Contract Start">
+              <FormField label="Contract Start" invalid={invalidFields.has("contractStart")}>
                 <DatePicker
                   date={formData.contractStart}
                   onChange={(d) => handleDate("contractStart", d)}
                   placeholder="Start date"
+                  invalid={invalidFields.has("contractStart")}
                   className="w-36"
                 />
               </FormField>
@@ -548,7 +567,7 @@ export const EmployeeDetail = forwardRef<IEmployeeFormHandle, IEmployeesDetailPr
                 />
               </FormField>
 
-              <FormField label="Rest Days">
+              <FormField label="Monthly Rest Days">
                 <Input
                   name="restdays"
                   type="number"

@@ -6,4 +6,5 @@ export const EventNames = {
   EmployeeCreated: "EmployeeCreated",
   EmployeeUpdated: "EmployeeUpdated",
   DepartmentCreated: "DepartmentCreated",
+  DepartmentUpdated: "DepartmentUpdated",
 };

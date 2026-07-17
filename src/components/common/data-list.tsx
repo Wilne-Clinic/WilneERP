@@ -23,6 +23,7 @@ interface IDataListProps<T> {
   columns: IDataListColumn<T>[];
   onItemClick?: (item: T) => void;
   className?: string;
+  empty?: ReactNode;
 }
 
 const EMPTY = "—";
@@ -51,6 +52,7 @@ export const DataList = <T extends { _id: string; }>({
   columns,
   onItemClick,
   className,
+  empty,
 }: IDataListProps<T>) => {
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
   const [activeIDs, setActiveIDs] = useState<string[]>([]);
@@ -115,6 +117,7 @@ export const DataList = <T extends { _id: string; }>({
         ))}
       </div>
       <div className="flex flex-col">
+        {list.length === 0 && empty}
         {list.map((item) => {
           const isIncluded = activeIDs.includes(item._id);
           return (

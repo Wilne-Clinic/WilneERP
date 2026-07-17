@@ -10,6 +10,7 @@ import { toTranslations } from "@/lib/i18n/toTranslations";
 import { IEmployeeProfile } from "@/services/HR/projections/EmployeeProfiles/schema";
 import { IPersonalProfile } from "@/services/HR/projections/PersonalProfiles/schema";
 import { EmployeeDetail, IEmployeeFormHandle, buildInitialData, serializeEmployeeData } from "./EmployeeDetail";
+
 import { StatefulForm } from "@/components/core/stateful-form";
 
 interface IEmployeesDetailContainerProps {
@@ -66,6 +67,7 @@ export const EmployeesDetailContainer = ({ mode = "edit", employee, personal }: 
           <StatefulForm
             initialData={serializedBaseline}
             getCurrentData={() => formRef.current?.getData() ?? buildInitialData(employee, personal)}
+            serialize={serializeEmployeeData}
             updateTick={tick}
             onChanged={setIsChanging}
           >

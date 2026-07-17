@@ -1,5 +1,17 @@
-import { FolderOpen, Plus } from "lucide-react";
+// src/components/common/empty-state.tsx
+
+"use client";
+
+import { FolderOpenIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
 
 interface IEmptyStateProps {
@@ -17,30 +29,21 @@ export const EmptyState = ({
   newLabel = "New",
   className,
 }: IEmptyStateProps) => (
-  <div
-    className={cn(
-      "flex h-full w-full flex-col items-center justify-center gap-3 pb-24",
-      className
-    )}
-  >
-    <div className="rounded-lg border border-border bg-muted/40 p-3">
-      <FolderOpen className="size-8 text-muted-foreground" />
-    </div>
-    <div className="flex flex-col items-center gap-1 text-center">
-      <p className="text-sm font-semibold text-foreground">{title}</p>
-      {subtitle && (
-        <p className="max-w-xs text-sm text-muted-foreground">{subtitle}</p>
-      )}
-    </div>
+  <Empty className={cn("h-full border-none pb-24", className)}>
+    <EmptyHeader>
+      <EmptyMedia variant="icon">
+        <FolderOpenIcon />
+      </EmptyMedia>
+      <EmptyTitle>{title}</EmptyTitle>
+      {subtitle && <EmptyDescription>{subtitle}</EmptyDescription>}
+    </EmptyHeader>
     {onNew && (
-      <Button
-        size="sm"
-        className="mt-1.5 h-8 gap-1.5 px-2.5"
-        onClick={onNew}
-      >
-        <Plus className="size-4" />
-        {newLabel}
-      </Button>
+      <EmptyContent>
+        <Button size="default" className="flex items-center h-8 gap-1.5 pl-1.5 pr-3" onClick={onNew}>
+          <PlusIcon className="size-4" />
+          {newLabel}
+        </Button>
+      </EmptyContent>
     )}
-  </div>
+  </Empty>
 );
